@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Over the Counter</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Over the Counter">
+<meta name="theme-color" content="#c79a62">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-180.png">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#c79a62;font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;color:#4a3526;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -67,7 +74,7 @@ kbd{font-family:inherit;background:#4a3526;color:#fffaf0;border-radius:6px;paddi
 <div id="lab"></div>
 <div id="hint" class="soft"></div>
 <div id="toast" class="soft" hidden></div>
-<div id="cam"><button data-c="0">Whole shop</button><button data-c="1">Follow</button></div>
+<div id="cam"><button data-c="0">Whole shop</button><button data-c="1">Follow</button><button id="fs" hidden>Full screen</button></div>
 <div id="btns"><button id="bx" aria-label="Not OK">✗</button><button id="bu" aria-label="Use"></button></div>
 <div id="joy" hidden><i></i></div>
 <div id="card"><div class="in soft"><h1 id="ct"></h1><div id="cb"></div><button id="cgo"></button></div></div>
@@ -375,7 +382,8 @@ function step(dt){if(!G.running)return;G.t+=dt;while(G.sched.length&&G.sched[0][
  const left=Math.max(0,SHIFT-G.t);$('tm').textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');if(G.t>=SHIFT)endShift()}
 // camera
 const CAMS=[{p:[0,15.5,13.5],l:[0,0,.6],f:32,follow:0},{p:[0,11.5,9.4],l:[0,0,-.9],f:36,follow:1}];let cm=innerHeight<520||innerWidth<700?1:0;
-const camBtns=[...document.querySelectorAll('#cam button')];const setCam=i=>{cm=i;camBtns.forEach(b=>b.classList.toggle('on',+b.dataset.c===i))};camBtns.forEach(b=>b.onclick=()=>setCam(+b.dataset.c));setCam(cm);
+const camBtns=[...document.querySelectorAll('#cam button[data-c]')];const setCam=i=>{cm=i;camBtns.forEach(b=>b.classList.toggle('on',+b.dataset.c===i))};camBtns.forEach(b=>b.onclick=()=>setCam(+b.dataset.c));
+{const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen,fs=$('fs');if(req&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!navigator.standalone){fs.hidden=false;fs.onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=req.call(el);if(r&&r.catch)r.catch(()=>{});try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}}}}setCam(cm);
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 const look=new THREE.Vector3(),cp=new THREE.Vector3();cam.position.set(...CAMS[cm].p);
 let last=performance.now();
