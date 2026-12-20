@@ -45,13 +45,14 @@ canvas{display:block}
 kbd{font-family:inherit;background:#4a3526;color:#fffaf0;border-radius:6px;padding:0 6px;font-size:12px}
 .ok{color:#2f8a4c}.no{color:#c8443d}
 #hint{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:6px 14px;font-size:15px;font-weight:600;max-width:min(64vw,560px);text-align:center;pointer-events:none}
-#toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);padding:7px 16px;font-size:17px;font-weight:700;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;z-index:6}
+#toast{position:fixed;left:50%;bottom:calc(50px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:4px 12px;font-size:14px;font-weight:700;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;z-index:6}
 #btns{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:none;gap:12px;align-items:flex-end}
 #btns.on{display:flex}
 #btns button{border:0;border-radius:50%;font:inherit;font-weight:800;color:#2a1a0c;box-shadow:0 0 0 4px #fffaf0,0 6px 0 #3a241050}
 #bu{width:88px;height:88px;background:#fffaf0;padding:13px}
 #bx{width:66px;height:66px;background:#fffaf0;padding:10px}
 #btns svg{display:block;pointer-events:none}
+#bz{width:54px;height:54px;background:#fffaf0;padding:8px}
 #btns button:active{transform:translateY(3px)}
 #bu.tag{border-radius:14px 14px 14px 4px;font-size:17px;border-left:10px solid #f6c64a;width:104px}
 #cam{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:6px}
@@ -95,7 +96,7 @@ kbd{font-family:inherit;background:#4a3526;color:#fffaf0;border-radius:6px;paddi
 <div id="hint" class="soft"></div>
 <div id="toast" class="soft" hidden></div>
 <div id="cam"><button data-c="0">Whole shop</button><button data-c="1">Follow</button><button id="bm" class="on" aria-label="Music">♪</button><button id="bs" class="on" aria-label="Sounds">🔊</button><button id="fs" hidden>Full screen</button></div>
-<div id="btns"><button id="bx" aria-label="Not OK">✗</button><button id="bu" aria-label="Use"></button></div>
+<div id="btns"><button id="bz" aria-label="Undo"></button><button id="bx" aria-label="Not OK">✗</button><button id="bu" aria-label="Use"></button></div>
 <div id="joy" hidden><i></i></div>
 <div id="card"><div class="in soft"><h1 id="ct"></h1><div id="cb"></div><button id="cgo"></button></div></div>
 <script type="module">
@@ -268,7 +269,7 @@ function doUse(p,pl){if(!G.running||pl.lock>0)return;ACT=pl.id;const h=pl.hands;
   if(h&&h.type==='basket'){if(cur){toast('That spot is taken');return}const b=h.b;for(const m of b.boxes){const id=++boxUid;for(const n of STRIPS[SIZE[m]])b.queue.push(strip_(m,n,id))}b.boxes=[];if(!b.cur)b.cur=b.queue.shift()||null;G.bench[p.i]=b;pl.hands=null;place(b,'bench',p.i);fx('put');return}
   if(h){toast('Hands full');return}if(!cur){toast('Bring a basket here');return}const b=cur,o=b.order;
   if(b.packed===o.pills){if(G.bin>=BIN_CAP){toast('Shred bin is full');return}G.bin++;fx('label');const bag={o,correct:b.strips.every(s=>s.m===o.m),missed:b.strips.filter(s=>s.missed).length,id:++uid,mesh:makeBag()};G.allBags.push(bag);o.state='bagged';G.bench[p.i]=null;Object.assign(b,{order:null,boxes:[],queue:[],cur:null,packed:0,strips:[]});place(b,'pool');pl.hands={type:'bag',bag};placeBag(bag,'hand',-1,pl.id);return}
-  if(b.cur){const s=b.cur;if(b.packed+s.n>o.pills){toast(`Doesn't fit · needs ${o.pills-b.packed} more`);fx('no');b.cur=b.queue.shift()||null;fillBasket(b);return}b.packed+=s.n;b.strips.push({m:s.m,missed:s.bad});b.cur=b.queue.shift()||null;fx('ok');fillBasket(b);return}
+  if(b.cur){const s=b.cur;if(b.packed+s.n>o.pills){toast(`Doesn't fit · needs ${o.pills-b.packed} more`);fx('no');b.cur=b.queue.shift()||null;fillBasket(b);return}b.packed+=s.n;b.strips.push({m:s.m,missed:s.bad,s});b.cur=b.queue.shift()||null;fx('ok');fillBasket(b);return}
   G.bench[p.i]=null;pl.hands={type:'basket',b};place(b,'hand',-1,pl.id);fx('pick');return}
  if(p.t==='bin'){if(!G.bin){toast('Shred bin is empty');return}pl.lock=1.6;G.shredT=1.6;fxAll('shred');setTimeout(()=>{G.bin=0},1500);return}
  if(p.t==='cub'){if(h&&h.type==='bag'){let k=G.cub[p.i]?nearestSlot(G.cub,p.i,false):p.i;if(k<0){toast('Cubbies are full');return}G.cub[k]=h.bag;placeBag(h.bag,'cub',k);pl.hands=null;fx('put');return}
@@ -282,8 +283,12 @@ function doAlt(pl){if(!G.running||pl.lock>0)return;ACT=pl.id;const p=nearIP(avat
  if(p.t==='bench'&&!h){const b=G.bench[p.i];if(!b)return;const o=b.order,s=b.cur;
   if(!s){G.bench[p.i]=null;pl.hands={type:'basket',b};place(b,'hand',-1,pl.id);fx('pick');return}
   if(s.m!==o.m){b.queue=b.queue.filter(q=>q.box!==s.box);b.cur=b.queue.shift()||null;toast('Wrong medicine · set aside');fx('no');fillBasket(b);return}
-  if(s.bad){G.stats.caught++;toast('Caught · fresh strip');fx('fresh')}else{toast('That strip was fine');fx('no')}b.cur=Object.assign(strip_(s.m,s.n,s.box),{pills:Array(s.n).fill('ok'),whole:false,bad:false});pl.lock=.35}}
+  if(s.bad){G.stats.caught++;note(pl,'ok','caught');fx('fresh')}else{note(pl,'no','was fine');fx('no')}b.cur=Object.assign(strip_(s.m,s.n,s.box),{pills:Array(s.n).fill('ok'),whole:false,bad:false});pl.lock=.35}}
 let ACT=null;
+function note(pl,c,t){pl.note=`<span class="${c}">${t}</span>`;pl.noteT=1.1}
+function doUndo(pl){if(!G.running||pl.lock>0||pl.hands)return;ACT=pl.id;const p=nearIP(avatar(pl.id).position);if(!p||p.t!=='bench')return;const b=G.bench[p.i];if(!b||!b.strips.length)return;
+ const last=b.strips.pop();b.packed-=last.s.n;if(b.cur)b.queue.unshift(b.cur);b.cur=last.s;pl.lock=1;note(pl,'no','undo');fx('unbox');fillBasket(b)}
+function undo(){if(!G.running)return;const m=me();if(!m)return;if(NET.role==='client'){NET.send({t:'undo'});return}doUndo(m);ACT=null}
 function use(p=nearIP()){if(!G.running)return;const m=me();if(!m||m.lock>0)return;if(!p){toast('Walk up to a station');return}face(p);if(NET.role==='client'){NET.send({t:'use',i:IP.indexOf(p)});return}doUse(p,m);ACT=null}
 function alt(){if(!G.running)return;const m=me();if(!m)return;if(NET.role==='client'){NET.send({t:'alt'});return}doAlt(m);ACT=null}
 function handOver(c,bag,pl){bag.mesh.removeFromParent();bag.where='gone';pl.hands=null;
@@ -304,7 +309,7 @@ function findPath(tx,tz){const[sx,sy]=toCell(you.position.x,you.position.z);let[
  const out=[];let ax=you.position.x,az=you.position.z,i=0;while(i<pts.length){let j=pts.length-1;while(j>i&&!los(ax,az,pts[j][0],pts[j][1]))j--;out.push(pts[j]);ax=pts[j][0];az=pts[j][1];i=j+1}return out}
 let path=[],pending=null;
 const keys={};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!$('card').hidden){if(document.activeElement&&document.activeElement.id==='jcode'){if(k==='enter')$('bjoin').click();return}if(k==='enter'||k===' '||k==='e'){e.preventDefault();if(!$('cgo').hidden)$('cgo').click();else if($('bsolo'))$('bsolo').click()}return}keys[k]=1;if(k==='e'||k===' '||k==='enter'){e.preventDefault();use()}if(k==='q'||k==='x'||k==='shift')alt()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!$('card').hidden){if(document.activeElement&&document.activeElement.id==='jcode'){if(k==='enter')$('bjoin').click();return}if(k==='enter'||k===' '||k==='e'){e.preventDefault();if(!$('cgo').hidden)$('cgo').click();else if($('bsolo'))$('bsolo').click()}return}keys[k]=1;if(k==='e'||k===' '||k==='enter'){e.preventDefault();use()}if(k==='q'||k==='x'||k==='shift')alt();if(k==='r'||k==='z')undo()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
 let down=null,joy=null;const joyEl=$('joy'),knob=joyEl.firstElementChild,cv=R.domElement;
@@ -317,10 +322,10 @@ function tap(cx,cy){if(!G.running)return;ndc.set(cx/innerWidth*2-1,-(cy/innerHei
   if(Math.hypot(you.position.x-p.x,you.position.z-p.z)<.3){use(p);return}path=findPath(p.x,p.z);pending=p;return}
  if(ray.ray.intersectPlane(plane,hit)){path=findPath(hit.x,hit.z);pending=null}}
 const TOUCH='ontouchstart' in window||navigator.maxTouchPoints>0;if(TOUCH)$('btns').classList.add('on');
-$('bu').addEventListener('click',()=>use());$('bx').addEventListener('click',alt);
+$('bu').addEventListener('click',()=>use());$('bx').addEventListener('click',alt);$('bz').addEventListener('click',undo);
 let padPrev={};
 function pad(){const gps=navigator.getGamepads?navigator.getGamepads():[];for(const gp of gps){if(!gp)continue;const press=i=>{const v=gp.buttons[i]?.pressed,was=padPrev[i];padPrev[i]=v;return v&&!was};
-  if(!$('card').hidden){if(press(0)){if(!$('cgo').hidden)$('cgo').click();else if($('bsolo'))$('bsolo').click()}return[0,0]}if(press(0))use();if(press(1)||press(2))alt();
+  if(!$('card').hidden){if(press(0)){if(!$('cgo').hidden)$('cgo').click();else if($('bsolo'))$('bsolo').click()}return[0,0]}if(press(0))use();if(press(1)||press(2))alt();if(press(3))undo();
   const ax=gp.axes[0]||0,ay=gp.axes[1]||0;return[Math.abs(ax)>.25?ax:(gp.buttons[15]?.pressed?1:gp.buttons[14]?.pressed?-1:0),Math.abs(ay)>.25?ay:(gp.buttons[13]?.pressed?1:gp.buttons[12]?.pressed?-1:0)]}return[0,0]}
 function movePlayer(dt){const g=pad();let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+g[0],iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+g[1];if(joy){ix+=joy.dx;iz+=joy.dy}
  const m_=me();if(!m_||m_.lock>0||!G.running){you.userData.speed=0;return}
@@ -357,7 +362,8 @@ function labels(){frameNo++;const px=you.position.x,pz=you.position.z,near=nearI
    html=orderLine(o)+`<br>needs <b>${o.pills}</b> · in basket <b>${b.packed+n}</b>`;if(mine&&nr&&nr.t==='bay')html+=`<div class="keys">${K('E','+ box')}${b.boxes.length?K('Q','− box'):''}</div>`}}
   else if(h&&h.type==='bag'&&h.bag&&h.bag.o)html=`Bag · <b>${h.bag.o.name}</b>`;
   else if(!h&&nr&&nr.t==='bench'&&G.bench[nr.i]&&G.bench[nr.i].order){const b=G.bench[nr.i],o=b.order,cnt=`<b>${b.packed} / ${o.pills}</b>`;
-   if(b.packed===o.pills)html=cnt+`<div class="keys">${KK('E','Label & bag')}</div>`;else if(b.cur)html=stripHTML(b.cur)+`<div class="keys">${cnt}${KK('E','✓')}${KK('Q','✗')}</div>`;else html=cnt+`<div class="keys">${KK('E','Pick up')}</div>`}
+   const nt=pl.noteT>0?pl.note:'',un=b.strips.length&&mine&&!TOUCH?K('R','undo'):'';
+   if(b.packed===o.pills)html=cnt+`<div class="keys">${nt}${KK('E','Label & bag')}${un}</div>`;else if(b.cur)html=stripHTML(b.cur)+`<div class="keys">${cnt}${nt}${KK('E','✓')}${KK('Q','✗')}${un}</div>`;else html=cnt+`<div class="keys">${KK('E','Pick up')}</div>`}
   if(html)lab('me'+pl.id,av.x,2.05,av.z,html,'bub');else if(!mine)lab('me'+pl.id,av.x,2,av.z,'P'+(pl.id+1),'ini')}
  const g=guide();if(g.p&&(!near||near.t!==g.p.t||near.i!==g.p.i))lab('arrow',g.p.fx,g.p.t==='bay'?2.9:2.2,g.p.fz>3?3.1:g.p.fz,'▼','arrow');
  if(g.t!==hintT){hintT=g.t;$('hint').textContent=g.t}
@@ -385,7 +391,8 @@ const ICO={box:c=>`<rect x="7" y="7" width="32" height="34" rx="4" fill="#fffdf7
  rx:()=>`<rect x="9" y="5" width="28" height="36" rx="3" fill="#fffdf7" ${OLs}/><text x="23" y="27" text-anchor="middle" font-size="15" font-weight="800" fill="#e3574f" font-family="system-ui">Rx</text>`};
 const svgI=b=>b?`<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true">${b}</svg>`:'';
 const bcol=b=>b.color==='red'?'#e3574f':'#5c8fc9';
-function ctxBtn(){const mp=me(),p=G.running&&mp&&mp.lock<=0?nearIP():null,h=mp?mp.hands:null;let u='',x='';
+function ctxBtn(){const mp=me(),p=G.running&&mp&&mp.lock<=0?nearIP():null,h=mp?mp.hands:null;let u='',x='',z='';
+ if(p&&p.t==='bench'&&!h&&G.bench[p.i]&&G.bench[p.i].strips.length)z=ICO.strip('#c9c2b4')+BD('↩','#e08a1a');
  if(p){
   if(p.t==='bay'){const c=MEDS[p.i][2];if(h&&h.type==='basket'){u=ICO.box(c)+BD('+');if(h.b.boxes.length)x=ICO.box(MEDS[h.b.boxes[h.b.boxes.length-1]][2])+BD('−',RED)}}
   else if(p.t==='rack'){if(!h){const k=G.rack[p.i]?p.i:nearestSlot(G.rack,p.i,true);if(k>=0)u=ICO.basket(bcol(G.rack[k]))+BD('↑')}else if(h.type==='basket')u=ICO.basket(bcol(h.b))+BD('↓')}
@@ -393,7 +400,7 @@ function ctxBtn(){const mp=me(),p=G.running&&mp&&mp.lock<=0?nearIP():null,h=mp?m
   else if(p.t==='bin'){if(G.bin)u=ICO.bin()+BD('↓')}
   else if(p.t==='cub'){if(h&&h.type==='bag')u=ICO.bag()+BD('↓');else if(!h&&G.cub[p.i])u=ICO.bag()+BD('↑')}
   else if(p.t==='pt'){const c=G.cust.find(c=>c.pt===p.i&&c.state==='wait');if(c&&c.rx&&!h)u=ICO.rx()+BD('↑');else if(c&&!c.rx&&h&&h.type==='bag')u=ICO.bag()+BD('→')}}
- const k=u+'|'+x;if(k===ctxT)return;ctxT=k;const bu=$('bu'),bxx=$('bx');bu.innerHTML=svgI(u);bu.style.opacity=u?1:.35;bxx.innerHTML=svgI(x);bxx.style.visibility=x?'visible':'hidden'}
+ const k=u+'|'+x+'|'+z;if(k===ctxT)return;ctxT=k;const bu=$('bu'),bxx=$('bx');$('bz').innerHTML=svgI(z);$('bz').style.visibility=z?'visible':'hidden';bu.innerHTML=svgI(u);bu.style.opacity=u?1:.35;bxx.innerHTML=svgI(x);bxx.style.visibility=x?'visible':'hidden'}
 let railT='';
 function rail(){const act=G.orders.filter(o=>o.state==='racked'||o.state==='bagged').slice(-6);const t=act.map(o=>`<div class="chip soft ${o.type==='walk'?'red':''}"><b>${o.name}</b>${medChip(o.m)} ${o.pills}</div>`).join('');if(t!==railT){railT=t;$('rail').innerHTML=t}}
 let tt;function toast(s){if(NET.role==='host'&&ACT!=null&&ACT!==ME&&NET.conns[ACT]){NET.conns[ACT].send({t:'toast',s});return}showToast(s)}
@@ -427,7 +434,7 @@ function endShift(){if(G.ended)return;G.ended=true;G.running=false;const s=G.sta
 const statsHTML=(s,g)=>`Orders handed out: ${s.done}<br>Wrong bags: ${s.wrong}<br>Customers who left: ${s.left}<br>Bad strips caught: ${s.caught}<br>Bad strips missed: ${s.missed}<br>Team pot: ${g} gold`;
 function step(dt){if(!G.running)return;G.t+=dt;while(G.sched.length&&G.sched[0][0]<=G.t)spawn(G.sched.shift());
  for(const o of G.orders)if(o.type==='pre'&&!o.arrived&&G.t>=o.due){o.arrived=true;addCustomer(o,PAT_PRE)}
- feedFax();stepCustomers(dt);for(const pl of G.players)if(pl.lock>0)pl.lock-=dt;if(G.shredT>0)G.shredT-=dt;if(faxT>0)faxT-=dt;faxPaper.position.z=-5.45+(faxT>0?Math.sin(G.t*40)*.02:0);
+ feedFax();stepCustomers(dt);for(const pl of G.players){if(pl.lock>0)pl.lock-=dt;if(pl.noteT>0)pl.noteT-=dt}if(G.shredT>0)G.shredT-=dt;if(faxT>0)faxT-=dt;faxPaper.position.z=-5.45+(faxT>0?Math.sin(G.t*40)*.02:0);
  binPaper.forEach((p,i)=>p.visible=i<G.bin);if(G.shredT>.4&&G.bin)binM.rotation.y=Math.sin(G.t*50)*.05;else binM.rotation.y=0;
  const left=Math.max(0,SHIFT-G.t);$('tm').textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');if(G.t>=SHIFT)endShift()}
 // camera
@@ -451,7 +458,7 @@ const BC=new URLSearchParams(location.search).get('bc');
 function loadPeer(){return new Promise((res,rej)=>{if(window.Peer||BC)return res();const s=document.createElement('script');s.src='./vendor/peerjs.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 function addPlayer(){let id=1;while(G.players.some(p=>p.id===id))id++;G.players.push({id,hands:null,lock:0});const a=avatar(id);a.position.set(id*.9,0,1.4);S.add(a);const pc=$('pc');if(pc)pc.textContent=G.players.length;showToast('Player '+(id+1)+' joined');play('join');return id}
 function dropPlayer(id){const pl=G.players.find(p=>p.id===id);if(!pl)return;const h=pl.hands;if(h&&h.type==='basket'){const k=G.rack.indexOf(null);G.rack[k]=h.b;place(h.b,'rack',k)}if(h&&h.type==='bag'){const k=G.cub.indexOf(null);if(k>=0){G.cub[k]=h.bag;placeBag(h.bag,'cub',k)}}G.players=G.players.filter(p=>p.id!==id);S.remove(avatar(id));delete NET.conns[id];const pc=$('pc');if(pc)pc.textContent=G.players.length;showToast('Player '+(id+1)+' left')}
-function onHostMsg(id,m){const pl=G.players.find(p=>p.id===id);if(!pl||!m)return;if(m.t==='in'){pl.tx=+m.x;pl.tz=+m.z;pl.r=+m.r;pl.sp=m.s}else if(m.t==='use'){const p=IP[m.i|0];if(p){doUse(p,pl);ACT=null}}else if(m.t==='alt'){doAlt(pl);ACT=null}}
+function onHostMsg(id,m){const pl=G.players.find(p=>p.id===id);if(!pl||!m)return;if(m.t==='in'){pl.tx=+m.x;pl.tz=+m.z;pl.r=+m.r;pl.sp=m.s}else if(m.t==='use'){const p=IP[m.i|0];if(p){doUse(p,pl);ACT=null}}else if(m.t==='alt'){doAlt(pl);ACT=null}else if(m.t==='undo'){doUndo(pl);ACT=null}}
 function hostStart(cb,tries=0){NET.role='host';
  if(BC){const ch=new BroadcastChannel('otc-'+BC),ids={};ch.onmessage=e=>{const m=e.data;if(m.to!==undefined)return;if(m.t==='join'){const id=addPlayer();ids[m.k]=id;NET.conns[id]={send:o=>ch.postMessage({...o,to:m.k})};NET.conns[id].send({t:'hi',id});return}if(ids[m.k]!=null)onHostMsg(ids[m.k],m)};cb(BC);return}
  const code=String(1000+Math.floor(Math.random()*9000)),peer=new Peer('otc-game-'+code);let done=false;
@@ -467,20 +474,20 @@ function joinStart(code,cb){NET.role='client';ME=-1;
 function onClientMsg(m){if(!m)return;if(m.t==='hi'){ME=m.id;you=avatar(ME);you.position.set(ME*.9,0,1.4);if(!you.parent)S.add(you)}else if(m.t==='s')hydrate(m);else if(m.t==='toast')showToast(String(m.s));else if(m.t==='fx')play(String(m.n),m.a)}
 const sOrd=o=>({id:o.id,type:o.type,first:o.first,last:o.last,m:o.m,pills:o.pills,state:o.state,look:o.look});
 function snapshot(){return{t:'s',run:G.running,end:G.ended,time:+G.t.toFixed(2),gold:G.gold,bin:G.bin,fax:G.faxPile.length,stats:G.stats,shred:G.shredT,orders:G.orders.map(sOrd),
- baskets:baskets.map(b=>({w:b.where,s:b.slot,h:b.holder,o:b.order?b.order.id:0,bx:b.boxes,q:b.queue.slice(0,4).map(s=>s.m),qn:b.queue.reduce((a,s)=>a+s.n,0),pk:b.packed,cur:b.cur})),
+ baskets:baskets.map(b=>({w:b.where,s:b.slot,h:b.holder,o:b.order?b.order.id:0,bx:b.boxes,q:b.queue.slice(0,4).map(s=>s.m),qn:b.queue.reduce((a,s)=>a+s.n,0),ns:b.strips.length,pk:b.packed,cur:b.cur})),
  bags:G.allBags.filter(b=>b.where!=='gone').map(b=>({id:b.id,o:b.o.id,w:b.where,s:b.slot,h:b.holder})),
  cust:G.cust.map(c=>({o:c.o.id,x:+c.mesh.position.x.toFixed(2),z:+c.mesh.position.z.toFixed(2),r:+c.mesh.rotation.y.toFixed(2),sp:c.mesh.userData.speed,pat:+c.pat.toFixed(1),max:c.max,st:c.state,pt:c.pt,rx:c.rx})),
- players:G.players.map(p=>{const a=avatar(p.id);return{id:p.id,x:+a.position.x.toFixed(2),z:+a.position.z.toFixed(2),r:+a.rotation.y.toFixed(2),sp:a.userData.speed,lock:p.lock,hands:p.hands?(p.hands.type==='basket'?{type:'basket',b:p.hands.b.id}:{type:'bag',bag:p.hands.bag.id}):null}})}}
+ players:G.players.map(p=>{const a=avatar(p.id);return{id:p.id,x:+a.position.x.toFixed(2),z:+a.position.z.toFixed(2),r:+a.rotation.y.toFixed(2),sp:a.userData.speed,lock:p.lock,note:p.noteT>0?p.note:'',hands:p.hands?(p.hands.type==='basket'?{type:'basket',b:p.hands.b.id}:{type:'bag',bag:p.hands.bag.id}):null}})}}
 const ORD={},BAGS={},CUST={},sig={};
 function hydrate(s){G.running=s.run;G.t=s.time;G.bin=s.bin;G.faxPile={length:s.fax};G.stats=s.stats;G.shredT=s.shred;if(G.gold!==s.gold){G.gold=s.gold;$('gold').textContent=s.gold}
  G.orders=s.orders.map(o=>Object.assign(ORD[o.id]||(ORD[o.id]={}),o,{name:o.first+' '+o.last,ini:o.first[0]+'.'+o.last[0]+'.'}));
  G.rack=Array(5).fill(null);G.bench=[null,null];G.cub=Array(6).fill(null);
- s.baskets.forEach((d,i)=>{const b=baskets[i];Object.assign(b,{order:ORD[d.o]||null,boxes:d.bx,queue:d.q.map((m,j)=>({m,n:j?0:d.qn})),packed:d.pk,cur:d.cur});const k=JSON.stringify([d.w,d.s,d.h,d.bx,d.q,d.pk,!!d.cur]);if(sig['b'+i]!==k){sig['b'+i]=k;place(b,d.w,d.s,d.h)}if(d.w==='rack')G.rack[d.s]=b;if(d.w==='bench')G.bench[d.s]=b});
+ s.baskets.forEach((d,i)=>{const b=baskets[i];Object.assign(b,{order:ORD[d.o]||null,boxes:d.bx,queue:d.q.map((m,j)=>({m,n:j?0:d.qn})),strips:Array(d.ns||0).fill(0),packed:d.pk,cur:d.cur});const k=JSON.stringify([d.w,d.s,d.h,d.bx,d.q,d.pk,!!d.cur]);if(sig['b'+i]!==k){sig['b'+i]=k;place(b,d.w,d.s,d.h)}if(d.w==='rack')G.rack[d.s]=b;if(d.w==='bench')G.bench[d.s]=b});
  const seen={};for(const d of s.bags){seen[d.id]=1;const bg=BAGS[d.id]||(BAGS[d.id]={id:d.id,mesh:makeBag()});bg.o=ORD[d.o];const k=d.w+'|'+d.s+'|'+d.h;if(bg.k!==k){bg.k=k;placeBag(bg,d.w,d.s,d.h)}if(d.w==='cub')G.cub[d.s]=bg}
  for(const id in BAGS)if(!seen[id]){BAGS[id].mesh.removeFromParent();delete BAGS[id]}
  const cs={};G.cust=s.cust.filter(d=>ORD[d.o]).map(d=>{cs[d.o]=1;let c=CUST[d.o];if(!c){c=CUST[d.o]={o:ORD[d.o],mesh:chibi(LOOKS[ORD[d.o].look])};c.mesh.position.set(d.x,0,d.z)}return Object.assign(c,{tx:d.x,tz:d.z,r:d.r,sp:d.sp,pat:d.pat,max:d.max,state:d.st,pt:d.pt,rx:d.rx})});
  for(const id in CUST)if(!cs[id]){S.remove(CUST[id].mesh);delete CUST[id]}
- const ps={};G.players=s.players.map(d=>{ps[d.id]=1;const a=avatar(d.id);if(!a.parent)S.add(a);const hb=d.hands&&d.hands.type==='bag'?BAGS[d.hands.bag]:null;return{id:d.id,tx:d.x,tz:d.z,r:d.r,sp:d.sp,lock:d.lock,hands:d.hands?(d.hands.type==='basket'?{type:'basket',b:baskets[d.hands.b]}:hb?{type:'bag',bag:hb}:null):null}});
+ const ps={};G.players=s.players.map(d=>{ps[d.id]=1;const a=avatar(d.id);if(!a.parent)S.add(a);const hb=d.hands&&d.hands.type==='bag'?BAGS[d.hands.bag]:null;return{id:d.id,tx:d.x,tz:d.z,r:d.r,sp:d.sp,lock:d.lock,note:d.note,noteT:d.note?1:0,hands:d.hands?(d.hands.type==='basket'?{type:'basket',b:baskets[d.hands.b]}:hb?{type:'bag',bag:hb}:null):null}});
  for(const id in avatars)if(!ps[id]&&+id!==ME)S.remove(avatars[id]);
  if(s.end&&!G.ended){G.ended=true;card('Day 1 done',statsHTML(s.stats,s.gold)+'<br><br>Waiting for the host','',()=>{})}
  if(s.run){G.ended=false;if(!$('card').hidden)$('card').hidden=true}}
