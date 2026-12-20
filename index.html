@@ -67,6 +67,19 @@ kbd{font-family:inherit;background:#4a3526;color:#fffaf0;border-radius:6px;paddi
 #card input{font:inherit;font-size:18px;width:130px;padding:8px 10px;border-radius:10px;border:2px solid #c9b18a;margin-top:14px}
 #card #bhost,#card #bjoin{background:#8fc3ee;font-size:16px}
 #nerr{font-size:14px;color:#c8443d;min-height:18px;margin-top:6px}
+#card.title{background:linear-gradient(#2a1a0c40,#2a1a0c99)}
+#card.title .in{background:none;box-shadow:none;text-align:center;width:min(100%,760px);overflow:visible}
+#card.title h1{display:none}
+.logo{display:inline-block;position:relative;background:#fffaf0;border-radius:28px;padding:.5em 1.6em .6em;font-size:min(3.2vw,7vh,26px);transform:rotate(-3deg);box-shadow:0 .45em 0 #d9657f,0 .8em 0 #3a241066,0 1.2em 1.6em #0006;margin:.4em 0 1.9em}
+.logo .l1{display:block;font-size:1.5em;font-weight:800;color:#3fb3a6;letter-spacing:.06em;line-height:1}
+.logo .l2{display:block;font-size:4em;font-weight:900;color:#e3574f;line-height:.95;letter-spacing:-.02em;-webkit-text-stroke:.05em #2b1c14;paint-order:stroke fill;text-shadow:0 .07em 0 #2b1c14}
+.logo .cross{position:absolute;right:-1em;top:-1em;width:2.6em;height:2.6em;border-radius:50%;background:#3fb3a6;box-shadow:0 .2em 0 #2b1c1466,0 0 0 .22em #fffaf0}
+.logo .cross::before,.logo .cross::after{content:'';position:absolute;left:50%;top:50%;background:#fffaf0;border-radius:.12em;transform:translate(-50%,-50%)}
+.logo .cross::before{width:1.5em;height:.5em}.logo .cross::after{width:.5em;height:1.5em}
+.how{color:#fffaf0;text-shadow:0 1px 3px #000c;font-size:14px;line-height:1.4;max-width:600px;margin:0 auto 2px}
+#card.title #nerr{color:#ffd6cf;text-shadow:0 1px 2px #000a}
+#card #bsolo{font-size:20px}
+#hint:empty{display:none}
 [hidden]{display:none!important}
 @media (max-height:520px){#card .in{width:min(100%,640px);font-size:14px;padding:12px 18px}#card h1{font-size:19px;margin-bottom:4px}#card button{font-size:15px;padding:7px 16px;margin-top:8px}#card input{font-size:15px;padding:6px 8px;margin-top:8px}.stat b{font-size:17px}.chip{min-width:80px;font-size:11px}.chip b{font-size:12px}#hint{font-size:13px}#bu{width:72px;height:72px}#bx{width:54px;height:54px}.lb{font-size:11px}.lb.bub{font-size:12px}.pl{width:15px;height:15px}}
 </style>
@@ -286,7 +299,7 @@ function findPath(tx,tz){const[sx,sy]=toCell(you.position.x,you.position.z);let[
  const out=[];let ax=you.position.x,az=you.position.z,i=0;while(i<pts.length){let j=pts.length-1;while(j>i&&!los(ax,az,pts[j][0],pts[j][1]))j--;out.push(pts[j]);ax=pts[j][0];az=pts[j][1];i=j+1}return out}
 let path=[],pending=null;
 const keys={};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!$('card').hidden){if(document.activeElement&&document.activeElement.id==='jcode'){if(k==='enter')$('bjoin').click();return}if(k==='enter'||k===' '||k==='e'){e.preventDefault();if(!$('cgo').hidden)$('cgo').click()}return}keys[k]=1;if(k==='e'||k===' '||k==='enter'){e.preventDefault();use()}if(k==='q'||k==='x'||k==='shift')alt()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!$('card').hidden){if(document.activeElement&&document.activeElement.id==='jcode'){if(k==='enter')$('bjoin').click();return}if(k==='enter'||k===' '||k==='e'){e.preventDefault();if(!$('cgo').hidden)$('cgo').click();else if($('bsolo'))$('bsolo').click()}return}keys[k]=1;if(k==='e'||k===' '||k==='enter'){e.preventDefault();use()}if(k==='q'||k==='x'||k==='shift')alt()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
 let down=null,joy=null;const joyEl=$('joy'),knob=joyEl.firstElementChild,cv=R.domElement;
@@ -302,7 +315,7 @@ const TOUCH='ontouchstart' in window||navigator.maxTouchPoints>0;if(TOUCH)$('btn
 $('bu').addEventListener('click',()=>use());$('bx').addEventListener('click',alt);
 let padPrev={};
 function pad(){const gps=navigator.getGamepads?navigator.getGamepads():[];for(const gp of gps){if(!gp)continue;const press=i=>{const v=gp.buttons[i]?.pressed,was=padPrev[i];padPrev[i]=v;return v&&!was};
-  if(!$('card').hidden){if(press(0)&&!$('cgo').hidden)$('cgo').click();return[0,0]}if(press(0))use();if(press(1)||press(2))alt();
+  if(!$('card').hidden){if(press(0)){if(!$('cgo').hidden)$('cgo').click();else if($('bsolo'))$('bsolo').click()}return[0,0]}if(press(0))use();if(press(1)||press(2))alt();
   const ax=gp.axes[0]||0,ay=gp.axes[1]||0;return[Math.abs(ax)>.25?ax:(gp.buttons[15]?.pressed?1:gp.buttons[14]?.pressed?-1:0),Math.abs(ay)>.25?ay:(gp.buttons[13]?.pressed?1:gp.buttons[12]?.pressed?-1:0)]}return[0,0]}
 function movePlayer(dt){const g=pad();let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+g[0],iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+g[1];if(joy){ix+=joy.dx;iz+=joy.dy}
  const m_=me();if(!m_||m_.lock>0||!G.running){you.userData.speed=0;return}
@@ -403,7 +416,7 @@ function ep(m,t,v){const a=AC,f=440*Math.pow(2,(m-69)/12),g=a.createGain();g.gai
 setInterval(()=>{if(!AC||!musOn||!G||!G.running){mNext=0;return}const now=AC.currentTime;if(mNext<now){mNext=now+.05;mStep=0}while(mNext<now+.3){const n=RIFF[mStep];if(n)n.forEach((m,i)=>ep(m,mNext+i*.012,m<56?.11:.07));mStep=(mStep+1)%32;mNext+=STEP}},100);
 $('bm').onclick=()=>{ac();musOn=!musOn;$('bm').classList.toggle('on',musOn)};$('bs').onclick=()=>{ac();sfxOn=!sfxOn;$('bs').classList.toggle('on',sfxOn)};
 // ================= flow =================
-function card(title,body,btn,fn){$('card').hidden=false;$('ct').textContent=title;$('cb').innerHTML=body;$('cgo').textContent=btn;$('cgo').hidden=!btn;$('cgo').onclick=()=>{ac();$('card').hidden=true;fn()}}
+function card(title,body,btn,fn){$('card').hidden=false;$('card').classList.remove('title');$('ct').textContent=title;$('cb').innerHTML=body;$('cgo').textContent=btn;$('cgo').hidden=!btn;$('cgo').onclick=()=>{ac();$('card').hidden=true;fn()}}
 function start(){reset();G.running=true}
 function endShift(){if(G.ended)return;G.ended=true;G.running=false;const s=G.stats;bcast(snapshot());card('Day 1 done',statsHTML(s,G.gold),'Play again',start)}
 const statsHTML=(s,g)=>`Orders handed out: ${s.done}<br>Wrong bags: ${s.wrong}<br>Customers who left: ${s.left}<br>Bad strips caught: ${s.caught}<br>Bad strips missed: ${s.missed}<br>Team pot: ${g} gold`;
@@ -423,7 +436,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  movePlayer(dt);if(NET.role==='client')clientStep(dt);else step(dt);netTick(dt);
  for(const pl of G.players){const a=avatar(pl.id);a.userData.carry=!!pl.hands;if(pl.id!==ME&&pl.tx!==undefined){a.position.x+=(pl.tx-a.position.x)*Math.min(1,dt*12);a.position.z+=(pl.tz-a.position.z)*Math.min(1,dt*12);a.rotation.y=pl.r||0;a.userData.speed=pl.sp?1:0}animate(a,dt)}animate(pal,dt);
  const k=CAMS[cm],f=innerWidth<innerHeight?1.5:1,tx=k.follow?Math.max(-5,Math.min(5,you.position.x)):0,tz=k.follow?Math.max(-3.5,Math.min(3,you.position.z)):0;
- cp.set(k.p[0]*f+tx,k.p[1]*f,k.p[2]*f+tz);look.set(k.l[0]+tx,k.l[1],k.l[2]+tz);cam.position.lerp(cp,Math.min(1,dt*4));if(cam.fov!==k.f){cam.fov=k.f;cam.updateProjectionMatrix()}cam.lookAt(look.x,look.y,look.z);cam.updateMatrixWorld();
+ const sway=!G.running&&!G.ended?Math.sin(now/3800)*2.4:0;
+ cp.set(k.p[0]*f+tx+sway,k.p[1]*f,k.p[2]*f+tz);look.set(k.l[0]+tx,k.l[1],k.l[2]+tz);cam.position.lerp(cp,Math.min(1,dt*4));if(cam.fov!==k.f){cam.fov=k.f;cam.updateProjectionMatrix()}cam.lookAt(look.x,look.y,look.z);cam.updateMatrixWorld();
  if(G.running||G.ended)labels();rail();if(TOUCH)ctxBtn();R.render(S,cam);requestAnimationFrame(frame)}
 // ================= co-op =================
 const NET={role:'solo',conns:{},send(){}};
@@ -470,7 +484,10 @@ function clientStep(dt){for(const c of G.cust){const m=c.mesh;m.position.x+=(c.t
 let netAcc=0;function netTick(dt){netAcc+=dt;if(netAcc<.1)return;netAcc=0;if(NET.role==='host')bcast(snapshot());else if(NET.role==='client'&&ME>0)NET.send({t:'in',x:+you.position.x.toFixed(2),z:+you.position.z.toFixed(2),r:+you.rotation.y.toFixed(2),s:you.userData.speed})}
 const nerr=t=>{const e=$('nerr');if(e)e.textContent=t};
 const showRoom=code=>{$('room').hidden=false;$('room').innerHTML='ROOM<b>'+code+'</b>'};
-function lobby(){card('Over the Counter',`Day 1 test · about 5 minutes. Move: tap, drag, WASD or stick. ${TOUCH?'The big button changes with where you stand.':'<b>E</b> use · <b>Q</b> not OK / put back.'}<br>Basket from the rack → boxes from the shelf → check strips at the bench → bag to the cubbies or counter. Pills must match their frame colour.<br><b>Two devices:</b> <button id="bhost">Host a room</button> <input id="jcode" inputmode="numeric" maxlength="4" placeholder="Room code" autocomplete="off"> <button id="bjoin">Join</button><div id="nerr"></div>`,'Play solo',start);
+function lobby(){card('',`<div class="logo"><span class="l1">Over the</span><span class="l2">Counter!</span><i class="cross"></i></div>
+<div class="how">${TOUCH?'Tap or drag to move. The big button changes with where you stand.':'WASD or click to move · <b>E</b> use · <b>Q</b> not OK / put back'}<br>Basket → shelf → bench → cubbies or counter. Pills must match their frame colour.</div>
+<div><button id="bsolo">Play solo</button> <button id="bhost">Host a room</button> <span style="white-space:nowrap"><input id="jcode" inputmode="numeric" maxlength="4" placeholder="Room code" autocomplete="off"> <button id="bjoin">Join</button></span></div><div id="nerr"></div>`,'',()=>{});
+ $('card').classList.add('title');$('bsolo').onclick=()=>{ac();$('card').hidden=true;start()};
  $('bhost').onclick=()=>{ac();nerr('Opening a room…');loadPeer().then(()=>hostStart((code,err)=>{if(!code){nerr('Could not open a room ('+err+')');NET.role='solo';return}showRoom(code);card('Room '+code,`On the other device, open this page, type <b>${code}</b> and press Join.<br><br>Players here: <b id="pc">${G.players.length}</b>`,'Start shift',start)})).catch(()=>nerr('Could not load the connection code'))};
  $('bjoin').onclick=()=>{ac();const code=$('jcode').value.trim();if(!BC&&!/^\d{4}$/.test(code)){nerr('Type the 4-digit code');return}nerr('Joining…');loadPeer().then(()=>joinStart(code,(ok,err)=>{if(!ok){nerr('Could not join ('+err+')');NET.role='solo';ME=0;return}showRoom(code||BC);card('Joined room '+(code||BC),'Waiting for the host to start','',()=>{})})).catch(()=>nerr('Could not load the connection code'))}}
 reset();lobby();
