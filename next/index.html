@@ -513,6 +513,7 @@ function doUse(p,pl){if(!G.running||pl.lock>0||G.pre>0)return;ACT=pl.id;const h=
   if(G.tarp.includes(p.i)&&!(h&&h.type==='crate')){toast('Covered · recalled');fx('no');return}
   const take=()=>{if(D.stock){if(G.stock[p.i]<=0){toast('Shelf is empty');fx('no');return false}G.stock[p.i]--}return true};
   if(isB(h)){const b=h.b;if(b.boxes.length>=(D.cap||4)){toast('Basket is full');return}if(!take())return;b.boxes.push(p.i);fx('box',b.boxes.length);fillBasket(b);return}
+  if(!h&&D.stock&&G.stock[p.i]<=0&&!G.onOrder[p.i]){G.onOrder[p.i]=1;pl.hands={type:'tag',m:p.i};fx('pick');return}
   if(!h&&D.bare){if(!take())return;pl.hands={type:'boxes',m:p.i,k:1};fx('box',1);return}
   if(h&&h.type==='boxes'){if(h.m!==p.i){toast('One medicine at a time');fx('no');return}if(h.k>=3){toast('Hands full');return}if(!take())return;h.k++;fx('box',h.k);return}
   toast(h?'Hands full':'Take a basket first');return}
@@ -754,6 +755,7 @@ function ctxBtn(){const mp=me(),p=G.running&&mp&&mp.lock<=0&&!(G.pre>0)?nearIP()
    else if(h&&h.type==='boxes'&&h.m===p.i){u=ICO.box(c)+BD('+');x=ICO.box(c)+BD('−',RED)}
    else if(h&&h.type==='crate'&&h.m===p.i)u=ICO.box(c)+BD('↓');
    else if(h&&h.type==='tag'&&h.m===p.i)x=ICO.tag(c)+BD('↓',RED);
+   else if(!h&&D.stock&&G.stock[p.i]<=0&&!G.onOrder[p.i])u=ICO.tag(c)+BD('↑','#e08a1a');
    else if(!h){if(D.bare)u=ICO.box(c)+BD('+');if(D.stock&&!G.onOrder[p.i]&&G.stock[p.i]<6)x=ICO.tag(c)+BD('↑','#e08a1a')}}
   else if(p.t==='fax'){if(h&&(h.type==='tag'||isB(h)))u=ICO.fax()+BD('→')}
   else if(p.t==='jr'){if(h&&h.type==='journal'&&h.m===1&&!G.jr.stand)u=ICO.rx()+BD('↓')}
@@ -799,7 +801,7 @@ function ep(m,t,v){const a=AC,f=440*Math.pow(2,(m-69)/12),g=a.createGain();g.gai
  const o=a.createOscillator();o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+1.4);
  const o2=a.createOscillator(),g2=a.createGain();o2.frequency.value=f*4;g2.gain.setValueAtTime(v*.35,t);g2.gain.exponentialRampToValueAtTime(.0001,t+.18);o2.connect(g2).connect(MG);o2.start(t);o2.stop(t+.25);
  const o3=a.createOscillator(),g3=a.createGain();o3.type='triangle';o3.frequency.value=f*1.003;g3.gain.value=.4;o3.connect(g3).connect(g);o3.start(t);o3.stop(t+1.4)}
-setInterval(()=>{if(!AC||!musOn||!G||!G.running){mNext=0;return}const now=AC.currentTime;if(mNext<now){mNext=now+.05;mStep=0;mRush=false;mDur=STEP}while(mNext<now+.3){if(mStep%8===0)mRush=G.cust.some(c=>c.state==='wait'&&c.pt>=0&&c.max&&c.pat/c.max<.3);const n=(mRush?RUSH:RIFF)[mStep];mDur+=((mRush?STEPR:STEP)-mDur)*.18;if(n)n.forEach((m,i)=>ep(m,mNext+i*.012,m<56?.11:.07));mStep=(mStep+1)%32;mNext+=mDur}},100);
+setInterval(()=>{if(!AC||!musOn||!G||!G.running){mNext=0;return}const now=AC.currentTime;if(mNext<now){mNext=now+.05;mStep=0;mRush=false;mDur=STEP}while(mNext<now+.3){if(mStep%8===0)mRush=G.cust.some(c=>c.state==='wait'&&c.pt>=0&&c.max&&c.pat/c.max<.3)||G.cust.filter(c=>c.state!=='leave').length>=4;const n=(mRush?RUSH:RIFF)[mStep];mDur+=((mRush?STEPR:STEP)-mDur)*.18;if(n)n.forEach((m,i)=>ep(m,mNext+i*.012,m<56?.11:.07));mStep=(mStep+1)%32;mNext+=mDur}},100);
 $('bm').onclick=()=>{ac();musOn=!musOn;$('bm').classList.toggle('on',musOn)};$('bs').onclick=()=>{ac();sfxOn=!sfxOn;$('bs').classList.toggle('on',sfxOn)};
 // ================= flow =================
 function card(title,body,btn,fn){$('card').hidden=false;$('card').classList.remove('title');$('card').classList.remove('calc');document.body.classList.remove('intitle');$('ct').textContent=title;$('cb').innerHTML=body;$('cgo').textContent=btn;$('cgo').hidden=!btn;$('cgo').onclick=()=>{ac();$('card').hidden=true;fn()}}
