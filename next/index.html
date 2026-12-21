@@ -396,7 +396,7 @@ function reset(){for(const b of baskets){b.mesh.removeFromParent();Object.assign
  const n=G?G.players.length:1,SC_=D.week>1?makeSched2(D,DAY,n):makeSched(D,DAY,n).map(e=>[e[0],e[1],e[2],[{m:e[3],f:'box',n:e[4]*SIZE[e[3]]}],0]);
  const ev=[];for(const[k,key]of[['recall','recallAt'],['stolen','stolenAt'],['faulty','faulty'],['thief','thief']])for(const e of D[key]||[])ev.push([e[0],k,e[1]]);ev.sort((a,b)=>a[0]-b[0]);
  G={t:0,pre:D.cp?7:-9,running:false,ended:false,gold:0,defer:0,orders:[],faxPile:[],bin:0,shredT:0,players:(G?G.players:[{id:0}]).map(p=>({id:p.id,hands:null,lock:0})),rack:Array(5).fill(null),bench:[null,null],cub:Array(6).fill(null),fridge:[null,null],cust:[],brow:[],allBags:[],sched:SC_,ev,
-  stock:D.stock?D.stock.slice():null,onOrder:Array(12).fill(0),deliv:[],crates:[],recall:[],stolen:[],faultyOn:[],boardT:0,tray:{b:null,pile:[],acc:0,seq:1},jr:{door:!!D.pairs,stand:0},back:[],tarp:[],boss:null,appr:(D.appr||[0,1,2]).slice(),faxMsgT:0,
+  stock:D.stock?D.stock.slice():null,onOrder:Array(12).fill(0),deliv:[],crates:[],recall:[],stolen:[],faultyOn:[],boardT:0,tray:{b:null,pile:[],acc:0,seq:1},jr:{door:!!D.pairs,stand:0},back:[],tarp:[],boss:null,recT:{},appr:(D.appr||[0,1,2]).slice(),faxMsgT:0,
   stars:[.3,.55,.78].map(x=>Math.round(x*SC_.reduce((a,e)=>a+8+6*e[3].length,0))),len:D.len,stats:{done:0,wrong:0,left:0,caught:0,missed:0}};
  you.position.set(0,0,1.4);you.rotation.y=0;path=[];pending=null;$('gold').textContent='0';cpm.visible=false;pal.position.set(7.35,0,2.5);pal.rotation.y=0;pal.userData.speed=0}
 const me=()=>G.players.find(p=>p.id===ME);
@@ -478,7 +478,7 @@ function sendBack(b,pl){if(b.boxes.length||b.bots.length){toast('Put the medicin
 function labelBag(b,pl,clear){const o=b.order;if(D.bin){if(G.bin>=BIN_CAP){toast('Shred bin is full');return}G.bin++}fx('label');
  const bl=o.lines.filter(l=>!l.x&&l.f==='box'),cold=o.lines.some(l=>!l.x&&l.f==='box'&&D.cold===l.m);
  let dud=0;for(const v of b.items)if(v<10&&G.faultyOn.includes(v)&&Math.random()<D.dud)dud++;
- const bag={o,correct:bl.every(l=>l.st.every(s=>s.m===l.m)),missed:bl.reduce((a,l)=>a+l.st.filter(s=>s.missed).length,0),odd:o.lines.reduce((a,l)=>a+(l.x?0:l.bad),0),dud,cold,warm:0,spoiled:false,id:++uid,mesh:makeBag(cold)};
+ const bag={o,correct:bl.every(l=>l.st.every(s=>s.m===l.m)),missed:bl.reduce((a,l)=>a+l.st.filter(s=>s.missed).length,0),odd:o.lines.reduce((a,l)=>a+(l.x?0:l.bad),0),dud,cold,warm:0,spoiled:false,t:G.t,id:++uid,mesh:makeBag(cold)};
  G.allBags.push(bag);o.state='bagged';clear();emptyBasket(b);pl.hands={type:'bag',bag};placeBag(bag,'hand',-1,pl.id)}
 function sweep(pl,k){const T=G.tray,b=T.b;if(!G.running||pl.lock>0||!b||pl.hands)return;const l=trayLine(b);
  if(!l){if(k!==1)return;if(orderDone(b)){labelBag(b,pl,()=>{T.b=null});return}T.b=null;pl.hands={type:'basket',b};place(b,'hand',-1,pl.id);fx('pick');return}
@@ -578,7 +578,7 @@ function pourUpd(){const v=(PO.k||PO.p||PO.t)&&atTray();if(v===PO.on)return;PO.o
 function handOver(c,bag,pl){bag.mesh.removeFromParent();bag.where='gone';pl.hands=null;
  if(bag.o!==c.o){G.stats.wrong++;addGold(-D.wrong,`Wrong person · that was ${bag.o.name}'s`);bag.o.state='lost';c.pat=Math.min(c.pat,12);return}
  if(bag.spoiled){G.stats.wrong++;addGold(-D.wrong,'Spoiled medicine handed out');c.o.state='lost';leave(c);return}
- if(bag.o.lines.some(l=>!l.x&&l.f!=='item'&&G.recall.includes(l.m))){G.stats.wrong++;G.stats.recalled=(G.stats.recalled||0)+1;addGold(-D.wrong,'Recalled medicine handed out');c.o.state='lost';leave(c);return}
+ if(bag.o.lines.some(l=>!l.x&&l.f!=='item'&&G.recall.includes(l.m)&&(G.recT[l.m]||0)<=bag.t)){G.stats.wrong++;G.stats.recalled=(G.stats.recalled||0)+1;addGold(-D.wrong,'Recalled medicine handed out');c.o.state='lost';leave(c);return}
  if(!bag.correct){G.stats.wrong++;addGold(-D.wrong,'Wrong medicine in the bag');c.o.state='lost';leave(c);return}
  let g=12+6*(c.o.lines.filter(l=>!l.x).length-1)+Math.max(0,Math.round(c.pat/c.max*5)),msg=c.o.name;if(bag.missed){g-=6;G.stats.missed++;msg+=' · bad strip slipped through'}
  if(bag.odd){g-=5;G.stats.odd=(G.stats.odd||0)+bag.odd;msg+=' · odd pill in the bottle'}if(bag.dud){g-=6;G.stats.dud=(G.stats.dud||0)+bag.dud;msg+=' · bad fizzy tube'}
@@ -811,7 +811,7 @@ function step(dt){if(!G.running)return;if(G.pre>-3){G.pre-=dt;if(G.pre>0){$('tm'
  G.t+=dt;while(G.sched.length&&G.sched[0][0]<=G.t)spawn(G.sched.shift());
  for(const o of G.orders)if(o.type==='pre'&&!o.arrived&&o.state!=='void'&&G.t>=o.due){o.arrived=true;addCustomer(o,D.pre)}
  for(const d of G.deliv)if(!d.done&&G.t>=d.t){d.done=1;G.crates.push(d.m);fxAll('rack')}
- while(G.ev.length&&G.ev[0][0]<=G.t){const[,k,v]=G.ev.shift();if(k==='recall'){G.recall.push(v);G.boardT=8;fxAll('fax');if(D.tarp)G.boss={m:v,st:'go'}}else if(k==='stolen'){G.stolen.push(v);G.boardT=8;fxAll('fax')}else if(k==='open'){G.appr.push(v.cl);G.faxMsgT=11;faxT=1.2;fxAll('fax');if(v.state==='void')remake(v)}else if(k==='faulty'){G.faultyOn.push(v);G.boardT=8;fxAll('bell')}
+ while(G.ev.length&&G.ev[0][0]<=G.t){const[,k,v]=G.ev.shift();if(k==='recall'){G.recall.push(v);G.recT[v]=G.t;G.boardT=8;fxAll('fax');if(D.tarp)G.boss={m:v,st:'go'}}else if(k==='stolen'){G.stolen.push(v);G.boardT=8;fxAll('fax')}else if(k==='open'){G.appr.push(v.cl);G.faxMsgT=11;faxT=1.2;fxAll('fax');if(v.state==='void')remake(v)}else if(k==='faulty'){G.faultyOn.push(v);G.boardT=8;fxAll('bell')}
   else if(k==='thief'){const id=++uid,m=chibi(LOOKS[(id*3+2)%LOOKS.length]);m.position.set(7.6,0,4.6);G.brow.push({id,mesh:m,look:(id*3+2)%LOOKS.length,k:id%4,st:'in',t:0,sus:!!v,steal:!!v&&Math.random()<.5,took:false})}}
  if(G.boardT>0)G.boardT-=dt;if(G.faxMsgT>0)G.faxMsgT-=dt;
  for(const r of G.back)if(!r.done&&G.t>=r.t){r.done=1;const o=r.o;if(r.swap){const pr=pairOf(o),l=o.lines.find(l=>l.m===pr[1]),used=o.lines.map(l=>l.m),bad=D.pairs.flat().concat(D.pairsOld.flat()),m=D.bays.find(x=>!used.includes(x)&&!bad.includes(x)&&x!==D.cold);Object.assign(l,{m,f:'box',n:SIZE[m]});o.thanks=true}
