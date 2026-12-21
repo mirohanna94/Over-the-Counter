@@ -128,8 +128,8 @@ kbd{font-family:inherit;background:#4a3526;color:#fffaf0;border-radius:6px;paddi
 .tl{display:block;margin-top:2px;font-weight:600}
 .lb.tk{text-align:left;font-size:15px;padding:6px 10px}
 .bt{display:inline-block;width:10px;height:16px;border-radius:3px 3px 4px 4px;background:var(--c);border:1.5px solid #2b1c14;margin:0 2px;vertical-align:middle;box-shadow:inset 0 4px 0 #fff}
-.cs{display:inline-block;width:1.45em;height:1.45em;line-height:1.4em;text-align:center;margin-right:6px;font-size:1.05em;background:#fff;border:1.5px solid #c9b8a0;border-radius:4px;vertical-align:middle;-webkit-text-stroke:1px #2b1c14}
-.cs.cb{font-size:30px;vertical-align:middle}
+.cs{display:inline-block;width:1.5em;height:1.5em;margin-right:6px;background:#fff;border:1.5px solid #c9b8a0;border-radius:4px;vertical-align:middle;padding:1px;box-sizing:border-box}.cs svg{display:block;width:100%;height:100%}
+.cs.cb{width:40px;height:40px;vertical-align:middle}
 .trayb{position:relative;width:214px;height:92px;border-radius:14px 14px 44px 14px;background:#e6f6f2;border:4px solid #5cc3b4;margin:0 auto 2px}
 .trayb .pl{position:absolute}
 .trayb u{position:absolute;left:146px;top:8px;bottom:8px;border-left:2px dashed #9fd4ca}
@@ -146,6 +146,8 @@ kbd{font-family:inherit;background:#4a3526;color:#fffaf0;border-radius:6px;paddi
 .intitle #stk{display:none!important}
 .wkp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
 .wkp button{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;margin-top:0!important;padding:7px 10px!important}
+#card .calg .cd.nx.go{opacity:1;cursor:pointer;background:#ffe9a8}#card .calg .cd.nx.go b{color:#2a1a0c;font-weight:800}#card .calg .cd.nx.go::after{content:'▶';font-size:9px;margin-left:auto;color:#e08a1a}
+@media(max-height:460px){.calg .cd{min-height:66px!important;padding:3px 7px 4px!important}.calg .cd.nx{min-height:23px!important;padding:1px 7px!important}.calh{padding:9px 14px 3px!important}#card.calc .in{padding:4px 14px!important}#card.calc button#cgo{margin-top:4px!important}}#card .calg .cd.nx .dst{font-size:10px;margin-left:3px}#card .calg .cd.nx{flex-direction:row;align-items:center}.calg .trip{font-size:15px}.calg .cd.nx .trip{font-size:12px}
 .calw{display:grid;grid-template-columns:auto repeat(5,44px) auto;gap:5px 6px;align-items:center;justify-content:center;font-size:13px}
 .calw em{font-style:normal;font-weight:800;text-align:center;color:#8a6a4a}
 .calw b{text-align:right;padding-right:4px}
@@ -189,9 +191,11 @@ MEDS.push(['Mellow Mint',5,'#8fe0cf'],['Mellow Mint',10,'#3fb39a'],['Cocoa Root'
 const STK=['🍔','😴','🕶️'],STKOF=m=>{const n=MEDS[m][0];return n==='Sunnyleaf'||n==='Cocoa Root'?0:n==='Dozy Daisy'||n==='Calm Clover'?1:n==='Rosehip'||n==='Mellow Mint'?2:-1};
 const stkAns=m=>{const s=STKOF(m);return s>=0&&s<(D.stk||0)?s:-1},stkOpts=()=>[...Array(D.stk||0).keys(),-1];
 const ITEMS=[['Fizzy','#f0954a'],['Lotion','#ee8fb0'],['Plasters','#9fd6a6'],['Syrup','#b9a2e6']];
-const CLIN=[['#3fb3a6','●'],['#f0954a','▲'],['#9a7ad6','■'],['#5cbf7a','★'],['#5f9fe0','♣'],
- ['#e3574f','◆'],['#7d838c','✚'],['#f0954a','●'],['#3fb3a6','■']]; // 0-4 real clinics, 5+ signs no clinic uses
-const NREAL=5;
+// clinic logos, drawn as line marks in one ink colour. 0-4 are real clinics; 5-6 belong to no clinic; 7-8 are near-copies of 0 and 1.
+const CLIN=['M5 7H19M5 12H19M5 17H19','M9.1 3h5.8l4.1 4.1v5.8l-4.1 4.1H9.1L5 12.9V7.1zM12 17v5','M4 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M10 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0','M4 14L12 6L20 14M8 19H16','M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 8v8M8 12h8',
+ 'M4 16L9 8L14 16L19 8','M12 3L21 12L12 21L3 12zM12 9v6','M5 9H19M5 15H19','M9.1 7h5.8l4.1 4.1v5.8l-4.1 4.1H9.1L5 16.9v-5.8zM12 7V2'];
+const NREAL=5,INK='#27364f',lgo=c=>`<svg viewBox="0 0 24 24"><path d="${CLIN[c]}" fill="none" stroke="${INK}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function drawLogo(g,c,x,y,s){g.save();g.translate(x-s/2,y-s/2);g.scale(s/24,s/24);g.lineWidth=2.7;g.lineCap='round';g.lineJoin='round';g.strokeStyle=INK;g.stroke(new Path2D(CLIN[c]));g.restore()}
 // ===== STAND-IN TEXT: every line in this list is a placeholder. Delete all of it and replace with written dialogue. =====
 const STANDIN={
  cp2m:'[Chill Pill: shelves run out now. Pull the tag, fax it, shelve the delivery from the back door. A recall is coming today. The boss will cover that shelf.]',
@@ -208,7 +212,7 @@ DAYS.push(
  {...WX,week:3,name:'W3 Wed',stk:1,pAsk:.3,full:'Week 3 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.3,multi:.6,sweeps:[1,2,3],bare:true,gap:16,pre:65,wk:110,recallAt:[[50,4]]},
  {...WX,week:4,name:'W4 Wed',stk:3,pAsk:.4,full:'Week 4 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.45,sweeps:[1,2,3],bare:true,gap:17,pre:70,wk:115,cp:'cp4',cold:12,warm:22,items:true,pItem:.35,thief:[[20,0],[55,1],[95,1],[130,0],[165,1]]},
  {...WX,week:5,name:'W5 Wed',stk:3,pAsk:.4,full:'Week 5 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.45,sweeps:[1,2,3,5],bare:true,gap:18,pre:72,wk:118,cp:'cp5',newClinic:[70,3],cold:12,warm:22,items:true,pItem:.4,thief:[[75,1],[150,0]],clin:true,stolenAt:[[30,2]],faulty:[[45,0]],dud:.3,recallAt:[[95,3]]});
-DAYS.push({...WX,week:6,name:'W6 Wed',stk:3,pAsk:.4,full:'Week 6 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.75,sweeps:[1,2,3,5],bare:true,gap:19,pre:74,wk:120,cp:'cp6',cold:12,warm:22,items:true,pItem:.25,thief:[[100,1]],clin:true,stolenAt:[[60,1]],appr:[0,1,2,3],pairs:[[1,5],[3,14]],pairsOld:[[0,2]]});
+DAYS.push({...WX,week:6,name:'W6 Wed',stk:3,pAsk:.4,full:'Week 6 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.75,sweeps:[1,2,3,5],bare:true,gap:19,pre:74,wk:120,cp:'cp6',cold:12,warm:22,items:true,pItem:.25,thief:[[100,1]],clin:true,stolenAt:[[60,1]],appr:[0,1,2,3],fk:4,pairs:[[1,5],[3,14]],pairsOld:[[0,2]]});
 const JR=[['T','#8fc3ee'],['W','#f6c64a']];
 {const W2={...WX,week:2,multi:0,sweeps:[1,2],pBot:0,bots:null,bays:[0,1,2,3,4,5,6,7,8,9,10,11]},B4={bots:[13,14,15,16]};
 DAYS.push({...W2,name:'W2 Mon',full:'Week 2 · Monday',len:150,gap:12,pre:55,wk:95,cp:'cp2m',recallAt:[[45,3]],tarp:true,stock:[6,5,6,4,6,5,6,6,4,6,5,6]},
@@ -315,7 +319,7 @@ BAYG.forEach((B,i)=>{const c=MEDS[i][2],t=tex(256,150,(k,w,h)=>{k.fillStyle='#ff
 const apprC=document.createElement('canvas');apprC.width=384;apprC.height=200;const apprT=new THREE.CanvasTexture(apprC);apprT.colorSpace=THREE.SRGBColorSpace;
 {const m=new THREE.Mesh(new THREE.PlaneGeometry(1.36,.71),new THREE.MeshBasicMaterial({map:apprT}));m.position.set(6.75,.44,-4.885);S.add(m)}
 let apprK='';function drawAppr(){const k=G.appr.join();if(k===apprK)return;apprK=k;const g=apprC.getContext('2d');g.fillStyle='#fffaf0';g.fillRect(0,0,384,200);g.strokeStyle='#8a5a32';g.lineWidth=10;g.strokeRect(0,0,384,200);g.fillStyle='#2a1a0c';g.textAlign='center';g.textBaseline='middle';g.font='800 34px system-ui';g.fillText('OUR CLINICS',192,44);
- const n=G.appr.length,w=Math.min(84,330/n);G.appr.forEach((c,i)=>{const x=192+(i-(n-1)/2)*w;g.font='800 '+Math.round(w*.8)+'px system-ui';g.lineWidth=5;g.strokeStyle='#2b1c14';g.lineJoin='round';g.strokeText(CLIN[c][1],x,128);g.fillStyle=CLIN[c][0];g.fillText(CLIN[c][1],x,128)});apprT.needsUpdate=true}
+ const n=G.appr.length,w=Math.min(84,330/n);G.appr.forEach((c,i)=>{const x=192+(i-(n-1)/2)*w;drawLogo(g,c,x,128,w*.82)});apprT.needsUpdate=true}
 const STKT=STK.map(e=>tex(96,96,k=>{k.fillStyle='#fff';k.beginPath();k.arc(48,48,45,0,7);k.fill();k.lineWidth=5;k.strokeStyle='#2b1c14';k.stroke();k.font='54px system-ui';k.textAlign='center';k.textBaseline='middle';k.fillText(e,48,52)}));
 BAYG.forEach((B,i)=>{const s=STKOF(i);B.sk=s;if(s<0)return;const m=new THREE.Mesh(new THREE.PlaneGeometry(.34,.34),new THREE.MeshBasicMaterial({map:STKT[s],transparent:true}));m.position.set(.36,1.98,.36);m.rotation.x=-.5;B.sg.parent.add(m);B.stk=m});
 // ---- test build furniture: back door, board, tray, bottle shelf, fridge, front items ----
@@ -330,10 +334,10 @@ function drawBoard(){const k=JSON.stringify([G.recall,G.stolen,G.faultyOn,DAY]);
  const ink=(t,x,c,px)=>{g.font='800 '+Math.round(px*f)+'px system-ui';g.lineWidth=7*f;g.strokeStyle='#2b1c14';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)};
  const head=t=>{g.font='800 '+Math.round(26*f)+'px system-ui';g.fillStyle='#2a1a0c';g.fillText(t,16,y);y+=40*f};
  for(const m of G.recall){head('DO NOT FILL');ink(medName(m),16,MEDS[m][2],40);y+=50*f}
- for(const c of G.stolen){head('STOLEN PADS');ink(CLIN[c][1],22,CLIN[c][0],56);y+=54*f}
+ for(const c of G.stolen){head('STOLEN PADS');drawLogo(g,c,60*f,y+4*f,70*f);y+=62*f}
  for(const i of G.faultyOn){head('BAD BATCH · SHAKE');ink(ITEMS[i][0],16,ITEMS[i][1],40);y+=50*f}
  boardT.needsUpdate=true}
-const boardHTML=()=>G.recall.map(m=>`<span class="tl">DO NOT FILL ${medChip(m)}</span>`).join('')+G.stolen.map(c=>`<span class="tl">STOLEN PADS <span class="cs cb" style="color:${CLIN[c][0]}">${CLIN[c][1]}</span></span>`).join('')+G.faultyOn.map(i=>`<span class="tl">BAD BATCH · SHAKE <span class="md" style="--c:${ITEMS[i][1]}">${ITEMS[i][0]}</span></span>`).join('');
+const boardHTML=()=>G.recall.map(m=>`<span class="tl">DO NOT FILL ${medChip(m)}</span>`).join('')+G.stolen.map(c=>`<span class="tl">STOLEN PADS <span class="cs cb">${lgo(c)}</span></span>`).join('')+G.faultyOn.map(i=>`<span class="tl">BAD BATCH · SHAKE <span class="md" style="--c:${ITEMS[i][1]}">${ITEMS[i][0]}</span></span>`).join('');
 bx(2,.9,.9,'#a8744a',-4.4,.45,2.6);bx(2.1,.08,1,'#5cc3b4',-4.4,.94,2.6,{out:false});
 bx(.8,.04,.56,'#eef6f4',-3.85,1.0,2.6,{o:.015});bx(.06,.1,.56,'#5cc3b4',-3.45,1.04,2.6,{out:false});bx(.8,.1,.06,'#5cc3b4',-3.85,1.04,2.33,{out:false});
 bx(.6,1.3,3.7,'#8a5a32',-7.5,.65,3.05);bx(.66,.06,3.76,'#a8744a',-7.5,1.32,3.05,{out:false});
@@ -420,7 +424,7 @@ function applyDay(i){DAY=i;D=DAYS[i];BAYG.forEach((b,k)=>{const on=D.bays.includ
  BOTM.forEach((g,k)=>{const m=D.bots?D.bots[k]:null;g.visible=m!=null;if(m!=null)g.userData.b.material=M(MEDS[m][2])});ITM.forEach(g=>g.visible=!!D.items)}
 // ================= orders & customers =================
 function spawn(ev){const[,type,pi,ls,cr]=ev,p=PEOPLE[pi];const o={id:++uid,type,first:p[0],last:p[1],name:p[0]+' '+p[1],ini:p[0][0]+'.'+p[1][0]+'.',lines:ls.map(l=>({m:l.m,f:l.f,n:l.n,x:false,pk:0,bad:0,by:null,q:[],cur:null,st:[]})),state:'new',look:pi};
- {const ok=G.appr.filter(c=>!G.stolen.includes(c));o.cl=ok[(pi+o.id)%ok.length];if(D.clin&&cr)o.cl=G.stolen.length&&o.id%2?G.stolen[0]:NREAL+o.id%(CLIN.length-NREAL);
+ {const ok=G.appr.filter(c=>!G.stolen.includes(c));o.cl=ok[(pi+o.id)%ok.length];if(D.clin&&cr)o.cl=G.stolen.length&&o.id%2?G.stolen[0]:NREAL+o.id%(D.fk||2);
   if(D.newClinic&&!G.beatGiven&&type==='pre'&&G.t>=D.newClinic[0]){G.beatGiven=1;o.cl=D.newClinic[1];o.beat=true}}
  G.orders.push(o);
  if(type==='pre'){G.faxPile.push(o);o.due=G.t+D.delay;fxAll('fax');faxT=1.2}else addCustomer(o,D.wk)}
@@ -660,7 +664,7 @@ function lab(key,x,y,z,html,cls=''){let e=LB[key];if(!e){e=LB[key]={el:document.
 const K=(k,t)=>TOUCH?`<span class="${t==='✓'?'ok':'no'}">${t}</span>`:`<span><kbd>${k}</kbd> <span class="${t==='✓'?'ok':t==='✗'?'no':''}">${t}</span></span>`;
 function stripHTML(s){const c=MEDS[s.m][2],cols=s.n===14?7:5;return `<div class="st${s.m===D.cold?" pens":""}" style="border:6px solid ${c};grid-template-columns:repeat(${cols},auto)">${s.pills.map(p=>`<i class="pl ${s.m===D.cold?'pen':p==='crack'?'ck':p==='empty'?'em':''}" style="--p:${p==='odd'||s.whole?ODD(s.m):c}"></i>`).join('')}</div>`}
 const lchip=l=>l.f==='item'?`<span class="md" style="--c:${ITEMS[l.m][1]}">${ITEMS[l.m][0]}</span>`:medChip(l.m)+(l.f==='bot'?`<i class="bt" style="--c:${MEDS[l.m][2]}"></i>`:'')+(D.cold===l.m?' ❄':'')+` <b>${l.n}</b>`;
-const sgn=(o,big)=>o.cl!=null?`<span class="cs${big?' cb':''}" style="color:${CLIN[o.cl][0]}">${CLIN[o.cl][1]}</span>`:'';
+const sgn=(o,big)=>o.cl!=null?`<span class="cs${big?' cb':''}">${lgo(o.cl)}</span>`:'';
 const ticket=o=>`${sgn(o)}<b>${o.name}</b>`+o.lines.map(l=>`<span class="tl${l.x?' xx':''}">${lchip(l)}</span>`).join('');
 const prog=b=>b.order.lines.filter(l=>!l.x).map(l=>l.f==='item'?(hasItem(b,l.m)?'✓':'·'):`${l.pk}/${l.n}`).join(' ');
 function trayHTML(l){const T=G.tray,c=MEDS[l.m][2];let s='';
@@ -802,12 +806,14 @@ function card(title,body,btn,fn){$('card').hidden=false;$('card').classList.remo
 let PROG={stars:[]};try{const p=JSON.parse(localStorage.getItem('otc-next'));if(p&&Array.isArray(p.stars))PROG=p}catch(e){}
 const saveProg=()=>{try{localStorage.setItem('otc-next',JSON.stringify(PROG))}catch(e){}};
 const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-function start(i=DAY){applyDay(i);reset();G.running=true;$('skip').hidden=NET.role==='client'}
+function start(i=DAY){calSel=i;applyDay(i);reset();G.running=true;$('skip').hidden=NET.role==='client'}
 function endShift(skipped){if(G.ended)return;G.ended=true;G.running=false;$('skip').hidden=true;G.gold+=G.defer;G.defer=0;$('gold').textContent=G.gold;const s=G.stats,st=skipped?0:G.stars.filter(x=>G.gold>=x).length;
  PROG.stars[DAY]=Math.max(PROG.stars[DAY]||0,st);saveProg();G.starsGot=st;bcast(snapshot());
  card((D.week>1?D.full:'Week 1 · '+D.full)+(skipped?' skipped':' done'),(skipped?'':`<div class="stars">${starStr(st)}</div>Star targets: <span class="bk">B</span>${G.stars.join(' / ')}<br>`)+statsHTML(s,G.gold)+`<div class="row2"><button id="bcal">Pick a day</button> <button id="bretry">Retry</button></div>`,'',()=>{});
- $('bcal').onclick=()=>calendar();$('bretry').onclick=()=>{$('card').hidden=true;start(DAY)}}
-let calSel=0;function drawCal(){}
+ $('bcal').onclick=()=>calendar(DAY);$('bretry').onclick=()=>{$('card').hidden=true;start(DAY)}}
+let calSel=2;
+const RING='<svg class="ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M52 7C80 3 97 22 95 50C93 80 73 97 47 95C19 93 3 75 6 47C9 21 28 8 60 10" fill="none" stroke="#e03a2f" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+const CHECK='<svg class="chk" viewBox="0 0 120 100" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 50C20 58 30 72 38 88C52 54 78 24 112 4" stroke="#2f9e4f" stroke-width="13"/><path d="M15 54C23 62 30 73 37 83" stroke="#63c983" stroke-width="3" opacity=".75"/></g></svg>';
 {const W3={...WX,week:3,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.28,sweeps:[1,2,3],bare:true};
 DAYS.push({...W3,name:'W3 Mon',full:'Week 3 · Monday',len:180,multi:.25,mix:false,gap:13,pre:60,wk:100,cp:'cp3',recallAt:[[60,2]]},
  {...W3,name:'W3 Tue',stk:1,pAsk:.25,full:'Week 3 · Tuesday',len:195,multi:.6,mix:false,gap:15,pre:63,wk:105,recallAt:[],stock:[3,4,3,5,2,4,3,4,2,5,4,3]},
@@ -816,10 +822,16 @@ DAYS.push({...W3,name:'W3 Mon',full:'Week 3 · Monday',len:180,multi:.25,mix:fal
 const WK={1:[-1,-1,2,-1,-1],2:[10,11,5,12,13],3:[14,15,6,16,17],4:[-1,-1,7,-1,-1],5:[-1,-1,8,-1,-1],6:[-1,-1,9,-1,-1]};
 // STAND-IN: Chill Pill's weekend trips. Placeholder doodles, to be replaced with drawn ones.
 const TRIP=['🌴','🏔️','🗼','🎿','🏖️','🎡'];
-function calendar(){let h='<div class="calw"><i></i>'+['M','T','W','T','F'].map(x=>`<em>${x}</em>`).join('')+'<em>S · S</em>';
- for(const w in WK)h+=`<b>Week ${w}</b>`+WK[w].map(i=>i<0?'<span class="cx"></span>':`<button data-d="${i}">${'★'.repeat(PROG.stars[i]||0)||'▶'}</button>`).join('')+`<span class="trip">✈ ${TRIP[w-1]}</span>`;
- card('Pick a day',h+'</div>','',()=>{});bcast({t:'cal'});
- document.querySelectorAll('.calw button').forEach(b=>b.onclick=()=>{ac();$('card').hidden=true;start(+b.dataset.d)})}
+function calendar(sel){if(typeof sel==='number'&&sel>=0)calSel=sel;drawCal()}
+function drawCal(ro){const cw=DAYS[calSel].week,NM=['MON','TUE','WED','THU','FRI'],cur=DAYS[calSel];let g='';
+ for(const w in WK){const big=+w===cw;WK[w].forEach((i,k)=>{const n=(w-1)*7+k+1,d=i>=0?DAYS[i]:null,st=d?PROG.stars[i]||0:0;
+   if(!d)g+=big?`<div class="cd lock"><em>${NM[k]}</em><b>${n}</b></div>`:`<div class="cd nx"><b>${n}</b></div>`;
+   else if(big)g+=`<button class="cd" data-d="${i}" ${ro?'disabled':''}><em>${NM[k]}</em><b>${n}</b><span class="dst">${starStr(st)}</span><small>${Math.floor(d.len/60)}:${String(d.len%60).padStart(2,'0')}</small>${st===3?CHECK:''}${i===calSel?RING:''}</button>`;
+   else g+=`<button class="cd nx go" data-d="${i}" ${ro?'disabled':''}><b>${n}</b><span class="dst">${st?'★'.repeat(st):''}</span></button>`});
+  const s=(w-1)*7+6;g+=big?`<div class="cd off"><em>SAT</em><b>${s}</b><small class="trip">✈</small></div><div class="cd off"><em>SUN</em><b>${s+1}</b><small class="trip">${TRIP[w-1]}</small></div>`:`<div class="cd nx off"><b>${s}</b> <span class="trip">✈</span></div><div class="cd nx off"><b>${s+1}</b> <span class="trip">${TRIP[w-1]}</span></div>`}
+ card('',`<div class="calp"><div class="calh"><i></i><i></i><i></i><i></i><i></i><i></i><b>WEEK ${cw}</b></div><div class="calg">${g}</div></div>`,ro?'':'Start '+(cur.week>1?cur.full.split(' · ')[1]:cur.full),()=>start(calSel));
+ $('card').classList.add('calc');if(ro)return;bcast({t:'cal'});
+ document.querySelectorAll('.cd[data-d]').forEach(b=>b.onclick=()=>{ac();const i=+b.dataset.d;if(i===calSel){$('card').hidden=true;start(i)}else{calSel=i;drawCal()}})}
 $('skip').onclick=()=>{if(G.running&&NET.role!=='client')endShift(true)};
 const statsHTML=(s,g)=>{const L=[['Orders handed out',s.done,1],['Wrong bags',s.wrong,1],['Customers who left',s.left,1],['Bad strips or pills caught',s.caught,1],['Bad strips missed',s.missed,1],['Good ones thrown out',s.wasted||0,1],['Recalled lines sent back',s.struck],['Recalled medicine handed out',s.recalled],['Odd pills in bottles',s.odd],['Cold bags spoiled',s.spoiled],['Cold bags left out',s.warmed],['Shoplifters stopped',s.nabbed],['Shoplifters missed',s.stolen],['Innocent shoppers accused',s.huff],['Forgeries refused',s.refOK],['Real prescriptions refused',s.refBad],['Forgeries filled',s.fakeOut],['Bad fizzy tubes caught',s.dudCaught],['Bad fizzy tubes handed out',s.dud],['Right stickers',s.adv],['Wrong stickers',s.advBad],['Risky pairs sent back',s.pairs],['Safe orders sent back',s.pairBad],['Risky pairs handed out',s.pairOut]];
  return L.filter(r=>r[2]||r[1]).map(r=>r[0]+': '+(r[1]||0)).join('<br>')+`<br>Team pot: <span class="bk">B</span>${g}`};
