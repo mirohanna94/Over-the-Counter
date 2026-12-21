@@ -184,11 +184,11 @@ const STANDIN={
 // ===== end of stand-in text =====
 const WX={cap:6,defects:['crack','empty'],rate:.33,walk:3,bin:true,hints:false,twins:false,delay:40,blue:3,red:2,left:15,wrong:20,odd:.1,deliv:10,counts:[4,5,6,7,8,9,10,12],stock:[4,3,5,2,4,2,4,3,3,6,6,3]};
 DAYS.push(
- {...WX,week:2,name:'W2 Wed',full:'Week 2 · Wednesday',len:180,bays:[0,1,2,3,4,5,6,7,8,10,11],bots:[9],pBot:.3,multi:0,sweeps:[1,2],gap:12,pre:55,wk:95,cp:'cp2',recallAt:[[38,1]]},
- {...WX,week:3,name:'W3 Wed',full:'Week 3 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,11],bots:[9,10],pBot:.3,multi:.6,sweeps:[1,2,3],bare:true,gap:16,pre:65,wk:110,cp:'cp3',recallAt:[[50,4]]},
- {...WX,week:4,name:'W4 Wed',full:'Week 4 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,11],bots:[9,10],pBot:.25,multi:.45,sweeps:[1,2,3],bare:true,gap:17,pre:70,wk:115,cp:'cp4',cold:11,warm:22,items:true,pItem:.35,thief:[[20,0],[55,1],[95,1],[130,0],[165,1]]},
- {...WX,week:5,name:'W5 Wed',full:'Week 5 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,11],bots:[9,10],pBot:.25,multi:.45,sweeps:[1,2,3,5],bare:true,gap:18,pre:72,wk:118,cp:'cp5',cold:11,warm:22,items:true,pItem:.4,thief:[[75,1],[150,0]],clin:true,stolenAt:[[30,2]],faulty:[[45,0]],dud:.3,recallAt:[[95,3]]});
-DAYS.push({...WX,week:6,name:'W6 Wed',full:'Week 6 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,11],bots:[9,10],pBot:.25,multi:.75,sweeps:[1,2,3,5],bare:true,gap:19,pre:74,wk:120,cp:'cp6',cold:11,warm:22,items:true,pItem:.25,thief:[[100,1]],clin:true,stolenAt:[[60,1]],pairs:[[1,5],[3,9]],pairsOld:[[0,2]]});
+ {...WX,week:2,name:'W2 Wed',full:'Week 2 · Wednesday',len:180,bays:[0,1,2,3,4,5,6,7,10,11],bots:[8,9],pBot:.3,multi:0,sweeps:[1,2],gap:12,pre:55,wk:95,cp:'cp2',recallAt:[[38,1]]},
+ {...WX,week:3,name:'W3 Wed',full:'Week 3 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7],bots:[8,9,10,11],pBot:.3,multi:.6,sweeps:[1,2,3],bare:true,gap:16,pre:65,wk:110,cp:'cp3',recallAt:[[50,4]]},
+ {...WX,week:4,name:'W4 Wed',full:'Week 4 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7],bots:[8,9,10,11],pBot:.25,multi:.45,sweeps:[1,2,3],bare:true,gap:17,pre:70,wk:115,cp:'cp4',cold:7,warm:22,items:true,pItem:.35,thief:[[20,0],[55,1],[95,1],[130,0],[165,1]]},
+ {...WX,week:5,name:'W5 Wed',full:'Week 5 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7],bots:[8,9,10,11],pBot:.25,multi:.45,sweeps:[1,2,3,5],bare:true,gap:18,pre:72,wk:118,cp:'cp5',cold:7,warm:22,items:true,pItem:.4,thief:[[75,1],[150,0]],clin:true,stolenAt:[[30,2]],faulty:[[45,0]],dud:.3,recallAt:[[95,3]]});
+DAYS.push({...WX,week:6,name:'W6 Wed',full:'Week 6 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7],bots:[8,9,10,11],pBot:.25,multi:.75,sweeps:[1,2,3,5],bare:true,gap:19,pre:74,wk:120,cp:'cp6',cold:7,warm:22,items:true,pItem:.25,thief:[[100,1]],clin:true,stolenAt:[[60,1]],pairs:[[1,5],[3,9]],pairsOld:[[0,2]]});
 const JR=[['T','#8fc3ee'],['W','#f6c64a']];
 const TESTDAYS=[2,5,6,7,8,9];
 let DAY=0,D=DAYS[0];
