@@ -175,7 +175,8 @@ const DAYS=[
  {name:'Thu',full:'Thursday',len:180,bays:[0,1,2,3,4,5,6,7,8,9],defects:['crack','empty','odd','whole'],rate:.38,gap:9,walk:3,bin:true,hints:false,twins:true,delay:40,pre:40,wk:70,blue:3,red:2,left:15,wrong:20,stars:[30,65,92]},
  {name:'Fri',full:'Friday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],defects:['crack','empty','odd','whole'],rate:.4,gap:7,walk:3,bin:true,hints:false,twins:true,delay:35,pre:34,wk:60,blue:3,red:1,left:15,wrong:20,stars:[25,90,140]}];
 DAYS.forEach(d=>d.week=1);
-MEDS.push(['Snowdrop',3,'#bfe9f5']);SIZE.push(4);STRIPS[4]=[4]; // the cold injection: pre-filled pens, box of 4, kept in the fridge
+MEDS.push(['Snowdrop',3,'#bfe9f5']);SIZE.push(4);STRIPS[4]=[4];
+MEDS.push(['Mellow Mint',5,'#8fe0cf'],['Mellow Mint',10,'#3fb39a'],['Cocoa Root',20,'#d2a777'],['Cocoa Root',40,'#9a6b3f']);SIZE.push(30,30,30,30); // bottle-only medicines: no wall bay // the cold injection: pre-filled pens, box of 4, kept in the fridge
 const ITEMS=[['Fizzy','#f0954a'],['Lotion','#ee8fb0'],['Plasters','#9fd6a6'],['Syrup','#b9a2e6']];
 const CLIN=[['#3fb3a6','●'],['#f0954a','▲'],['#9a7ad6','■'],['#5cbf7a','★']];
 // ===== STAND-IN TEXT: every line in this list is a placeholder. Delete all of it and replace with written dialogue. =====
@@ -189,13 +190,13 @@ const STANDIN={
 // ===== end of stand-in text =====
 const WX={cap:6,defects:['crack','empty'],rate:.33,walk:3,bin:true,hints:false,twins:false,delay:40,blue:3,red:2,left:15,wrong:20,odd:.1,deliv:10,counts:[4,5,6,7,8,9,10,12],stock:[4,3,5,2,4,2,4,3,3,6,6,3]};
 DAYS.push(
- {...WX,week:2,name:'W2 Wed',full:'Week 2 · Wednesday',len:180,bays:[0,1,2,3,4,5,6,7,10,11],bots:[8,9],pBot:.3,multi:0,sweeps:[1,2],gap:12,pre:55,wk:95,cp:'cp2',recallAt:[[38,1]]},
- {...WX,week:3,name:'W3 Wed',full:'Week 3 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7],bots:[8,9,10,11],pBot:.3,multi:.6,sweeps:[1,2,3],bare:true,gap:16,pre:65,wk:110,cp:'cp3',recallAt:[[50,4]]},
- {...WX,week:4,name:'W4 Wed',full:'Week 4 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7],bots:[8,9,10,11],pBot:.25,multi:.45,sweeps:[1,2,3],bare:true,gap:17,pre:70,wk:115,cp:'cp4',cold:12,warm:22,items:true,pItem:.35,thief:[[20,0],[55,1],[95,1],[130,0],[165,1]]},
- {...WX,week:5,name:'W5 Wed',full:'Week 5 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7],bots:[8,9,10,11],pBot:.25,multi:.45,sweeps:[1,2,3,5],bare:true,gap:18,pre:72,wk:118,cp:'cp5',cold:12,warm:22,items:true,pItem:.4,thief:[[75,1],[150,0]],clin:true,stolenAt:[[30,2]],faulty:[[45,0]],dud:.3,recallAt:[[95,3]]});
-DAYS.push({...WX,week:6,name:'W6 Wed',full:'Week 6 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7],bots:[8,9,10,11],pBot:.25,multi:.75,sweeps:[1,2,3,5],bare:true,gap:19,pre:74,wk:120,cp:'cp6',cold:12,warm:22,items:true,pItem:.25,thief:[[100,1]],clin:true,stolenAt:[[60,1]],pairs:[[1,5],[3,9]],pairsOld:[[0,2]]});
+ {...WX,week:2,name:'W2 Wed',full:'Week 2 · Wednesday',len:180,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14],pBot:.3,multi:0,sweeps:[1,2],gap:12,pre:55,wk:95,cp:'cp2',recallAt:[[38,1]]},
+ {...WX,week:3,name:'W3 Wed',full:'Week 3 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.3,multi:.6,sweeps:[1,2,3],bare:true,gap:16,pre:65,wk:110,cp:'cp3',recallAt:[[50,4]]},
+ {...WX,week:4,name:'W4 Wed',full:'Week 4 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.45,sweeps:[1,2,3],bare:true,gap:17,pre:70,wk:115,cp:'cp4',cold:12,warm:22,items:true,pItem:.35,thief:[[20,0],[55,1],[95,1],[130,0],[165,1]]},
+ {...WX,week:5,name:'W5 Wed',full:'Week 5 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.45,sweeps:[1,2,3,5],bare:true,gap:18,pre:72,wk:118,cp:'cp5',cold:12,warm:22,items:true,pItem:.4,thief:[[75,1],[150,0]],clin:true,stolenAt:[[30,2]],faulty:[[45,0]],dud:.3,recallAt:[[95,3]]});
+DAYS.push({...WX,week:6,name:'W6 Wed',full:'Week 6 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.75,sweeps:[1,2,3,5],bare:true,gap:19,pre:74,wk:120,cp:'cp6',cold:12,warm:22,items:true,pItem:.25,thief:[[100,1]],clin:true,stolenAt:[[60,1]],pairs:[[1,5],[3,14]],pairsOld:[[0,2]]});
 const JR=[['T','#8fc3ee'],['W','#f6c64a']];
-{const W2={...WX,week:2,multi:0,sweeps:[1,2],pBot:0,bots:null,bays:[0,1,2,3,4,5,6,7,8,9,10,11]},B4={bays:[0,1,2,3,4,5,6,7],bots:[8,9,10,11]};
+{const W2={...WX,week:2,multi:0,sweeps:[1,2],pBot:0,bots:null,bays:[0,1,2,3,4,5,6,7,8,9,10,11]},B4={bots:[13,14,15,16]};
 DAYS.push({...W2,name:'W2 Mon',full:'Week 2 · Monday',len:150,gap:12,pre:55,wk:95,cp:'cp2m',recallAt:[[45,3]],tarp:true,stock:[6,5,6,4,6,5,6,6,4,6,5,6]},
  {...W2,name:'W2 Tue',full:'Week 2 · Tuesday',len:165,gap:11.5,pre:55,wk:95,recallAt:[[40,5]],stock:[4,3,5,6,3,2,4,5,3,4,2,4]},
  {...W2,...B4,name:'W2 Thu',full:'Week 2 · Thursday',len:195,gap:11,pre:52,wk:90,pBot:.35,recallAt:[[50,0]],stock:[3,2,4,3,2,4,3,2,6,6,6,6]},
