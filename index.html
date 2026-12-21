@@ -538,8 +538,10 @@ let hf=null;
 const BURST='<svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M13 36L5 14M32 30V4M51 36L59 14" stroke="#fffaf0" stroke-width="10"/><path d="M13 36L5 14M32 30V4M51 36L59 14" stroke="#2b1c14" stroke-width="5"/></g></svg>';
 const hfM=k=>k==='pal'?pal:avatar(+k.slice(1));
 function doFive(a,b){const A=hfM(a),B=hfM(b);A.userData.hf=B.userData.hf=.7;A.rotation.y=Math.atan2(B.position.x-A.position.x,B.position.z-A.position.z);B.rotation.y=Math.atan2(A.position.x-B.position.x,A.position.z-B.position.z);hf={x:(A.position.x+B.position.x)/2,z:(A.position.z+B.position.z)/2,t:.75,d:.16};play('five')}
-function offerFive(pl){if(!G.running||pl.lock>0)return;pl.offerT=1.6;const a=avatar(pl.id).position,near=m=>Math.hypot(m.position.x-a.x,m.position.z-a.z)<1.45;
- const q=G.players.find(o=>o!==pl&&o.offerT>0&&near(avatar(o.id)));
+function offerFive(pl){if(!G.running||pl.lock>0)return;const a=avatar(pl.id).position,dist=m=>Math.hypot(m.position.x-a.x,m.position.z-a.z),near=m=>dist(m)<1.45;
+ if(pl.hands){const h=pl.hands,to=G.players.filter(o=>o!==pl&&!o.hands&&!(o.lock>0)&&near(avatar(o.id))).sort((x,y)=>dist(avatar(x.id))-dist(avatar(y.id)))[0];
+  if(!to){fx('no');return}pl.hands=null;to.hands=h;to.offerT=0;if(h.type==='basket')place(h.b,'hand',-1,to.id);else if(h.type==='bag')placeBag(h.bag,'hand',-1,to.id);fxAll('pick');return}
+ pl.offerT=1.6;const q=G.players.find(o=>o!==pl&&!o.hands&&o.offerT>0&&near(avatar(o.id)));
  if(q){pl.offerT=q.offerT=0;doFive('p'+pl.id,'p'+q.id);bcast({t:'five',a:'p'+pl.id,b:'p'+q.id});return}
  if(G.players.length===1&&near(pal)){pl.offerT=0;doFive('p'+pl.id,'pal');return}fx('offer')}
 function stepFive(dt){for(const pl of G.players)if(pl.offerT>0)pl.offerT-=dt}
