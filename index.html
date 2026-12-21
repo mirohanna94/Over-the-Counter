@@ -114,6 +114,8 @@ kbd{font-family:inherit;background:#4a3526;color:#fffaf0;border-radius:6px;paddi
 .lb.bub{background:#fffaf080;box-shadow:0 3px 0 #3a241018;text-shadow:0 0 3px #fffaf0,0 0 6px #fffaf0}
 .lb.bub::after{border-top-color:#fffaf080}
 .lb.bub .md{text-shadow:none;opacity:.92}
+.mb{display:inline-block;width:15px;height:17px;border-radius:3px;background:var(--c);border:1.5px solid #2b1c14;margin:2px 1px 0;vertical-align:middle;box-shadow:inset 0 5px 0 #fffa}
+.bayl{font-size:1.05em;margin-bottom:2px}
 [hidden]{display:none!important}
 @media (max-height:520px){#card .in{width:min(100%,640px);font-size:14px;padding:12px 18px}#card h1{font-size:19px;margin-bottom:4px}#card button{font-size:15px;padding:7px 16px;margin-top:8px}#card input{font-size:15px;padding:6px 8px;margin-top:8px}.stat b{font-size:17px}.chip{min-width:80px;font-size:11px}.chip b{font-size:12px}#hint{font-size:13px}#bu{width:72px;height:72px}#bx{width:54px;height:54px}.lb{font-size:11px}.lb.bub{font-size:12px}.pl{width:15px;height:15px}}
 </style>
@@ -332,7 +334,7 @@ function doAlt(pl){if(!G.running||pl.lock>0)return;ACT=pl.id;const p=nearIP(avat
  if(p.t==='bench'&&!h){const b=G.bench[p.i];if(!b)return;const o=b.order,s=b.cur;
   if(!s){G.bench[p.i]=null;pl.hands={type:'basket',b};place(b,'hand',-1,pl.id);fx('pick');return}
   if(s.m!==o.m){b.queue=b.queue.filter(q=>q.box!==s.box);b.cur=b.queue.shift()||null;toast('Wrong medicine · set aside');fx('no');fillBasket(b);return}
-  if(s.bad){G.stats.caught++;note(pl,'ok','caught');fx('fresh')}else{note(pl,'no','was fine');fx('no')}b.cur=Object.assign(strip_(s.m,s.n,s.box),{pills:Array(s.n).fill('ok'),whole:false,bad:false});pl.lock=.35}}
+  if(s.bad){G.stats.caught++;note(pl,'ok','caught');fx('fresh')}else{const w=D.left>=15?4:2;G.gold-=w;$('gold').textContent=G.gold;G.stats.wasted=(G.stats.wasted||0)+1;note(pl,'no','was fine · −Ƀ'+w);fx('wrong')}b.cur=Object.assign(strip_(s.m,s.n,s.box),{pills:Array(s.n).fill('ok'),whole:false,bad:false});pl.lock=.35}}
 let ACT=null;
 function note(pl,c,t){pl.note=`<span class="${c}">${t}</span>`;pl.noteT=1.1}
 function doUndo(pl){if(!G.running||pl.lock>0||pl.hands)return;ACT=pl.id;const p=nearIP(avatar(pl.id).position);if(!p||p.t!=='bench')return;const b=G.bench[p.i];if(!b||!b.strips.length)return;
@@ -409,11 +411,12 @@ function labels(){frameNo++;const px=you.position.x,pz=you.position.z,near=nearI
  // player bubble
  for(const pl of G.players){const av=avatar(pl.id).position,mine=pl.id===ME,nr=mine?near:nearIP(av),h=pl.hands,KK=mine?K:()=>'';let html='';
   if(h&&h.type==='basket'){const b=h.b,o=b.order;if(o){const n=b.boxes.reduce((a,m)=>a+SIZE[m],0)+b.queue.reduce((a,s)=>a+s.n,0)+(b.cur?b.cur.n:0);
-   html=orderLine(o)+`<br>needs <b>${o.pills}</b>${D.hints?` · in basket <b>${b.packed+n}</b>`:''}`;if(mine&&nr&&nr.t==='bay')html+=`<div class="keys">${K('E','+ box')}${b.boxes.length?K('Q','− box'):''}</div>`}}
+   html=orderLine(o)+`<br>needs <b>${o.pills}</b>${D.hints?` · in basket <b>${b.packed+n}</b>`:''}${b.boxes.length?'<br>'+b.boxes.map(m=>`<i class="mb" style="--c:${MEDS[m][2]}"></i>`).join(''):''}`;if(mine&&nr&&nr.t==='bay')html+=`<div class="keys">${K('E','+ box')}${b.boxes.length?K('Q','− box'):''}</div>`}}
   else if(h&&h.type==='bag'&&h.bag&&h.bag.o)html=`Bag · <b>${h.bag.o.name}</b>`;
   else if(!h&&nr&&nr.t==='bench'&&G.bench[nr.i]&&G.bench[nr.i].order){const b=G.bench[nr.i],o=b.order,cnt=`<b>${b.packed} / ${o.pills}</b>`;
    const nt=pl.noteT>0?pl.note:'',un=b.strips.length&&mine&&!TOUCH?K('R','undo'):'';
    if(b.packed===o.pills)html=cnt+`<div class="keys">${nt}${KK('E','Label & bag')}${un}</div>`;else if(b.cur)html=stripHTML(b.cur)+`<div class="keys">${cnt}${nt}${KK('E','✓')}${KK('Q','✗')}${un}</div>`;else html=cnt+`<div class="keys">${KK('E','Pick up')}</div>`}
+  if(nr&&nr.t==='bay'&&D.bays.includes(nr.i))html=`<div class="bayl">${medChip(nr.i)} box of <b>${SIZE[nr.i]}</b></div>`+html;
   if(html)lab('me'+pl.id,av.x,2.05,av.z,html,'bub');else if(!mine)lab('me'+pl.id,av.x,2,av.z,'P'+(pl.id+1),'ini')}
  const g=D.hints?guide():{t:''};if(g.p&&(!near||near.t!==g.p.t||near.i!==g.p.i))lab('arrow',g.p.fx,g.p.t==='bay'?2.9:2.2,g.p.fz>3?3.1:g.p.fz,'▼','arrow');
  if(g.t!==hintT){hintT=g.t;$('hint').textContent=g.t}
@@ -496,7 +499,7 @@ function drawCal(){const cur=DAYS[calSel];card('',`<div class="calp"><div class=
  $('card').classList.add('calc');
  document.querySelectorAll('.cd[data-d]').forEach(b=>b.onclick=()=>{ac();const i=+b.dataset.d;if(i===calSel){$('card').hidden=true;start(i)}else{calSel=i;drawCal()}})}
 $('skip').onclick=()=>{if(G.running&&NET.role!=='client')endShift(true)};
-const statsHTML=(s,g)=>`Orders handed out: ${s.done}<br>Wrong bags: ${s.wrong}<br>Customers who left: ${s.left}<br>Bad strips caught: ${s.caught}<br>Bad strips missed: ${s.missed}<br>Team pot: <span class="bk">B</span>${g}`;
+const statsHTML=(s,g)=>`Orders handed out: ${s.done}<br>Wrong bags: ${s.wrong}<br>Customers who left: ${s.left}<br>Bad strips caught: ${s.caught}<br>Bad strips missed: ${s.missed}<br>Good strips thrown out: ${s.wasted||0}<br>Team pot: <span class="bk">B</span>${g}`;
 function step(dt){if(!G.running)return;G.t+=dt;while(G.sched.length&&G.sched[0][0]<=G.t)spawn(G.sched.shift());
  for(const o of G.orders)if(o.type==='pre'&&!o.arrived&&G.t>=o.due){o.arrived=true;addCustomer(o,D.pre)}
  feedFax();stepCustomers(dt);for(const pl of G.players){if(pl.lock>0)pl.lock-=dt;if(pl.noteT>0)pl.noteT-=dt;if(pl.sit>0)pl.sit-=dt}if(G.shredT>0){G.shredT-=dt;const n=Math.max(0,Math.ceil(G.shredN*(G.shredT-.35)/(G.shredDur-.5)));if(n<G.bin){G.bin=n;fxAll('shred1')}}if(faxT>0)faxT-=dt;faxPaper.position.z=-5.45+(faxT>0?Math.sin(G.t*40)*.02:0);
