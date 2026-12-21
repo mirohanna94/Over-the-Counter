@@ -898,7 +898,7 @@ function five(){if(!G.running)return;const m=me();if(!m)return;if(atTray()){if(N
 const NET={role:'solo',conns:{},send(){}};
 function bcast(o){for(const k in NET.conns)try{NET.conns[k].send(o)}catch(e){}}
 const BC=new URLSearchParams(location.search).get('bc');
-function loadPeer(){return new Promise((res,rej)=>{if(window.Peer||BC)return res();const s=document.createElement('script');s.src='../vendor/peerjs.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function loadPeer(){return new Promise((res,rej)=>{if(window.mqtt||BC)return res();const s=document.createElement('script');s.src='../vendor/mqtt.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 function addPlayer(){let id=1;while(G.players.some(p=>p.id===id))id++;G.players.push({id,hands:null,lock:0});const a=avatar(id);a.position.set(id*.9,0,1.4);S.add(a);const pc=$('pc');if(pc)pc.textContent=G.players.length;showToast('Player '+(id+1)+' joined');play('join');if($('card').classList.contains('calc')&&!$('card').hidden)setTimeout(()=>bcast({t:'cal',sel:calSel,prog:PROG}),400);return id}
 function dropPlayer(id){const pl=G.players.find(p=>p.id===id);if(!pl)return;const h=pl.hands;if(h&&h.type==='basket'){const k=G.rack.indexOf(null);G.rack[k]=h.b;place(h.b,'rack',k)}if(h&&h.type==='bag'){const k=G.cub.indexOf(null);if(k>=0){G.cub[k]=h.bag;placeBag(h.bag,'cub',k)}}
  if(h&&h.type==='tag')G.onOrder[h.m]=0;if(h&&h.type==='boxes'&&G.stock)G.stock[h.m]+=h.k;if(h&&h.type==='crate')G.crates.unshift(h.m);if(h&&h.type==='journal'&&h.m===1)G.jr.door=true;
@@ -906,16 +906,25 @@ function dropPlayer(id){const pl=G.players.find(p=>p.id===id);if(!pl)return;cons
 function onHostMsg(id,m){const pl=G.players.find(p=>p.id===id);if(!pl||!m)return;if(m.t==='in'){pl.tx=+m.x;pl.tz=+m.z;pl.r=+m.r;pl.sp=m.s}else if(m.t==='use'){const p=IP[m.i|0];if(p){doUse(p,pl);ACT=null}}else if(m.t==='alt'){doAlt(pl);ACT=null}else if(m.t==='undo'){doUndo(pl);ACT=null}else if(m.t==='offer'){ACT=pl.id;offerFive(pl);ACT=null}else if(m.t==='sw'){ACT=pl.id;if(nearT(pl))sweep(pl,m.k|0);ACT=null}else if(m.t==='flick'){ACT=pl.id;if(nearT(pl))flick(pl);ACT=null}else if(m.t==='pour'){pl.pour=!!m.v}else if(m.t==='ans'){ACT=pl.id;answer(pl,m.i|0);ACT=null}else if(m.t==='stk'){ACT=pl.id;stick(pl,m.k|0);ACT=null}}
 function hostStart(cb,tries=0){NET.role='host';
  if(BC){const ch=new BroadcastChannel('otcn-'+BC),ids={};ch.onmessage=e=>{const m=e.data;if(m.to!==undefined)return;if(m.t==='join'){const id=addPlayer();ids[m.k]=id;NET.conns[id]={send:o=>ch.postMessage({...o,to:m.k})};NET.conns[id].send({t:'hi',id});return}if(ids[m.k]!=null)onHostMsg(ids[m.k],m)};cb(BC);return}
- const code=String(1000+Math.floor(Math.random()*9000)),peer=new Peer('otc-next-'+code);let done=false;
- peer.on('open',()=>{done=true;cb(code)});
- peer.on('error',e=>{if(!done&&e.type==='unavailable-id'&&tries<4){peer.destroy();hostStart(cb,tries+1)}else if(!done)cb(null,e.type)});
- const keep=()=>{if(!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch(e){}}};peer.on('disconnected',keep);setInterval(keep,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)keep()});
- peer.on('connection',c=>{c.on('open',()=>{if(G.players.length>=4){c.close();return}const id=addPlayer();NET.conns[id]=c;c.send({t:'hi',id});c.on('data',m=>onHostMsg(id,m));c.on('close',()=>dropPlayer(id))})})}
+ const tryB=bi=>{if(bi>=BROKERS.length){cb(null,'no relay reachable');return}const c=mqtt.connect(BROKERS[bi],MQO()),code=(bi+1)+String(1000+Math.floor(Math.random()*9000)),T='otcn/'+code,ids={},seen={};let ok=false;
+  const t=setTimeout(()=>{if(!ok){try{c.end(true)}catch(e){}tryB(bi+1)}},7000);
+  c.on('connect',()=>{c.subscribe(T+'/h');if(!ok){ok=true;clearTimeout(t);cb(code)}});c.on('error',()=>{});
+  c.on('message',(tp,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}const k=m&&m.k;if(typeof k!=='string')return;
+   if(m.t==='join'){if(ids[k]==null){if(G.players.length>=4)return;const id=addPlayer();ids[k]=id;NET.conns[id]={send:o=>{if(c.connected)c.publish(T+'/c/'+k,JSON.stringify(o))}}}seen[k]=performance.now();NET.conns[ids[k]].send({t:'hi',id:ids[k]});return}
+   if(ids[k]==null)return;seen[k]=performance.now();if(m.t==='bye'){dropPlayer(ids[k]);delete ids[k];return}onHostMsg(ids[k],m)});
+  setInterval(()=>{const now=performance.now();for(const k in ids)if(now-seen[k]>15000){dropPlayer(ids[k]);delete ids[k]}},3000)};
+ tryB(0)}
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],MQO=()=>({clean:true,keepalive:20,reconnectPeriod:1500,connectTimeout:6500,clientId:'otc'+Math.random().toString(36).slice(2,12)});
 function joinStart(code,cb){NET.role='client';ME=-1;
  if(BC){const ch=new BroadcastChannel('otcn-'+BC),k=Math.random().toString(36).slice(2);ch.onmessage=e=>{const m=e.data;if(m.to!==k)return;onClientMsg(m)};NET.send=o=>ch.postMessage({...o,k});NET.send({t:'join'});cb(true);return}
- const peer=new Peer();let done=false;
- let jt=0;const go=()=>{nerr(jt?'Still looking for the room… ('+jt+')':'Joining…');const c=peer.connect('otc-next-'+code,{reliable:true});c.on('open',()=>{done=true;NET.send=o=>{try{c.send(o)}catch(e){}};cb(true)});c.on('data',onClientMsg);c.on('close',()=>{showToast('Lost the host');G.running=false})};peer.on('open',go);
- peer.on('error',e=>{if(done)return;if(e.type==='peer-unavailable'&&jt++<6){setTimeout(go,1800);return}done=true;cb(false,e.type)});setTimeout(()=>{if(!done){done=true;cb(false,'timeout')}},25000)}
+ const bi=+code[0]-1;if(!(bi>=0&&bi<BROKERS.length)){cb(false,'no room');return}
+ const c=mqtt.connect(BROKERS[bi],MQO()),k=Math.random().toString(36).slice(2,10),T='otcn/'+code;let done=false,dead=false,last=0;
+ NET.send=o=>{if(c.connected)c.publish(T+'/h',JSON.stringify({...o,k}))};c.on('error',()=>{});
+ c.on('connect',()=>{c.subscribe(T+'/c/'+k,()=>NET.send({t:'join'}))});
+ c.on('message',(tp,buf)=>{if(dead)return;let m;try{m=JSON.parse(buf.toString())}catch(e){return}last=performance.now();onClientMsg(m);if(!done&&m.t==='hi'){done=true;cb(true)}});
+ const iv=setInterval(()=>{if(dead)return;if(!done||performance.now()-last>4000)NET.send({t:'join'})},2000);
+ setTimeout(()=>{if(!done){dead=true;clearInterval(iv);try{c.end(true)}catch(e){}cb(false,'no room')}},16000);
+ addEventListener('pagehide',()=>NET.send({t:'bye'}))}
 function onClientMsg(m){if(!m)return;if(m.t==='hi'){ME=m.id;you=avatar(ME);you.position.set(ME*.9,0,1.4);if(!you.parent)S.add(you)}else if(m.t==='s')hydrate(m);else if(m.t==='toast')showToast(String(m.s));else if(m.t==='cal'){card('Joined','Host is picking a day','',()=>{})}else if(m.t==='fx')play(String(m.n),m.a);else if(m.t==='five'&&/^(p\d|pal)$/.test(m.a)&&/^(p\d|pal)$/.test(m.b))doFive(m.a,m.b)}
 const sLine=l=>({m:l.m,n:l.n,f:l.f,x:l.x,pk:l.pk,by:l.by,cur:l.cur?{m:l.cur.m,n:l.cur.n,pills:l.cur.pills,whole:l.cur.whole}:null,qn:l.q.length,ns:l.st.length});
 const sOrd=o=>({id:o.id,type:o.type,first:o.first,last:o.last,state:o.state,look:o.look,cl:o.cl,lines:o.lines.map(sLine)});
@@ -953,10 +962,10 @@ const nerr=t=>{const e=$('nerr');if(e)e.textContent=t};
 const showRoom=code=>{$('room').hidden=false;$('room').innerHTML='ROOM<b>'+code+'</b>'};
 function lobby(){card('',`<div class="logo"><span class="l1">Over the</span><span class="l2">Counter!</span><i class="cross"></i></div>
 <div class="tip" style="margin-bottom:6px"><b>TEST BUILD</b> · one day per week, all open</div><div class="how">${TOUCH?'Tap or drag to move. The big button changes with where you stand.':'WASD or click to move · <b>E</b> use · <b>Q</b> not OK / put back'}<br>Basket → shelf → bench → cubbies or counter. Pills must match their frame colour.</div>
-<div><button id="bsolo">Play solo</button> <button id="bhost">Host a room</button> <span style="white-space:nowrap"><input id="jcode" inputmode="numeric" maxlength="4" placeholder="Room code" autocomplete="off"> <button id="bjoin">Join</button></span></div><div id="nerr"></div>${/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone?'<div class="tip">Full screen: Share → Add to Home Screen</div>':''}`,'',()=>{});
+<div><button id="bsolo">Play solo</button> <button id="bhost">Host a room</button> <span style="white-space:nowrap"><input id="jcode" inputmode="numeric" maxlength="5" placeholder="Room code" autocomplete="off"> <button id="bjoin">Join</button></span></div><div id="nerr"></div>${/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone?'<div class="tip">Full screen: Share → Add to Home Screen</div>':''}`,'',()=>{});
  $('card').classList.add('title');document.body.classList.add('intitle');$('bsolo').onclick=()=>{ac();calendar()};
- $('bhost').onclick=()=>{ac();nerr('Opening a room…');loadPeer().then(()=>hostStart((code,err)=>{if(!code){nerr('Could not open a room ('+err+')');NET.role='solo';return}showRoom(code);card('Room '+code,`On the other device, open this page, type <b>${code}</b> and press Join.<br><br>Everyone joins at this same test address (…/next/).<br>Players here: <b id="pc">${G.players.length}</b>`,'Pick a day',calendar)})).catch(()=>nerr('Could not load the connection code'))};
- $('bjoin').onclick=()=>{ac();const code=$('jcode').value.trim();if(!BC&&!/^\d{4}$/.test(code)){nerr('Type the 4-digit code');return}nerr('Joining…');loadPeer().then(()=>joinStart(code,(ok,err)=>{if(!ok){nerr(err==='peer-unavailable'?'Could not reach room '+code+'. Host: keep the game on screen and check the code, then try again.':'Could not join ('+err+')');NET.role='solo';ME=0;return}showRoom(code||BC);card('Joined room '+(code||BC),'Waiting for the host to start','',()=>{})})).catch(()=>nerr('Could not load the connection code'))}}
+ $('bhost').onclick=()=>{ac();nerr('Opening a room…');loadPeer().then(()=>hostStart((code,err)=>{if(!code){nerr('Could not open a room ('+err+')');NET.role='solo';return}showRoom(code);card('Room '+code,`On the other device, open this page, type <b>${code}</b> and press Join.<br><br>Everyone joins at this same test address (…/next/). Any network works.<br>Players here: <b id="pc">${G.players.length}</b>`,'Pick a day',calendar)})).catch(()=>nerr('Could not load the connection code'))};
+ $('bjoin').onclick=()=>{ac();const code=$('jcode').value.trim();if(!BC&&!/^\d{5}$/.test(code)){nerr('Type the 5-digit code');return}nerr('Joining…');loadPeer().then(()=>joinStart(code,(ok,err)=>{if(!ok){nerr(err==='no room'?'Could not find room '+code+'. Check the code with the host and try again.':'Could not join ('+err+')');NET.role='solo';ME=0;return}showRoom(code||BC);card('Joined room '+(code||BC),'Waiting for the host to start','',()=>{})})).catch(()=>nerr('Could not load the connection code'))}}
 applyDay(0);reset();lobby();
 window.__g={badRx,stick,answer,stkAns,stkOpts,sweep,flick,trayLine,benchLine,DAYS,step,doUse,doAlt,nearIP,labels,ctxBtn,snapshot,hydrate,orderDone,atSpot,STRIPS,ipOn,get cp(){return cpm},baskets,pick:i=>{$('card').hidden=true;start(i)},doFive,five,get D(){return D},get PROG(){return PROG},calendar,endShift,BAYG,SIZE,G:()=>G,use,alt,start,tp:(x,z)=>{you.position.set(x,0,z);path=[]},IP,get you(){return you},NET,me,get ME(){return ME},findPath,setPath:p=>{path=p},tap,cam};
 requestAnimationFrame(frame);
