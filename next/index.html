@@ -285,6 +285,8 @@ lowShelf(-5.6);lowShelf(-1.6);
 bx(.12,2.2,1.4,'#7a5030',7.95,1.1,4.6);bx(.14,1,.9,'#d6eef6',7.93,1.4,4.6,{out:false});
 function plant(x,z){const p=mesh(new THREE.CylinderGeometry(.28,.22,.5,10),'#d9574a');p.position.set(x,.25,z);S.add(p);for(let i=0;i<6;i++){const l=mesh(new THREE.ConeGeometry(.12,.9,6),'#4fae6a',{o:.02});l.position.set(x+Math.cos(i)*.12,.85,z+Math.sin(i)*.12);l.rotation.set(Math.sin(i*2)*.5,0,Math.cos(i*2)*.5);S.add(l)}}
 plant(-7.4,.5);plant(.2,-3);
+BAYG.forEach((B,i)=>{const c=MEDS[i][2],t=tex(256,150,(k,w,h)=>{k.fillStyle='#fffaf0';k.beginPath();k.roundRect(4,4,w-8,h-8,22);k.fill();k.fillStyle=c;k.beginPath();k.roundRect(4,4,w-8,52,[22,22,0,0]);k.fill();k.fillStyle='#2a1a0c';k.textAlign='center';k.textBaseline='middle';k.font='700 30px system-ui';k.fillText(MEDS[i][0],w/2,31);k.font='800 58px system-ui';k.fillText(MEDS[i][1]+' mg',w/2,94);k.font='700 24px system-ui';k.fillStyle='#7a5a3a';k.fillText('bottle',w/2,134)});
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(1,.586),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.copy(B.sg.position);m.rotation.copy(B.sg.rotation);B.sg.parent.add(m);B.sgb=m});
 // ---- test build furniture: back door, board, tray, bottle shelf, fridge, front items ----
 bx(.12,2.2,1.4,'#7a5030',-7.95,1.1,-3.2);bx(.14,1,.9,'#cfe3c8',-7.93,1.4,-3.2,{out:false});
 const CRM=[0,1,2].map(i=>{const m=bx(.6,.42,.5,'#c9a06a',-7.2,.21+i*.44,-3.2);m.visible=false;m.userData.band=bx(.62,.14,.52,'#fff',0,.05,0,{out:false},m);return m});
@@ -378,7 +380,7 @@ function place(b,where,slot=-1,holder=-1){b.where=where;b.slot=slot;b.holder=hol
  fillBasket(b)}
 function placeBag(bg,where,slot=-1,holder=-1){bg.where=where;bg.slot=slot;bg.holder=holder;const m=bg.mesh;m.removeFromParent();if(where==='hand'){avatar(holder).add(m);m.position.set(0,.42,.42);m.rotation.set(0,0,0)}else if(where==='cub'){S.add(m);m.position.set(CUBX(slot),.5,-1.3);m.rotation.set(0,0,0)}else if(where==='fridge'){S.add(m);m.position.set(7.45,1.03,FRZ(slot));m.rotation.set(0,-Math.PI/2,0)}}
 const freeBasket=color=>baskets.find(b=>b.color===color&&b.where==='pool'&&!b.off);
-function applyDay(i){DAY=i;D=DAYS[i];BAYG.forEach((b,k)=>{const on=D.bays.includes(k);b.tarp.visible=!on&&!(D.bots&&D.bots.includes(k));b.sg.visible=on});$('dn').textContent=(D.week>1?D.name:D.full).toUpperCase();$('hint').style.visibility=D.hints?'visible':'hidden';binM.visible=D.bin;
+function applyDay(i){DAY=i;D=DAYS[i];BAYG.forEach((b,k)=>{const on=D.bays.includes(k);b.tarp.visible=!on&&!(D.bots&&D.bots.includes(k));b.sg.visible=on;b.sgb.visible=!!(D.bots&&D.bots.includes(k))});$('dn').textContent=(D.week>1?D.name:D.full).toUpperCase();$('hint').style.visibility=D.hints?'visible':'hidden';binM.visible=D.bin;
  BOTM.forEach((g,k)=>{const m=D.bots?D.bots[k]:null;g.visible=m!=null;if(m!=null)g.userData.b.material=M(MEDS[m][2])});ITM.forEach(g=>g.visible=!!D.items)}
 // ================= orders & customers =================
 function spawn(ev){const[,type,pi,ls,cr]=ev,p=PEOPLE[pi];const o={id:++uid,type,first:p[0],last:p[1],name:p[0]+' '+p[1],ini:p[0][0]+'.'+p[1][0]+'.',lines:ls.map(l=>({m:l.m,f:l.f,n:l.n,x:false,pk:0,bad:0,by:null,q:[],cur:null,st:[]})),state:'new',look:pi};
@@ -616,7 +618,6 @@ function labels(){frameNo++;const near=nearIP(),mp=me(),h=mp?mp.hands:null;
  G.cub.forEach((bag,i)=>{if(!bag||!bag.o)return;const close=near&&near.t==='cub'&&near.i===i;lab('k'+i,CUBX(i),1.35,-1.3,(bag.spoiled?'✗ ':bag.cold?'❄ ':'')+(close?bag.o.name:bag.o.ini),bag.spoiled?'warn':close?'big':'ini')});
  G.fridge.forEach((bag,i)=>{if(!bag||!bag.o)return;const close=near&&near.t==='fridge'&&near.i===i;lab('fr'+i,7.45,1.85,FRZ(i),'❄ '+(close?bag.o.name:bag.o.ini),close?'big':'ini')});
  if(D.bots)D.bots.forEach((m,i)=>lab('bo'+i,-7.45,2,BOTZ(i),`<i class="bt" style="--c:${MEDS[m][2]}"></i>${MEDS[m][1]}`,'ini'));
- if(D.bots)D.bots.forEach(m=>lab('bb'+m,BAYX(m),1.5,-5.5,`${medChip(m)}<br><i class="bt" style="--c:${MEDS[m][2]}"></i> by the tray`,'ini'));
  if(D.items)ITEMS.forEach((it,k)=>lab('it'+k,ITEMX(k),1.55,5.6,`<span class="md" style="--c:${it[1]}">${it[0]}</span>`,'ini'));
  if(D.pairs){const j=JR[G.jr.stand],cl=near&&near.t==='jr';lab('jr',-1.2,cl?2.0:1.75,-2.9,`<b style="font-size:22px;color:${j[1]};-webkit-text-stroke:1px #2b1c14">${j[0]}</b>`+(cl?(G.jr.stand?D.pairs:D.pairsOld).map(p=>`<span class="tl">${medChip(p[0])} ✗ ${medChip(p[1])}</span>`).join(''):''),cl?'bub tk':'ini')}
  if(G.boardT>0)lab('brd',5.2,2.4,-5.6,'!','warn');
