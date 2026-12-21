@@ -282,7 +282,7 @@ for(let i=0;i<12;i++){const x=BAYX(i),c=MEDS[i][2],g=new THREE.Group();g.positio
  for(let r=0;r<3;r++){bx(1,.07,.6,'#a8744a',0,.1+r*.6,0,{out:false},g);for(let k=0;k<3;k++)(g.userData.bxs=g.userData.bxs||[]).push(bx(.26,.36,.34,c,-.32+k*.32,.32+r*.6,.05,{o:.015},g).add((()=>{const t=new THREE.Mesh(new THREE.BoxGeometry(.262,.1,.345),M('#fffdf7'));t.position.y=.06;return t})()))}
  bx(1,.07,.6,'#a8744a',0,1.9,0,{out:false},g);
  const t=tex(256,150,(k,w,h)=>{k.fillStyle='#fffaf0';k.beginPath();k.roundRect(4,4,w-8,h-8,22);k.fill();k.fillStyle=c;k.beginPath();k.roundRect(4,4,w-8,52,[22,22,0,0]);k.fill();k.fillStyle='#2a1a0c';k.textAlign='center';k.textBaseline='middle';k.font='700 30px system-ui';k.fillText(MEDS[i][0],w/2,31);k.font='800 58px system-ui';k.fillText(MEDS[i][1]+' mg',w/2,94);k.font='700 24px system-ui';k.fillStyle='#7a5a3a';k.fillText('box of '+SIZE[i],w/2,134)});
- const sg=new THREE.Mesh(new THREE.PlaneGeometry(1,.586),new THREE.MeshBasicMaterial({map:t,transparent:true}));sg.position.set(0,2.32,.1);sg.rotation.x=-.5;g.add(sg);BAYG[i]={sg,bxs:g.userData.bxs,tag:bx(.2,.26,.03,'#fffdf7',.36,1.62,.33,{o:.012},g),tarp:bx(1.07,2.06,.7,'#a9b7c2',0,1.03,.04,{},g)};bx(.2,.07,.035,'#e3574f',0,.09,0,{out:false},BAYG[i].tag)}
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(1,.586),new THREE.MeshBasicMaterial({map:t,transparent:true}));sg.position.set(0,2.32,.1);sg.rotation.x=-.5;g.add(sg);BAYG[i]={sg,bxs:g.userData.bxs,tag:bx(.26,.18,.03,c,.34,1.62,.33,{o:.012},g),tarp:bx(1.07,2.06,.7,'#a9b7c2',0,1.03,.04,{},g)};bx(.03,.18,.035,'#fffdf7',-.06,0,0,{out:false},BAYG[i].tag)}
 // fax
 bx(1.5,.85,.9,'#a8744a',6.75,.425,-5.35);bx(.9,.32,.6,'#e8eef0',6.75,1.01,-5.35);bx(.24,.08,.18,'#5cc3b4',6.45,1.2,-5.15,{out:false});
 const faxPaper=bx(.5,.04,.4,'#fffdf7',6.75,1.2,-5.45,{out:false});
@@ -349,7 +349,7 @@ function propFor(h){const g=new THREE.Group(),c=h.type==='journal'?JR[h.m][1]:h.
  if(h.type==='journal'){bx(.46,.07,.36,c,0,.2,0,{o:.012},g);return g}
  if(h.type==='boxes')for(let i=0;i<h.k;i++)bx(.3,.2,.26,c,0,.1+i*.21,0,{o:.012},g);
  else if(h.type==='bottle'){const b=mesh(new THREE.CylinderGeometry(.12,.12,.28,10),c);b.position.y=.14;g.add(b);const t=mesh(new THREE.CylinderGeometry(.09,.09,.08,10),'#fffdf7');t.position.y=.32;g.add(t)}
- else if(h.type==='tag'){bx(.22,.28,.03,'#fffdf7',0,.16,0,{o:.012},g);bx(.22,.08,.035,c,0,.26,0,{out:false},g)}
+ else if(h.type==='tag'){bx(.3,.2,.03,c,0,.16,0,{o:.012},g);bx(.03,.2,.035,'#fffdf7',-.07,.16,0,{out:false},g)}
  else if(h.type==='crate'){bx(.6,.42,.5,'#c9a06a',0,.21,.08,{},g);bx(.62,.14,.52,c,0,.26,.08,{out:false},g)}
  else bx(.2,.34,.2,c,0,.17,0,{o:.012},g);return g}
 function propSync(a,h){const k=h&&h.type!=='basket'&&h.type!=='bag'?h.type+h.m+'|'+(h.k||0):'';if(a.userData.pk===k)return;a.userData.pk=k;if(a.userData.prop)a.remove(a.userData.prop);a.userData.prop=null;if(k){const g=propFor(h);g.position.set(0,.5,.44);a.add(g);a.userData.prop=g}}
@@ -738,7 +738,7 @@ const ICO={box:c=>`<rect x="7" y="7" width="32" height="34" rx="4" fill="#fffdf7
  rx:()=>`<rect x="9" y="5" width="28" height="36" rx="3" fill="#fffdf7" ${OLs}/><text x="23" y="27" text-anchor="middle" font-size="15" font-weight="800" fill="#e3574f" font-family="system-ui">Rx</text>`};
 Object.assign(ICO,{pill:c=>`<ellipse cx="22" cy="24" rx="15" ry="10" fill="${c}" ${OLs}/>`,
  bottle:c=>`<rect x="13" y="15" width="22" height="27" rx="5" fill="${c}" ${OLs}/><rect x="16" y="6" width="16" height="9" rx="2" fill="#fffdf7" ${OLs}/><rect x="13" y="24" width="22" height="9" fill="#fffdf7" ${OLs}/>`,
- tag:()=>`<path d="M8 10h22l12 14-12 14H8z" fill="#fffdf7" ${OLs}/><circle cx="15" cy="24" r="3.5" fill="#e3574f"/>`,
+ tag:c=>`<path d="M7 11h34v8a5 5 0 0 0 0 10v8H7v-8a5 5 0 0 0 0-10z" fill="${c}" ${OLs}/><path d="M17 16v16" stroke="#2b1c14" stroke-width="2.5" stroke-dasharray="3 3"/>`,
  fax:()=>`<rect x="6" y="18" width="36" height="20" rx="4" fill="#e8eef0" ${OLs}/><rect x="14" y="6" width="20" height="16" fill="#fffdf7" ${OLs}/><rect x="14" y="30" width="20" height="4" rx="2" fill="#5cc3b4"/>`,
  flick:c=>`<ellipse cx="17" cy="30" rx="11" ry="8" fill="${c}" ${OLs}/><path d="M27 20l13-11M33 8h8v8" fill="none" ${OLs}/>`,
  stop:()=>`<circle cx="24" cy="24" r="17" fill="#e3574f" ${OLs}/><rect x="13" y="20" width="22" height="8" rx="2" fill="#fff"/>`,
@@ -753,8 +753,8 @@ function ctxBtn(){const mp=me(),p=G.running&&mp&&mp.lock<=0&&!(G.pre>0)?nearIP()
    if(isB(h)){u=ICO.box(c)+BD('+');const k=D.stock?h.b.boxes.lastIndexOf(p.i):h.b.boxes.length-1;if(k>=0)x=ICO.box(MEDS[h.b.boxes[k]][2])+BD('−',RED)}
    else if(h&&h.type==='boxes'&&h.m===p.i){u=ICO.box(c)+BD('+');x=ICO.box(c)+BD('−',RED)}
    else if(h&&h.type==='crate'&&h.m===p.i)u=ICO.box(c)+BD('↓');
-   else if(h&&h.type==='tag'&&h.m===p.i)x=ICO.tag()+BD('↓',RED);
-   else if(!h){if(D.bare)u=ICO.box(c)+BD('+');if(D.stock&&!G.onOrder[p.i]&&G.stock[p.i]<6)x=ICO.tag()+BD('↑','#e08a1a')}}
+   else if(h&&h.type==='tag'&&h.m===p.i)x=ICO.tag(c)+BD('↓',RED);
+   else if(!h){if(D.bare)u=ICO.box(c)+BD('+');if(D.stock&&!G.onOrder[p.i]&&G.stock[p.i]<6)x=ICO.tag(c)+BD('↑','#e08a1a')}}
   else if(p.t==='fax'){if(h&&(h.type==='tag'||isB(h)))u=ICO.fax()+BD('→')}
   else if(p.t==='jr'){if(h&&h.type==='journal'&&h.m===1&&!G.jr.stand)u=ICO.rx()+BD('↓')}
   else if(p.t==='door'){if(!h&&G.jr.door)u=ICO.rx()+BD('↑');else if(!h&&G.crates.length)u=ICO.box('#c9a06a')+BD('↑');else if(h&&h.type==='bag'&&h.bag.spoiled)u=ICO.bag()+BD('↓')}
