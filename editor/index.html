@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Character editor</title>
+<style>
+:root{--ink:#2b1c14;--cream:#fbf1e2;--card:#fffdf7;--red:#e3574f;--green:#3fae5a;--line:#e4d3b8;--mut:#7a6552}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--cream);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--ink);background:var(--card);border-radius:12px;padding:9px 12px;font-weight:700;min-height:42px}
+button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--green);color:#fff}button.dan{background:var(--red);color:#fff}button.on{background:var(--ink);color:#fff}
+button.sm{min-height:34px;padding:5px 10px;border-radius:10px;font-size:14px}
+input[type=text],input[type=password],select{width:100%;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;background:#fff;min-height:44px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0}p{margin:.4em 0}small,.mut{color:var(--mut);font-size:13px}
+.hide{display:none!important}
+#gate{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:18px;width:100%;max-width:420px;display:grid;gap:10px}
+.err{color:var(--red);font-weight:700;min-height:1.2em;font-size:14px}
+#app{height:100%;display:grid;grid-template-rows:auto auto 1fr auto}
+#bar{display:grid;grid-template-columns:1fr auto auto;gap:6px 8px;align-items:center;padding:8px 10px;border-bottom:2px solid var(--line)}
+#meters{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/4;grid-row:2}
+.meter{border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;background:var(--card);position:relative;overflow:hidden;white-space:nowrap}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:#cfeccf;z-index:0}.meter span{position:relative}
+#stage{position:relative;height:36vh;min-height:220px;border-bottom:2px solid var(--line);background:#f3e2c6;touch-action:none}
+#stage canvas{width:100%;height:100%;display:block}
+#stageBtns{position:absolute;right:8px;top:8px;display:grid;gap:6px}
+#who{position:absolute;left:10px;top:8px;font-weight:800;background:rgba(255,253,247,.85);border-radius:10px;padding:3px 8px;max-width:60%}
+#main{overflow:auto;-webkit-overflow-scrolling:touch}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;position:sticky;top:0;background:var(--cream);z-index:2;border-bottom:2px solid var(--line)}
+#tabs button{white-space:nowrap;flex:0 0 auto}
+#form{padding:10px;display:grid;gap:12px;max-width:760px}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.f{display:grid;gap:5px}.f>label{font-weight:700;font-size:13px;color:var(--mut)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.sw{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%}.sw.on{outline:3px solid var(--ink);outline-offset:2px;background-clip:padding-box}
+#foot{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:2px solid var(--line);align-items:center;background:var(--cream)}
+#foot .note{flex:1;font-size:13px;color:var(--mut)}
+.sheet{position:fixed;inset:0;background:rgba(43,28,20,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--cream);border:2px solid var(--ink);border-radius:18px 18px 0 0;width:100%;max-width:820px;max-height:90%;overflow:auto;padding:14px;display:grid;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.cardc{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:6px;text-align:center;font-size:13px;font-weight:700;min-height:0}
+.cardc img{width:100%;aspect-ratio:4/5;object-fit:contain;display:block}
+.cardc .tag{display:block;font-weight:600;color:var(--mut);font-size:12px}.cardc.draft{border-style:dashed}.cardc.draft .nm{color:var(--red)}
+ol{margin:.2em 0;padding-left:1.2em}li{margin:.25em 0}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:999px;font-weight:700;z-index:20;font-size:14px;max-width:90%}
+@media(min-width:860px){#bar{grid-template-columns:auto 1fr auto auto}#meters{grid-column:2;grid-row:1}#app{grid-template-columns:42% 58%;grid-template-rows:auto 1fr auto}#bar{grid-column:1/3}#stage{height:auto;border-bottom:0;border-right:2px solid var(--line)}#foot{grid-column:1/3}.sheet{align-items:center}.sheet>div{border-radius:18px}}
+</style></head><body>
+<div id="gate"><div class="box" id="gbox"><h1>Character editor</h1><p class="mut">Loading…</p></div></div>
+<div id="app" class="hide">
+ <div id="bar"><h1>Characters</h1><button class="sm" id="bGal">Gallery</button><button class="sm" id="bSet">Settings</button><div id="meters"></div></div>
+ <div id="stage"><div id="who"></div><div id="stageBtns"><button class="sm" id="bFront">Front</button><button class="sm" id="bBack">Back</button><button class="sm" id="bDice" title="Randomise the whole look">Dice all</button></div></div>
+ <div id="main"><div id="tabs"></div><div id="form"></div></div>
+ <div id="foot"><button id="bNew">New</button><span class="note" id="note"></span><button class="pri" id="bSave">Save</button></div>
+</div>
+<div id="sheets"></div><div id="toast" class="hide"></div>
+<script type="module">
+import * as THREE from '../vendor/three.module.min.js';
+import {makeBuilder,OPTIONS,LABEL,SLOT,blank,fixItems,randomGroup,randomAll} from './chibi.js';
+const REPO='mirohanna94/Over-the-Counter',BR='characters',LS='otc-editor-',GOAL={customer:30,pharmacist:8,pairs:4};
+const $=id=>document.getElementById(id),el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='class')e.className=v;else if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(x,v===true?'':v)}for(const c of k.flat())if(c!=null)e.append(c);return e};
+const store={get:k=>{try{return localStorage.getItem(LS+k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(LS+k):localStorage.setItem(LS+k,v)}catch(e){}}};
+let toastT;const toast=s=>{const t=$('toast');t.textContent=s;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),2600)};
+// ---------- GitHub storage ----------
+const b64e=s=>{const b=new TextEncoder().encode(s);let o='';for(const c of b)o+=String.fromCharCode(c);return btoa(o)},b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const token=()=>store.get('token');
+async function rawGet(path){const r=await fetch(`https://raw.githubusercontent.com/${REPO}/${BR}/${path}?t=${Date.now()}`,{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('Could not load ('+r.status+')');return r.json()}
+async function api(path,opt={},tk=token()){const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${path}${opt.method==='PUT'?'':'?ref='+BR+'&t='+Date.now()}`,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tk,...(opt.body?{'Content-Type':'application/json'}:{})}});return r}
+async function apiGet(path,tk){const r=await api(path,{},tk);if(r.status===404)return{json:null,sha:null};if(r.status===401||r.status===403)throw new Error('Token not accepted');if(!r.ok)throw new Error('GitHub error '+r.status);const j=await r.json();return{json:JSON.parse(b64d(j.content)),sha:j.sha}}
+async function apiPut(path,json,sha,msg,tk){const r=await api(path,{method:'PUT',body:JSON.stringify({message:msg,content:b64e(JSON.stringify(json,null,1)),branch:BR,...(sha?{sha}:{})})},tk);if(r.status===409||r.status===422)return'conflict';if(r.status===401||r.status===403||r.status===404)throw new Error('Token cannot write to the repo');if(!r.ok)throw new Error('GitHub error '+r.status);return'ok'}
+const emptyDb=()=>({version:1,characters:[],pairs:[]});
+const norm=d=>({version:1,characters:Array.isArray(d?.characters)?d.characters:[],pairs:Array.isArray(d?.pairs)?d.pairs:[]});
+let db=emptyDb();
+async function loadDb(){db=norm(token()?(await apiGet('characters.json')).json:await rawGet('characters.json'))}
+async function commit(mut,msg){if(!token())throw new Error('No token');for(let i=0;i<4;i++){const{json,sha}=await apiGet('characters.json');const d=norm(json);mut(d);d.pairs=d.pairs.filter(p=>p.every(id=>d.characters.some(c=>c.id===id)));const r=await apiPut('characters.json',d,sha,msg);if(r==='ok'){db=d;return}}throw new Error('Could not save, try again')}
+// ---------- phrase gate ----------
+const normPhrase=s=>s.toLowerCase().trim().replace(/\s+/g,' ');
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPhrase(p,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(normPhrase(p)),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256))}
+const gbox=(...k)=>{const b=$('gbox');b.replaceChildren(...k.flat());return b};
+async function getGate(){if(token()){try{return(await apiGet('gate.json')).json}catch(e){}}return rawGet('gate.json')}
+async function boot(){let gate;try{gate=await getGate()}catch(e){gbox(el('h1',{},'Character editor'),el('p',{class:'err'},'Could not reach GitHub. Check the connection and reload.'));return}
+ if(!gate)return setupScreen();
+ if(store.get('unlock')===gate.hash)return enter();
+ const inp=el('input',{type:'password',id:'phrase',placeholder:'Phrase',autocomplete:'off',autocapitalize:'off'}),err=el('div',{class:'err'}),go=el('button',{class:'pri',id:'bUnlock'},'Open');
+ const tryIt=async()=>{go.disabled=true;err.textContent='';const h=await hashPhrase(inp.value,gate.salt);if(h===gate.hash){store.set('unlock',h);enter()}else{err.textContent='Not the phrase.';go.disabled=false;inp.select()}};
+ go.onclick=tryIt;inp.onkeydown=e=>{if(e.key==='Enter')tryIt()};
+ gbox(el('h1',{},'Character editor'),el('label',{for:'phrase',class:'mut'},'Enter the phrase to open.'),inp,go,err);inp.focus()}
+function tokenSteps(){return el('ol',{class:'mut'},el('li',{},'On GitHub: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.'),el('li',{},'Repository access: Only select repositories → Over-the-Counter.'),el('li',{},'Permissions → Repository → Contents: Read and write.'),el('li',{},'Generate, copy, paste it here. Never paste it into a chat or send it in a message.'))}
+function setupScreen(){const tk=el('input',{type:'password',id:'suTok',placeholder:'GitHub token',autocomplete:'off'}),p1=el('input',{type:'password',id:'suP1',placeholder:'Phrase (4 words or more)',autocomplete:'off',autocapitalize:'off'}),p2=el('input',{type:'password',id:'suP2',placeholder:'Phrase again',autocomplete:'off',autocapitalize:'off'}),err=el('div',{class:'err'}),go=el('button',{class:'pri',id:'bSetup'},'Set up');
+ go.onclick=async()=>{err.textContent='';const t=tk.value.trim(),p=normPhrase(p1.value);if(!t)return err.textContent='Paste the token.';if(p.split(' ').length<4)return err.textContent='Use at least 4 words.';if(p!==normPhrase(p2.value))return err.textContent='The two phrases differ.';go.disabled=true;
+  try{const cur=await apiGet('gate.json',t);if(cur.json){store.set('token',t);err.textContent='Already set up on another device. Reloading…';setTimeout(()=>location.reload(),1200);return}
+   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),hash=await hashPhrase(p,salt);const r=await apiPut('gate.json',{salt,hash,iterations:150000},null,'Set editor phrase',t);if(r!=='ok')throw new Error('Already set up. Reload in a few minutes.');store.set('token',t);store.set('unlock',hash);enter()}catch(e){err.textContent=e.message;go.disabled=false}};
+ gbox(el('h1',{},'First-time setup'),el('p',{class:'mut'},'No phrase is set yet. Paste a token, then choose the phrase everyone will type to open the editor.'),tokenSteps(),tk,p1,p2,go,err,el('small',{},'Only a scrambled fingerprint of the phrase is stored. The token stays on this device.'))}
+// ---------- 3D ----------
+const B=makeBuilder(THREE);
+function makeView(w,h,keep){const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:!!keep});R.outputColorSpace=THREE.SRGBColorSpace;R.setPixelRatio(keep?1:Math.min(devicePixelRatio,2));R.setSize(w,h,false);const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#fff6e6','#d8b88a',1.6));const d=new THREE.DirectionalLight('#fff1dc',1.9);d.position.set(-3,7,8);sc.add(d);const f=new THREE.DirectionalLight('#ffe2c8',.6);f.position.set(5,3,6);sc.add(f);
+ const cam=new THREE.PerspectiveCamera(26,w/h,.1,50);cam.position.set(0,1.25,6.2);cam.lookAt(0,1.05,0);return{R,sc,cam}}
+const disposeChar=g=>g&&g.traverse(o=>{if(o.geometry)o.geometry.dispose()});
+let V,charG,rotY=.45,rotT=.45,dirty=true;
+const fit=r=>{const a=r.width/r.height;V.cam.aspect=a;V.cam.position.set(0,1.4,Math.max(7,4/a));V.cam.lookAt(0,1.3,0);V.cam.updateProjectionMatrix()};
+function initStage(){const st=$('stage'),r=st.getBoundingClientRect();V=makeView(Math.max(50,r.width),Math.max(50,r.height));st.prepend(V.R.domElement);
+ const sh=new THREE.Mesh(new THREE.CircleGeometry(.5,24),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.13}));sh.rotation.x=-Math.PI/2;sh.position.y=.005;V.sc.add(sh);
+ new ResizeObserver(()=>{const r=st.getBoundingClientRect();if(r.width<10||r.height<10)return;V.R.setSize(r.width,r.height,false);fit(r);dirty=true}).observe(st);fit(r);
+ let drag=null;st.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,r:rotT};st.setPointerCapture(e.pointerId)});st.addEventListener('pointermove',e=>{if(drag){rotT=drag.r+(e.clientX-drag.x)*.012;dirty=true}});const end=()=>drag=null;st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
+ (function loop(){requestAnimationFrame(loop);if(Math.abs(rotT-rotY)>.001){rotY+=(rotT-rotY)*.25;dirty=true}if(!dirty||!charG)return;dirty=false;charG.rotation.y=rotY;V.R.render(V.sc,V.cam)})()}
+function rebuild(){if(!V)return;if(charG){V.sc.remove(charG);disposeChar(charG)}charG=B.build(cur);V.sc.add(charG);dirty=true;$('who').textContent=fullName(cur)||'Needs a name'}
+let TV;const thumbs={};
+function thumb(c){const k=JSON.stringify(c);if(thumbs[k])return thumbs[k];if(!TV){TV=makeView(160,200,true);TV.cam.position.set(0,1.3,7.2);TV.cam.lookAt(0,1.1,0)}const g=B.build(c);g.rotation.y=.4;TV.sc.add(g);TV.R.render(TV.sc,TV.cam);const u=TV.R.domElement.toDataURL('image/png');TV.sc.remove(g);disposeChar(g);return thumbs[k]=u}
+// ---------- editor state ----------
+const fullName=c=>[c.first,c.last].map(s=>(s||'').trim()).filter(Boolean).join(' ');
+const named=c=>!!(c.first||'').trim()&&!!(c.last||'').trim();
+const newId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let cur=blank(),curPair='',savedJson='',tab='who';
+const pairOf=id=>{const p=db.pairs.find(p=>p.includes(id));return p?p.find(x=>x!==id):''};
+function setCur(c,isNew){cur=Object.assign(blank(),JSON.parse(JSON.stringify(c)));if(isNew)cur.id='';curPair=cur.id?pairOf(cur.id):'';savedJson=snap();rebuild();drawForm();drawFoot()}
+const snap=()=>JSON.stringify([cur,curPair]);
+const SECT=[
+ {id:'who',t:'Name',f:[['first','text','First name'],['last','text','Last name'],['role','opt','Role',OPTIONS.role]]},
+ {id:'body',t:'Body',dice:1,f:[['height','opt','Height',OPTIONS.height],['build','opt','Build',OPTIONS.build],['stoop','bool','Stoop'],['skin','sw','Skin',OPTIONS.skin]]},
+ {id:'hair',t:'Hair',dice:1,f:[['hair','opt','Style',OPTIONS.hair],['hairColor','sw','Colour',OPTIONS.hairColor]]},
+ {id:'hat',t:'Headwear',dice:1,f:[['hat','opt','Type',OPTIONS.hat],['hatColor','sw','Colour',OPTIONS.color]]},
+ {id:'clothes',t:'Clothes',dice:1,f:[['top','opt','Top',OPTIONS.top],['topColor','sw','Top colour',OPTIONS.color],['pattern','opt','Pattern',OPTIONS.pattern],['pattern2','sw','Pattern colour',OPTIONS.color],['pants','sw','Bottoms',OPTIONS.pants],['shoes','sw','Shoes',OPTIONS.shoes]]},
+ {id:'face',t:'Face',dice:1,note:'Shows up close only.',f:[['expr','opt','Expression',OPTIONS.expr],['brows','opt','Eyebrows',OPTIONS.brows],['eye','sw','Eye colour',OPTIONS.eye],['glasses','opt','Glasses',OPTIONS.glasses],['facial','opt','Facial hair',OPTIONS.facial],['wrinkles','bool','Wrinkles'],['freckles','bool','Freckles'],['nosering','bool','Nose ring']]},
+ {id:'items',t:'Carried',dice:1,note:'One per spot: back, each side, hand, both hands, left arm, neck, chest, shoulder.',f:[['items','multi','Items',OPTIONS.items],['accent','sw','Item colour',OPTIONS.color]]},
+ {id:'traits',t:'Traits',dice:1,f:[['patience','opt','Patience',OPTIONS.patience],['speed','opt','Walking speed',OPTIONS.speed]]},
+ {id:'pair',t:'Lookalike',f:[]}];
+const lab=v=>LABEL[v]||v;
+function drawTabs(){$('tabs').replaceChildren(...SECT.map(s=>el('button',{class:'sm'+(tab===s.id?' on':''),'data-tab':s.id,onclick:()=>{tab=s.id;drawForm()}},s.t)))}
+function change(k,v){cur[k]=v;if(k==='items')cur.items=fixItems(v);rebuild();drawForm();drawFoot()}
+function drawForm(){drawTabs();const s=SECT.find(x=>x.id===tab),F=$('form'),kids=[];
+ kids.push(el('div',{class:'sech'},el('h2',{},s.t),s.dice?el('button',{class:'sm','data-dice':s.id,onclick:()=>{randomGroup(cur,s.id);rebuild();drawForm();drawFoot()}},'Dice'):null));
+ if(s.note)kids.push(el('small',{},s.note));
+ for(const[k,type,label,opts]of s.f){let c;
+  if(type==='text'){c=el('input',{type:'text',id:'f_'+k,value:cur[k]||'',maxlength:24,autocomplete:'off',oninput:e=>{cur[k]=e.target.value;$('who').textContent=fullName(cur)||'Needs a name';drawFoot()}})}
+  if(type==='opt')c=el('div',{class:'opts'},opts.map(o=>el('button',{class:'sm'+(cur[k]===o?' on':''),'data-k':k,'data-v':o,onclick:()=>change(k,o)},lab(o))));
+  if(type==='multi')c=el('div',{class:'opts'},opts.map(o=>el('button',{class:'sm'+(cur[k].includes(o)?' on':''),'data-k':k,'data-v':o,onclick:()=>change(k,cur[k].includes(o)?cur[k].filter(x=>x!==o):[...cur[k],o])},lab(o))));
+  if(type==='sw')c=el('div',{class:'opts'},opts.map(o=>el('button',{class:'sw'+(cur[k]===o?' on':''),style:'background:'+o,'aria-label':label+' '+o,'data-k':k,'data-v':o,onclick:()=>change(k,o)})));
+  if(type==='bool')c=el('div',{class:'opts'},el('button',{class:'sm'+(cur[k]?' on':''),'data-k':k,onclick:()=>change(k,!cur[k])},cur[k]?'On':'Off'));
+  kids.push(el('div',{class:'f'},el('label',{},label),c))}
+ if(s.id==='pair'){const others=db.characters.filter(c=>c.id!==cur.id&&c.role==='customer'&&named(c));
+  kids.push(el('small',{},'A lookalike pair is two customers whose names are nearly the same and who also look alike, differing by something small. Aim for '+GOAL.pairs+' pairs.'));
+  if(cur.role!=='customer')kids.push(el('p',{class:'mut'},'Pairs are for customers.'));
+  else kids.push(el('div',{class:'f'},el('label',{for:'f_pair'},'Paired with'),el('select',{id:'f_pair',onchange:e=>{curPair=e.target.value;drawFoot()}},el('option',{value:''},'No pair'),others.map(c=>el('option',{value:c.id,selected:c.id===curPair},fullName(c))))),others.length?null:el('p',{class:'mut'},'Save another named customer first.'))}
+ F.replaceChildren(...kids.filter(Boolean))}
+function drawMeters(){const n=r=>db.characters.filter(c=>c.role===r&&named(c)).length,pairs=db.pairs.filter(p=>p.every(id=>{const c=db.characters.find(x=>x.id===id);return c&&named(c)&&c.role==='customer'})).length,dr=db.characters.filter(c=>!named(c)).length;
+ const m=(id,label,v,g)=>el('div',{class:'meter',id},el('i',{style:`width:${Math.min(100,v/g*100)}%`}),el('span',{},`${label} ${v}/${g}`));
+ $('meters').replaceChildren(m('mCust','Customers',n('customer'),GOAL.customer),m('mPharm','Pharmacists',n('pharmacist'),GOAL.pharmacist),m('mPair','Pairs',pairs,GOAL.pairs),...(dr?[el('div',{class:'meter',id:'mDraft'},el('span',{},dr+' need a name'))]:[]))}
+function drawFoot(){const can=!!token(),ch=snap()!==savedJson;$('bSave').disabled=!can||(!ch&&!!cur.id);$('bSave').textContent=named(cur)?'Save':'Save draft';$('note').textContent=!can?'View only. Add a token in Settings to save.':!named(cur)?'No name yet: saves as a draft and is not counted.':ch?'Unsaved changes.':''}
+async function save(){const b=$('bSave');b.disabled=true;const c=JSON.parse(JSON.stringify(cur));if(!c.id)c.id=newId();c.first=(c.first||'').trim();c.last=(c.last||'').trim();c.items=fixItems(c.items);const pr=c.role==='customer'?curPair:'';
+ try{await commit(d=>{const i=d.characters.findIndex(x=>x.id===c.id);if(i>=0)d.characters[i]=c;else d.characters.push(c);d.pairs=d.pairs.filter(p=>!p.includes(c.id)&&!(pr&&p.includes(pr)));if(pr)d.pairs.push([c.id,pr])},(named(c)?'Save ':'Draft ')+(fullName(c)||c.id));cur=c;curPair=pr;savedJson=snap();drawMeters();drawForm();toast(named(c)?'Saved':'Saved as draft')}catch(e){toast(e.message)}drawFoot()}
+// ---------- sheets ----------
+function sheet(...k){const s=el('div',{class:'sheet',onclick:e=>{if(e.target===s)s.remove()}},el('div',{},k.flat()));$('sheets').append(s);return s}
+function gallery(){const mk=c=>el('button',{class:'cardc'+(named(c)?'':' draft'),'data-id':c.id,onclick:()=>{s.remove();setCur(c)}},el('img',{src:thumb(c),alt:''}),el('span',{class:'nm'},fullName(c)||'Needs a name'),el('span',{class:'tag'},c.role+(pairOf(c.id)?' · pair':'')));
+ const acts=el('div',{class:'opts'},el('button',{class:'sm',id:'gDup',disabled:!cur.id,onclick:()=>{s.remove();const c=JSON.parse(JSON.stringify(cur));c.first='';c.last='';setCur(c,true);savedJson='';drawFoot();toast('Copy made. Give it a name.')}},'Duplicate current'),el('button',{class:'sm dan',id:'gDel',disabled:!cur.id||!token(),onclick:async()=>{if(!confirm('Delete '+(fullName(cur)||'this draft')+'? This cannot be undone.'))return;try{const id=cur.id;await commit(d=>{d.characters=d.characters.filter(x=>x.id!==id);d.pairs=d.pairs.filter(p=>!p.includes(id))},'Delete '+(fullName(cur)||id));s.remove();drawMeters();setCur(blank(),true);toast('Deleted')}catch(e){toast(e.message)}}},'Delete current'),el('button',{class:'sm',onclick:async()=>{try{await loadDb();drawMeters();s.remove();gallery()}catch(e){toast(e.message)}}},'Refresh'));
+ const list=[...db.characters].sort((a,b)=>(named(a)?0:1)-(named(b)?0:1)||a.role.localeCompare(b.role)||fullName(a).localeCompare(fullName(b)));
+ const s=sheet(el('div',{class:'sech'},el('h2',{},'Gallery ('+db.characters.length+')'),el('button',{class:'sm',onclick:()=>s.remove()},'Close')),acts,list.length?el('div',{class:'grid',id:'gGrid'},list.map(mk)):el('p',{class:'mut'},'Nothing saved yet.'),el('small',{},'First milestone: '+GOAL.customer+' customers, '+GOAL.pharmacist+' pharmacists, '+GOAL.pairs+' lookalike pairs. Eventual total: 60 or more customers.'))}
+function settings(){const tk=token(),inp=el('input',{type:'password',id:'setTok',placeholder:'Paste a GitHub token',autocomplete:'off'}),err=el('div',{class:'err'});
+ const s=sheet(el('div',{class:'sech'},el('h2',{},'Settings'),el('button',{class:'sm',onclick:()=>s.remove()},'Close')),
+  el('div',{class:'f'},el('label',{},'Token on this device'),el('div',{id:'tokState'},tk?'••••••••'+tk.slice(-4):'None. View only.')),
+  inp,el('div',{class:'opts'},el('button',{class:'sm pri',id:'setSave',onclick:async()=>{const t=inp.value.trim();if(!t)return;err.textContent='Checking…';try{await apiGet('characters.json',t);store.set('token',t);await loadDb();err.textContent='';s.remove();drawMeters();drawForm();drawFoot();toast('Token saved on this device')}catch(e){err.textContent=e.message}}},'Save token'),tk?el('button',{class:'sm dan',id:'setRem',onclick:()=>{store.set('token',null);s.remove();drawFoot();toast('Token removed')}},'Remove token'):null,el('button',{class:'sm',id:'setLock',onclick:()=>{store.set('unlock',null);location.reload()}},'Lock this device')),err,
+  el('h2',{},'Making a token'),tokenSteps(),
+  el('small',{},'The token is kept only in this browser. It is never written to the repo or put in a link.'),
+  el('small',{},'The phrase hides this editor page. The characters file itself is readable by anyone who looks in the public repo, because the game has to load it.'))}
+function enter(){$('gate').classList.add('hide');$('app').classList.remove('hide');initStage();
+ $('bFront').onclick=()=>{rotT=.45};$('bBack').onclick=()=>{rotT=Math.PI+.45};
+ $('bDice').onclick=()=>{const keep={id:cur.id,first:cur.first,last:cur.last,role:cur.role};cur=Object.assign(randomAll(),keep);rebuild();drawForm();drawFoot()};
+ $('bNew').onclick=()=>{if(snap()!==savedJson&&(named(cur)||cur.id)&&!confirm('Discard unsaved changes?'))return;setCur(blank(),true)};
+ $('bSave').onclick=save;$('bGal').onclick=gallery;$('bSet').onclick=settings;
+ setCur(blank(),true);drawMeters();
+ loadDb().then(()=>{drawMeters();drawForm();drawFoot()}).catch(e=>toast(e.message));
+ window.__ed={get db(){return db},get cur(){return cur},setCur,thumb,B}}
+boot();
+</script></body></html>
