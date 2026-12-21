@@ -184,8 +184,8 @@ const STANDIN={
 // ===== end of stand-in text =====
 const WX={cap:6,defects:['crack','empty'],rate:.33,walk:3,bin:true,hints:false,twins:false,delay:40,blue:3,red:2,left:15,wrong:20,odd:.1,deliv:10,counts:[4,5,6,7,8,9,10,12],stock:[4,3,5,2,4,2,4,3,3,6,6,3]};
 DAYS.push(
- {...WX,week:2,name:'W2 Wed',full:'Week 2 · Wednesday',len:180,bays:[0,1,2,3,4,5,8],bots:[9],pBot:.3,multi:0,sweeps:[1,2],gap:12,pre:55,wk:95,cp:'cp2',recallAt:[[38,1]]},
- {...WX,week:3,name:'W3 Wed',full:'Week 3 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8],bots:[9,10],pBot:.3,multi:.6,sweeps:[1,2,3],bare:true,gap:16,pre:65,wk:110,cp:'cp3',recallAt:[[50,4]]},
+ {...WX,week:2,name:'W2 Wed',full:'Week 2 · Wednesday',len:180,bays:[0,1,2,3,4,5,6,7,8,10,11],bots:[9],pBot:.3,multi:0,sweeps:[1,2],gap:12,pre:55,wk:95,cp:'cp2',recallAt:[[38,1]]},
+ {...WX,week:3,name:'W3 Wed',full:'Week 3 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,11],bots:[9,10],pBot:.3,multi:.6,sweeps:[1,2,3],bare:true,gap:16,pre:65,wk:110,cp:'cp3',recallAt:[[50,4]]},
  {...WX,week:4,name:'W4 Wed',full:'Week 4 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,11],bots:[9,10],pBot:.25,multi:.45,sweeps:[1,2,3],bare:true,gap:17,pre:70,wk:115,cp:'cp4',cold:11,warm:22,items:true,pItem:.35,thief:[[20,0],[55,1],[95,1],[130,0],[165,1]]},
  {...WX,week:5,name:'W5 Wed',full:'Week 5 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,11],bots:[9,10],pBot:.25,multi:.45,sweeps:[1,2,3,5],bare:true,gap:18,pre:72,wk:118,cp:'cp5',cold:11,warm:22,items:true,pItem:.4,thief:[[75,1],[150,0]],clin:true,stolenAt:[[30,2]],faulty:[[45,0]],dud:.3,recallAt:[[95,3]]});
 DAYS.push({...WX,week:6,name:'W6 Wed',full:'Week 6 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,11],bots:[9,10],pBot:.25,multi:.75,sweeps:[1,2,3,5],bare:true,gap:19,pre:74,wk:120,cp:'cp6',cold:11,warm:22,items:true,pItem:.25,thief:[[100,1]],clin:true,stolenAt:[[60,1]],pairs:[[1,5],[3,9]],pairsOld:[[0,2]]});
@@ -378,7 +378,7 @@ function place(b,where,slot=-1,holder=-1){b.where=where;b.slot=slot;b.holder=hol
  fillBasket(b)}
 function placeBag(bg,where,slot=-1,holder=-1){bg.where=where;bg.slot=slot;bg.holder=holder;const m=bg.mesh;m.removeFromParent();if(where==='hand'){avatar(holder).add(m);m.position.set(0,.42,.42);m.rotation.set(0,0,0)}else if(where==='cub'){S.add(m);m.position.set(CUBX(slot),.5,-1.3);m.rotation.set(0,0,0)}else if(where==='fridge'){S.add(m);m.position.set(7.45,1.03,FRZ(slot));m.rotation.set(0,-Math.PI/2,0)}}
 const freeBasket=color=>baskets.find(b=>b.color===color&&b.where==='pool'&&!b.off);
-function applyDay(i){DAY=i;D=DAYS[i];BAYG.forEach((b,k)=>{const on=D.bays.includes(k);b.tarp.visible=!on;b.sg.visible=on});$('dn').textContent=(D.week>1?D.name:D.full).toUpperCase();$('hint').style.visibility=D.hints?'visible':'hidden';binM.visible=D.bin;
+function applyDay(i){DAY=i;D=DAYS[i];BAYG.forEach((b,k)=>{const on=D.bays.includes(k);b.tarp.visible=!on&&!(D.bots&&D.bots.includes(k));b.sg.visible=on});$('dn').textContent=(D.week>1?D.name:D.full).toUpperCase();$('hint').style.visibility=D.hints?'visible':'hidden';binM.visible=D.bin;
  BOTM.forEach((g,k)=>{const m=D.bots?D.bots[k]:null;g.visible=m!=null;if(m!=null)g.userData.b.material=M(MEDS[m][2])});ITM.forEach(g=>g.visible=!!D.items)}
 // ================= orders & customers =================
 function spawn(ev){const[,type,pi,ls,cr]=ev,p=PEOPLE[pi];const o={id:++uid,type,first:p[0],last:p[1],name:p[0]+' '+p[1],ini:p[0][0]+'.'+p[1][0]+'.',lines:ls.map(l=>({m:l.m,f:l.f,n:l.n,x:false,pk:0,bad:0,by:null,q:[],cur:null,st:[]})),state:'new',look:pi};
@@ -457,7 +457,7 @@ function flick(pl){const T=G.tray,b=T.b;if(!G.running||pl.lock>0||!b||pl.hands||
  if(v&1){G.stats.caught++;note(pl,'ok','caught');fx('fresh')}else{G.gold-=1;$('gold').textContent=G.gold;G.stats.wasted=(G.stats.wasted||0)+1;note(pl,'no','was fine · −Ƀ1');fx('wrong')}}
 const nearT=pl=>{const n=nearIP(avatar(pl.id).position);return!!n&&n.t==='tray'};
 function doUse(p,pl){if(!G.running||pl.lock>0||G.pre>0)return;ACT=pl.id;const h=pl.hands;
- if(p.t==='bay'){if(!D.bays.includes(p.i)){toast('Not open yet');return}
+ if(p.t==='bay'){if(!D.bays.includes(p.i)){toast(D.bots&&D.bots.includes(p.i)?'Bottles are on the shelf by the tray':'Not open yet');return}
   if(h&&h.type==='crate'){if(h.m!==p.i){toast('Wrong shelf');fx('no');return}pl.hands=null;pl.lock=2;G.stock[p.i]=6;G.onOrder[p.i]=0;fxAll('put');return}
   const take=()=>{if(D.stock){if(G.stock[p.i]<=0){toast('Shelf is empty');fx('no');return false}G.stock[p.i]--}return true};
   if(isB(h)){const b=h.b;if(b.boxes.length>=(D.cap||4)){toast('Basket is full');return}if(!take())return;b.boxes.push(p.i);fx('box',b.boxes.length);fillBasket(b);return}
@@ -616,6 +616,7 @@ function labels(){frameNo++;const near=nearIP(),mp=me(),h=mp?mp.hands:null;
  G.cub.forEach((bag,i)=>{if(!bag||!bag.o)return;const close=near&&near.t==='cub'&&near.i===i;lab('k'+i,CUBX(i),1.35,-1.3,(bag.spoiled?'✗ ':bag.cold?'❄ ':'')+(close?bag.o.name:bag.o.ini),bag.spoiled?'warn':close?'big':'ini')});
  G.fridge.forEach((bag,i)=>{if(!bag||!bag.o)return;const close=near&&near.t==='fridge'&&near.i===i;lab('fr'+i,7.45,1.85,FRZ(i),'❄ '+(close?bag.o.name:bag.o.ini),close?'big':'ini')});
  if(D.bots)D.bots.forEach((m,i)=>lab('bo'+i,-7.45,2,BOTZ(i),`<i class="bt" style="--c:${MEDS[m][2]}"></i>${MEDS[m][1]}`,'ini'));
+ if(D.bots)D.bots.forEach(m=>lab('bb'+m,BAYX(m),1.5,-5.5,`${medChip(m)}<br><i class="bt" style="--c:${MEDS[m][2]}"></i> by the tray`,'ini'));
  if(D.items)ITEMS.forEach((it,k)=>lab('it'+k,ITEMX(k),1.55,5.6,`<span class="md" style="--c:${it[1]}">${it[0]}</span>`,'ini'));
  if(D.pairs){const j=JR[G.jr.stand],cl=near&&near.t==='jr';lab('jr',-1.2,cl?2.0:1.75,-2.9,`<b style="font-size:22px;color:${j[1]};-webkit-text-stroke:1px #2b1c14">${j[0]}</b>`+(cl?(G.jr.stand?D.pairs:D.pairsOld).map(p=>`<span class="tl">${medChip(p[0])} ✗ ${medChip(p[1])}</span>`).join(''):''),cl?'bub tk':'ini')}
  if(G.boardT>0)lab('brd',5.2,2.4,-5.6,'!','warn');
