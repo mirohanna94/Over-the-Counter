@@ -179,6 +179,7 @@ const STANDIN={
  cp2:'[Chill Pill: shelves run out now. Pull the tag, fax it, shelve the delivery from the back door. Bottled pills get counted on the tray. Watch the board for recalls.]',
  cp3:'[Chill Pill: a patient can need two medicines now. You can carry boxes in your hands. The tray can sweep three.]',
  cp4:'[Chill Pill: cold bags wait in the fridge. Front-shop items can be on a ticket. Watch for shoplifters.]',
+ cp6:'[Chill Pill: here is a journal. Read it.]',
  cp5:'[Chill Pill: the tray can sweep five. A clinic had its pads stolen, check the board. Fizzy tubes might be bad, shake them.]'};
 // ===== end of stand-in text =====
 const WX={cap:6,defects:['crack','empty'],rate:.33,walk:3,bin:true,hints:false,twins:false,delay:40,blue:3,red:2,left:15,wrong:20,odd:.1,deliv:10,counts:[4,5,6,7,8,9,10,12],stock:[4,3,5,2,4,2,4,3,3,6,6,3]};
@@ -187,7 +188,9 @@ DAYS.push(
  {...WX,week:3,name:'W3 Wed',full:'Week 3 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8],bots:[9,10],pBot:.3,multi:.6,sweeps:[1,2,3],bare:true,gap:16,pre:65,wk:110,cp:'cp3',recallAt:[[50,4]]},
  {...WX,week:4,name:'W4 Wed',full:'Week 4 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,11],bots:[9,10],pBot:.25,multi:.45,sweeps:[1,2,3],bare:true,gap:17,pre:70,wk:115,cp:'cp4',cold:11,warm:22,items:true,pItem:.35,thief:[[20,0],[55,1],[95,1],[130,0],[165,1]]},
  {...WX,week:5,name:'W5 Wed',full:'Week 5 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,11],bots:[9,10],pBot:.25,multi:.45,sweeps:[1,2,3,5],bare:true,gap:18,pre:72,wk:118,cp:'cp5',cold:11,warm:22,items:true,pItem:.4,thief:[[75,1],[150,0]],clin:true,stolenAt:[[30,2]],faulty:[[45,0]],dud:.3,recallAt:[[95,3]]});
-const TESTDAYS=[2,5,6,7,8];
+DAYS.push({...WX,week:6,name:'W6 Wed',full:'Week 6 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,11],bots:[9,10],pBot:.25,multi:.75,sweeps:[1,2,3,5],bare:true,gap:19,pre:74,wk:120,cp:'cp6',cold:11,warm:22,items:true,pItem:.25,thief:[[100,1]],clin:true,stolenAt:[[60,1]],pairs:[[1,5],[3,9]],pairsOld:[[0,2]]});
+const JR=[['T','#8fc3ee'],['W','#f6c64a']];
+const TESTDAYS=[2,5,6,7,8,9];
 let DAY=0,D=DAYS[0];
 function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function makeSched(d,di,n){const f=1+.7*Math.max(0,n-2),r=rng(100+di*17),TW={0:0,1:1,5:8,6:9};let people=[...PEOPLE.keys()].filter(i=>!(i in TW)||(!d.twins&&(i===0||i===5)));
@@ -210,6 +213,7 @@ function makeSched2(d,di,n){const f=1+.7*Math.max(0,n-2),r=rng(500+di*31),pick=a
   if(d.cold!=null&&k%5===2)lines=[{m:d.cold,f:'box',n:SIZE[d.cold]}];
   else{const nl=r()<d.multi?2:1;for(let i=0;i<nl;i++){let l,g=0;do{l=r()<d.pBot?bot():box()}while(lines.some(x=>x.m===l.m)&&++g<6);lines.push(l)}
    if(d.items&&r()<d.pItem)lines.push({m:d.faulty&&r()<.55?d.faulty[0][1]:Math.floor(r()*4),f:'item',n:1})}
+  if(d.pairs){const mk=m=>d.bots.includes(m)?{m,f:'bot',n:pick(d.counts)}:{m,f:'box',n:SIZE[m]};if(k%3===1)lines=d.pairs[(k/3|0)%d.pairs.length].map(mk);else if(k===3)lines=d.pairsOld[0].map(mk)}
   let fk=0;if(d.clin&&t>d.stolenAt[0][0]+4){if(!fkd[type]){fkd[type]=1;fk=1}else if(r()<.12)fk=1}
   out.push([+t.toFixed(1),type,people[k%people.length],lines,fk]);t+=step*(1+.3*(lines.length-1))*(type==='walk'&&t>preEnd?1.6:1);k++}
  return out}
@@ -303,7 +307,9 @@ bx(.6,1.3,3.7,'#8a5a32',-7.5,.65,3.05);bx(.66,.06,3.76,'#a8744a',-7.5,1.32,3.05,
 const BOTZ=i=>1.7+i*.9,BOTM=[0,1,2,3].map(i=>{const g=new THREE.Group();g.position.set(-7.42,1.35,BOTZ(i));S.add(g);const b=mesh(new THREE.CylinderGeometry(.17,.17,.36,12),'#fff');b.position.y=.18;g.add(b);const c=mesh(new THREE.CylinderGeometry(.12,.12,.1,12),'#fffdf7');c.position.y=.41;g.add(c);g.userData.b=b;return g});
 const FRZ=i=>.85+i*.7;bx(.8,.95,1.5,'#cfe6f2',7.5,.475,1.2);bx(.84,.07,1.54,'#8fc3ee',7.5,.98,1.2,{out:false});bx(.06,.5,1.3,'#5f9fe0',7.08,.5,1.2,{out:false});
 const ITEMX=k=>[-6.6,-4.6,-2.6,-.6][k],ITM=ITEMS.map((it,k)=>{const g=new THREE.Group();g.position.set(ITEMX(k),.86,5.55);S.add(g);for(let i=0;i<3;i++)bx(.2,.34,.2,it[1],-.24+i*.24,.17,0,{o:.012},g);bx(.8,.05,.5,'#fffdf7',0,0,0,{out:false},g);return g});
-function propFor(h){const g=new THREE.Group(),c=h.type==='item'?ITEMS[h.m][1]:MEDS[h.m][2];
+const JST=bx(.5,1,.4,'#8a5a32',-1.2,.5,-2.9),JRM=bx(.46,.07,.36,'#fff',0,.56,0,{o:.012},JST);JRM.rotation.x=.35;const JDM=bx(.46,.07,.36,JR[1][1],-6.75,.05,-3.7,{o:.012});
+function propFor(h){const g=new THREE.Group(),c=h.type==='journal'?JR[h.m][1]:h.type==='item'?ITEMS[h.m][1]:MEDS[h.m][2];
+ if(h.type==='journal'){bx(.46,.07,.36,c,0,.2,0,{o:.012},g);return g}
  if(h.type==='boxes')for(let i=0;i<h.k;i++)bx(.3,.2,.26,c,0,.1+i*.21,0,{o:.012},g);
  else if(h.type==='bottle'){const b=mesh(new THREE.CylinderGeometry(.12,.12,.28,10),c);b.position.y=.14;g.add(b);const t=mesh(new THREE.CylinderGeometry(.09,.09,.08,10),'#fffdf7');t.position.y=.32;g.add(t)}
  else if(h.type==='tag'){bx(.22,.28,.03,'#fffdf7',0,.16,0,{o:.012},g);bx(.22,.08,.035,c,0,.26,0,{out:false},g)}
@@ -360,7 +366,7 @@ function reset(){for(const b of baskets){b.mesh.removeFromParent();Object.assign
  const n=G?G.players.length:1,SC_=D.week>1?makeSched2(D,DAY,n):makeSched(D,DAY,n).map(e=>[e[0],e[1],e[2],[{m:e[3],f:'box',n:e[4]*SIZE[e[3]]}],0]);
  const ev=[];for(const[k,key]of[['recall','recallAt'],['stolen','stolenAt'],['faulty','faulty'],['thief','thief']])for(const e of D[key]||[])ev.push([e[0],k,e[1]]);ev.sort((a,b)=>a[0]-b[0]);
  G={t:0,pre:D.cp?7:-9,running:false,ended:false,gold:0,defer:0,orders:[],faxPile:[],bin:0,shredT:0,players:(G?G.players:[{id:0}]).map(p=>({id:p.id,hands:null,lock:0})),rack:Array(5).fill(null),bench:[null,null],cub:Array(6).fill(null),fridge:[null,null],cust:[],brow:[],allBags:[],sched:SC_,ev,
-  stock:D.stock?D.stock.slice():null,onOrder:Array(12).fill(0),deliv:[],crates:[],recall:[],stolen:[],faultyOn:[],boardT:0,tray:{b:null,pile:[],acc:0,seq:1},
+  stock:D.stock?D.stock.slice():null,onOrder:Array(12).fill(0),deliv:[],crates:[],recall:[],stolen:[],faultyOn:[],boardT:0,tray:{b:null,pile:[],acc:0,seq:1},jr:{door:!!D.pairs,stand:0},back:[],
   stars:[.3,.55,.78].map(x=>Math.round(x*SC_.reduce((a,e)=>a+8+6*e[3].length,0))),len:D.len,stats:{done:0,wrong:0,left:0,caught:0,missed:0}};
  you.position.set(0,0,1.4);you.rotation.y=0;path=[];pending=null;$('gold').textContent='0';cpm.visible=false}
 const me=()=>G.players.find(p=>p.id===ME);
@@ -408,12 +414,13 @@ IP.push({t:'tray',i:0,x:-4.4,z:1.75,fx:-4.4,fz:2.6});IP.push({t:'tray',i:0,x:-4.
 for(let i=0;i<4;i++)IP.push({t:'bot',i,x:-6.75,z:BOTZ(i),fx:-7.5,fz:BOTZ(i)});
 for(let i=0;i<2;i++)IP.push({t:'fridge',i,x:6.7,z:FRZ(i),fx:7.5,fz:FRZ(i)});
 for(let i=0;i<4;i++)IP.push({t:'item',i,x:ITEMX(i),z:4.75,fx:ITEMX(i),fz:5.6});
-const ipOn=p=>p.t==='bot'?!!D.bots&&D.bots[p.i]!=null:p.t==='tray'?!!D.bots:p.t==='door'||p.t==='fax'?D.week>1:p.t==='fridge'?D.cold!=null:p.t==='item'?!!D.items:true;
+IP.push({t:'jr',i:0,x:-1.2,z:-2.1,fx:-1.2,fz:-2.9});
+const ipOn=p=>p.t==='bot'?!!D.bots&&D.bots[p.i]!=null:p.t==='tray'?!!D.bots:p.t==='door'||p.t==='fax'?D.week>1:p.t==='fridge'?D.cold!=null:p.t==='item'?!!D.items:p.t==='jr'?!!D.pairs:true;
 
 const PICK=[];const pm=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
 function pick(w,h,d,x,y,z,ip){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),pm);m.position.set(x,y,z);m.userData.ip=ip;S.add(m);PICK.push(m)}
 for(const p of IP){if(p.back)continue;if(p.t==='bay')pick(1,2.7,.9,p.fx,1.35,-5.4,p);else if(p.t==='rack')pick(.9,1.5,.78,7.4,.75,p.fz,p);else if(p.t==='bench')pick(1.9,1.4,1.2,p.fx,.7,-.6,p);else if(p.t==='bin')pick(1,1.3,1,-1.6,.65,-.4,p);else if(p.t==='cub')pick(.78,1.2,.8,p.fx,.6,-1.3,p);else{pick(1.5,1.3,1,p.fx,.65,3.1,p);pick(1.3,1.9,1,p.fx,.95,4.15,p)}}
-for(const p of IP){if(p.back)continue;if(p.t==='fax')pick(1.5,1.6,.9,6.75,.8,-5.35,p);else if(p.t==='door')pick(.9,2.2,1.6,-7.5,1.1,-3,p);else if(p.t==='tray')pick(2,1.4,.9,-4.4,.7,2.6,p);else if(p.t==='bot')pick(.7,1.9,.85,-7.5,.95,p.fz,p);else if(p.t==='fridge')pick(.8,1.4,.68,7.5,.7,p.fz,p);else if(p.t==='item')pick(.9,1.4,.8,p.fx,.7,5.6,p)}
+for(const p of IP){if(p.back)continue;if(p.t==='fax')pick(1.5,1.6,.9,6.75,.8,-5.35,p);else if(p.t==='door')pick(.9,2.2,1.6,-7.5,1.1,-3,p);else if(p.t==='tray')pick(2,1.4,.9,-4.4,.7,2.6,p);else if(p.t==='bot')pick(.7,1.9,.85,-7.5,.95,p.fz,p);else if(p.t==='fridge')pick(.8,1.4,.68,7.5,.7,p.fz,p);else if(p.t==='item')pick(.9,1.4,.8,p.fx,.7,5.6,p);else if(p.t==='jr')pick(.7,1.6,.6,-1.2,.8,-2.9,p)}
 function nearIP(pos=you.position){let best=null,bd=.85;for(const p of IP){if(!ipOn(p))continue;const d=Math.hypot(pos.x-p.x,pos.z-p.z);if(d<bd){bd=d;best=p}}return best}
 // ================= actions =================
 function strip_(m,n,box){const pills=Array(n).fill('ok');let whole=false,bad=false;if(Math.random()<D.rate){bad=true;const k=D.defects[Math.floor(Math.random()*D.defects.length)];if(k==='whole')whole=true;else pills[Math.floor(Math.random()*n)]=k}return{m,n,pills,whole,bad,box}}
@@ -432,6 +439,9 @@ function openBoxes(b){const o=b.order;if(!o)return;for(const m of b.boxes){const
 function addTo(b,h){if(h.type==='boxes'){for(let i=0;i<h.k;i++)b.boxes.push(h.m)}else if(h.type==='bottle'){if(!b.bots.includes(h.m))b.bots.push(h.m)}else if(h.type==='item')b.items.push(h.m+(h.k?10:0));else return false;if(b.where==='bench')openBoxes(b);fillBasket(b);return true}
 function emptyBasket(b){Object.assign(b,{order:null,boxes:[],bots:[],items:[]});place(b,'pool')}
 function voidOrder(o){o.state='void';const c=G.cust.find(c=>c.o===o&&c.state!=='leave');if(c)leave(c)}
+const pairOf=o=>{if(!D.pairs)return null;const ms=o.lines.filter(l=>!l.x&&l.f!=='item').map(l=>l.m);return D.pairs.find(p=>ms.includes(p[0])&&ms.includes(p[1]))||null};
+function sendBack(b,pl){if(b.boxes.length||b.bots.length){toast('Put the medicines back first');fx('no');return}const o=b.order,pr=pairOf(o);pl.hands=null;emptyBasket(b);pl.lock=1.2;faxT=1.2;fxAll('fax');o.state='away';G.back.push({o,t:G.t+14,swap:!!pr});
+ if(pr){G.stats.pairs=(G.stats.pairs||0)+1;addGold(5,'Sent back to the doctor')}else{G.stats.pairBad=(G.stats.pairBad||0)+1;addGold(-6,'Nothing was wrong with it')}}
 function labelBag(b,pl,clear){const o=b.order;if(D.bin){if(G.bin>=BIN_CAP){toast('Shred bin is full');return}G.bin++}fx('label');
  const bl=o.lines.filter(l=>!l.x&&l.f==='box'),cold=o.lines.some(l=>!l.x&&l.f==='box'&&D.cold===l.m);
  let dud=0;for(const v of b.items)if(v<10&&G.faultyOn.includes(v)&&Math.random()<D.dud)dud++;
@@ -455,13 +465,13 @@ function doUse(p,pl){if(!G.running||pl.lock>0||G.pre>0)return;ACT=pl.id;const h=
   if(h&&h.type==='boxes'){if(h.m!==p.i){toast('One medicine at a time');fx('no');return}if(h.k>=3){toast('Hands full');return}if(!take())return;h.k++;fx('box',h.k);return}
   toast(h?'Hands full':'Take a basket first');return}
  if(p.t==='fax'){if(h&&h.type==='tag'){pl.hands=null;G.onOrder[h.m]=2;G.deliv.push({m:h.m,t:G.t+D.deliv});fxAll('fax');faxT=1.2;pl.lock=.6;return}
-  if(isB(h)&&h.b.order){const b=h.b,o=b.order,hit=o.lines.filter(l=>!l.x&&G.recall.includes(l.m));if(!hit.length){toast('Nothing to send back');return}
+  if(isB(h)&&h.b.order){const b=h.b,o=b.order,hit=o.lines.filter(l=>!l.x&&G.recall.includes(l.m));if(!hit.length){if(D.pairs)sendBack(b,pl);else toast('Nothing to send back');return}
    if(b.boxes.some(m=>G.recall.includes(m))){toast('Put the recalled boxes back first');fx('no');return}
    hit.forEach(l=>{l.x=true;l.q=[];l.cur=null});pl.lock=1.2;faxT=1.2;G.stats.struck=(G.stats.struck||0)+hit.length;fxAll('fax');addGold(3*hit.length,'Sent back to the doctor');
    if(!o.lines.some(l=>!l.x)){pl.hands=null;emptyBasket(b);voidOrder(o)}else fillBasket(b);return}
   toast('Nothing to fax');return}
  if(p.t==='door'){if(h&&h.type==='bag'&&h.bag.spoiled){h.bag.mesh.removeFromParent();h.bag.where='gone';pl.hands=null;fx('put');return}
-  if(h){toast('Hands full');return}if(!G.crates.length){toast('Nothing delivered');return}pl.hands={type:'crate',m:G.crates.shift()};fx('pick');return}
+  if(h){toast('Hands full');return}if(G.jr.door){G.jr.door=false;pl.hands={type:'journal',m:1};fx('pick');return}if(!G.crates.length){toast('Nothing delivered');return}pl.hands={type:'crate',m:G.crates.shift()};fx('pick');return}
  if(p.t==='bot'){const m=D.bots[p.i];if(isB(h)){if(h.b.bots.includes(m)){toast('Already in the basket');return}h.b.bots.push(m);fx('box',1);fillBasket(h.b);return}
   if(!h&&D.bare){pl.hands={type:'bottle',m};fx('box',1);return}if(h&&h.type==='bottle'&&h.m===m){pl.hands=null;fx('unbox');return}toast(h?'Hands full':'Take a basket first');return}
  if(p.t==='item'){const k=p.i,chk=G.faultyOn.includes(k);
@@ -470,6 +480,7 @@ function doUse(p,pl){if(!G.running||pl.lock>0||G.pre>0)return;ACT=pl.id;const h=
   if(!h&&D.bare){pl.hands={type:'item',m:k,k:0};fx('box',1);return}
   if(h&&h.type==='item'&&h.m===k){if(chk&&!h.k){if(shake())h.k=1;else pl.hands=null;return}toast('Hands full');return}
   toast(h?'Hands full':'Take a basket first');return}
+ if(p.t==='jr'){if(h&&h.type==='journal'&&h.m===1&&G.jr.stand===0){G.jr.stand=1;h.m=0;fx('put')}return}
  if(p.t==='rack'){if(!h){let k=p.i;if(!G.rack[k]){k=nearestSlot(G.rack,p.i,true)}if(k<0){toast('No baskets waiting');return}const b=G.rack[k];G.rack[k]=null;pl.hands={type:'basket',b};place(b,'hand',-1,pl.id);fx('pick');return}
   if(h.type==='basket'){let k=G.rack[p.i]?nearestSlot(G.rack,p.i,false):p.i;if(k<0){toast('Rack is full');return}G.rack[k]=h.b;place(h.b,'rack',k);pl.hands=null;fx('put');return}toast('That does not go here');return}
  if(p.t==='bench'){const cur=G.bench[p.i];
@@ -485,7 +496,7 @@ function doUse(p,pl){if(!G.running||pl.lock>0||G.pre>0)return;ACT=pl.id;const h=
   if(isB(h)){if(cur){toast('The tray is taken');return}T.b=h.b;T.pile=[];pl.hands=null;place(h.b,'tray',0);fx('put');return}
   if(h){if(cur&&addTo(cur,h)){pl.hands=null;fx('put');return}toast(cur?'Hands full':'Bring a basket here');return}
   if(!cur){toast('Bring a basket here');return}sweep(pl,1);return}
- if(p.t==='bin'){if(!D.bin)return;
+ if(p.t==='bin'){if(!D.bin)return;if(h&&h.type==='journal'){if(h.m===1){toast('That is the new issue');return}pl.hands=null;pl.lock=1;fxAll('shred1');return}
   if(isB(h)&&D.clin&&h.b.order){const b=h.b,o=b.order,fake=G.stolen.includes(o.cl);pl.hands=null;emptyBasket(b);voidOrder(o);pl.lock=1;fxAll('shred1');if(fake){G.stats.refOK=(G.stats.refOK||0)+1;G.defer+=5}else{G.stats.refBad=(G.stats.refBad||0)+1;G.defer-=15}return}
   if(h){toast('Hands full');return}if(!G.bin){toast('Shred bin is empty');return}if(G.shredT>0){toast('Already shredding');return}const d=.75*G.bin+.5;pl.lock=d;pl.sit=d;G.shredT=d;G.shredDur=d;G.shredN=G.bin;return}
  if(p.t==='cub'||p.t==='fridge'){const A=p.t==='cub'?G.cub:G.fridge;if(h&&h.type==='bag'){let k=A[p.i]?nearestSlot(A,p.i,false):p.i;if(k<0){toast('No room');return}A[k]=h.bag;placeBag(h.bag,p.t,k);pl.hands=null;fx('put');return}
@@ -533,10 +544,12 @@ function handOver(c,bag,pl){bag.mesh.removeFromParent();bag.where='gone';pl.hand
  let g=12+6*(c.o.lines.filter(l=>!l.x).length-1)+Math.max(0,Math.round(c.pat/c.max*5)),msg=c.o.name;if(bag.missed){g-=6;G.stats.missed++;msg+=' · bad strip slipped through'}
  if(bag.odd){g-=5;G.stats.odd=(G.stats.odd||0)+bag.odd;msg+=' · odd pill in the bottle'}if(bag.dud){g-=6;G.stats.dud=(G.stats.dud||0)+bag.dud;msg+=' · bad fizzy tube'}
  if(bag.cold&&bag.warm>4){g-=4;G.stats.warmed=(G.stats.warmed||0)+1;msg+=' · left out of the fridge'}
+ if(pairOf(c.o)){G.stats.wrong++;G.stats.pairOut=(G.stats.pairOut||0)+1;addGold(-D.wrong,'Risky pair handed out');c.o.state='lost';leave(c);return}
+ if(c.o.thanks){g+=4;msg+=' · grateful'}
  if(D.clin&&G.stolen.includes(c.o.cl)){G.stats.fakeOut=(G.stats.fakeOut||0)+1;G.defer-=15}
  G.stats.done++;c.o.state='done';addGold(g,msg);leave(c)}
 // ================= movement & pathfinding =================
-const BLK=[[-5.4,2.15,-3.4,3.05],[-7.8,1.2,-7.15,4.9],[7.1,.45,7.9,1.95],[-7.7,-6,5.6,-5],[5.9,-5.9,7.7,-4.9],[-6.7,-1.15,-2.5,-.05],[-2.05,-.85,-1.15,.05],[.75,-1.65,5.65,-.95],[7,-4,7.8,.4],[1.9,2.65,7.3,3.55],[-7.1,5.25,-4.1,6],[-3.1,5.25,-.1,6]];
+const BLK=[[-1.5,-3.15,-.9,-2.65],[-5.4,2.15,-3.4,3.05],[-7.8,1.2,-7.15,4.9],[7.1,.45,7.9,1.95],[-7.7,-6,5.6,-5],[5.9,-5.9,7.7,-4.9],[-6.7,-1.15,-2.5,-.05],[-2.05,-.85,-1.15,.05],[.75,-1.65,5.65,-.95],[7,-4,7.8,.4],[1.9,2.65,7.3,3.55],[-7.1,5.25,-4.1,6],[-3.1,5.25,-.1,6]];
 function free(x,z){if(x<-7.6||x>7.6||z<-5.6||z>5.7)return false;for(const b of BLK)if(x>b[0]-.3&&x<b[2]+.3&&z>b[1]-.3&&z<b[3]+.3)return false;return true}
 const CS=.25,GW=64,GH=48,cellFree=new Uint8Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)cellFree[j*GW+i]=free(-8+(i+.5)*CS,-6+(j+.5)*CS)?1:0;
 const toCell=(x,z)=>[Math.max(0,Math.min(GW-1,Math.floor((x+8)/CS))),Math.max(0,Math.min(GH-1,Math.floor((z+6)/CS)))];
@@ -604,6 +617,7 @@ function labels(){frameNo++;const near=nearIP(),mp=me(),h=mp?mp.hands:null;
  G.fridge.forEach((bag,i)=>{if(!bag||!bag.o)return;const close=near&&near.t==='fridge'&&near.i===i;lab('fr'+i,7.45,1.85,FRZ(i),'❄ '+(close?bag.o.name:bag.o.ini),close?'big':'ini')});
  if(D.bots)D.bots.forEach((m,i)=>lab('bo'+i,-7.45,2,BOTZ(i),`<i class="bt" style="--c:${MEDS[m][2]}"></i>${MEDS[m][1]}`,'ini'));
  if(D.items)ITEMS.forEach((it,k)=>lab('it'+k,ITEMX(k),1.55,5.6,`<span class="md" style="--c:${it[1]}">${it[0]}</span>`,'ini'));
+ if(D.pairs){const j=JR[G.jr.stand],cl=near&&near.t==='jr';lab('jr',-1.2,cl?2.0:1.75,-2.9,`<b style="font-size:22px;color:${j[1]};-webkit-text-stroke:1px #2b1c14">${j[0]}</b>`+(cl?(G.jr.stand?D.pairs:D.pairsOld).map(p=>`<span class="tl">${medChip(p[0])} ✗ ${medChip(p[1])}</span>`).join(''):''),cl?'bub tk':'ini')}
  if(G.boardT>0)lab('brd',5.2,2.4,-5.6,'!','warn');
  if(near&&near.t==='fax'){const t=boardHTML();if(t)lab('brdc',6.3,2.3,-5.2,t,'bub tk')}
  if(G.pre>0&&D.cp&&cpm.visible)lab('cp',cpm.position.x,2.3,cpm.position.z,STANDIN[D.cp],'bub cpb');
@@ -619,6 +633,7 @@ function labels(){frameNo++;const near=nearIP(),mp=me(),h=mp?mp.hands:null;
   else if(h&&h.type==='bottle')html=`${medChip(h.m)}<i class="bt" style="--c:${MEDS[h.m][2]}"></i>`;
   else if(h&&h.type==='tag')html=`Reorder · ${medChip(h.m)}`;
   else if(h&&h.type==='crate')html=`Delivery · ${medChip(h.m)}`;
+  else if(h&&h.type==='journal')html=`Journal · <b>${JR[h.m][0]}</b>`;
   else if(h&&h.type==='item')html=`<span class="md" style="--c:${ITEMS[h.m][1]}">${ITEMS[h.m][0]}</span>${h.k?' ✓':''}${nt}`;
   else if(!h&&nr&&nr.t==='bench'&&G.bench[nr.i]&&G.bench[nr.i].order){const b=G.bench[nr.i],o=b.order,l=benchLine(b,pl),un=o.lines.some(x=>x.st.length)&&mine&&!TOUCH?K('R','undo'):'';
    if(orderDone(b))html=`<b>${prog(b)}</b><div class="keys">${nt}${KK('E','Label & bag')}${un}</div>`;
@@ -674,7 +689,8 @@ function ctxBtn(){const mp=me(),p=G.running&&mp&&mp.lock<=0&&!(G.pre>0)?nearIP()
    else if(h&&h.type==='tag'&&h.m===p.i)x=ICO.tag()+BD('↓',RED);
    else if(!h){if(D.bare)u=ICO.box(c)+BD('+');if(D.stock&&!G.onOrder[p.i]&&G.stock[p.i]<6)x=ICO.tag()+BD('↑','#e08a1a')}}
   else if(p.t==='fax'){if(h&&(h.type==='tag'||isB(h)))u=ICO.fax()+BD('→')}
-  else if(p.t==='door'){if(!h&&G.crates.length)u=ICO.box('#c9a06a')+BD('↑');else if(h&&h.type==='bag'&&h.bag.spoiled)u=ICO.bag()+BD('↓')}
+  else if(p.t==='jr'){if(h&&h.type==='journal'&&h.m===1&&!G.jr.stand)u=ICO.rx()+BD('↓')}
+  else if(p.t==='door'){if(!h&&G.jr.door)u=ICO.rx()+BD('↑');else if(!h&&G.crates.length)u=ICO.box('#c9a06a')+BD('↑');else if(h&&h.type==='bag'&&h.bag.spoiled)u=ICO.bag()+BD('↓')}
   else if(p.t==='bot'){const c=MEDS[D.bots[p.i]][2];if(isB(h)){if(h.b.bots.includes(D.bots[p.i]))x=ICO.bottle(c)+BD('−',RED);else u=ICO.bottle(c)+BD('+')}else if(!h&&D.bare)u=ICO.bottle(c)+BD('+');else if(h&&h.type==='bottle'&&h.m===D.bots[p.i])u=ICO.bottle(c)+BD('↓')}
   else if(p.t==='item'){const c=ITEMS[p.i][1],chk=G.faultyOn.includes(p.i);if(isB(h)){if(h.b.items.includes(p.i)&&chk)u=ICO.shake(c);else if(!hasItem(h.b,p.i))u=ICO.box(c)+BD('+');if(hasItem(h.b,p.i))x=ICO.box(c)+BD('−',RED)}else if(!h&&D.bare)u=ICO.box(c)+BD('+');else if(h&&h.type==='item'&&h.m===p.i){if(chk&&!h.k)u=ICO.shake(c);x=ICO.box(c)+BD('−',RED)}}
   else if(p.t==='rack'){if(!h){const k=G.rack[p.i]?p.i:nearestSlot(G.rack,p.i,true);if(k>=0)u=ICO.basket(bcol(G.rack[k]))+BD('↑')}else if(h.type==='basket')u=ICO.basket(bcol(h.b))+BD('↓')}
@@ -682,7 +698,7 @@ function ctxBtn(){const mp=me(),p=G.running&&mp&&mp.lock<=0&&!(G.pre>0)?nearIP()
    else if(b&&!h&&b.order){const l=benchLine(b,mp);if(orderDone(b))u=ICO.label()+BD('✓');else if(l){const c=MEDS[l.cur.m][2];u=ICO.strip(c)+BD('✓');x=ICO.strip(c)+BD('✗',RED)}else u=ICO.basket(bcol(b))+BD('↑')}}
   else if(p.t==='tray'){const b=G.tray.b;if(isB(h)){if(!b)u=ICO.basket(bcol(h.b))+BD('↓')}else if(h&&b&&['boxes','bottle','item'].includes(h.type))u=ICO.basket(bcol(b))+BD('↓')
    else if(b&&!h&&b.order){if(tl){const c=MEDS[tl.m][2];if(tl.pk>tl.n)u=ICO.pill(c)+BD('−',RED);else if(tl.pk===tl.n)u=ICO.bottle(c)+BD('↓');else{u=ICO.pill(c)+BD('1');if(D.sweeps.includes(2))x=ICO.pill(c)+BD('2');if(D.sweeps.includes(3))b3=ICO.pill(c)+BD('3');if(D.sweeps.includes(5))b5=ICO.pill(c)+BD('5');z=ICO.bottle(c);fl=ICO.flick(c)}}else u=orderDone(b)?ICO.label()+BD('✓'):ICO.basket(bcol(b))+BD('↑')}}
-  else if(p.t==='bin'){if(isB(h)&&D.clin)u=ICO.rx()+BD('✗',RED);else if(G.bin&&!h)u=ICO.bin()+BD('↓')}
+  else if(p.t==='bin'){if(h&&h.type==='journal'&&!h.m)u=ICO.bin()+BD('↓');else if(isB(h)&&D.clin)u=ICO.rx()+BD('✗',RED);else if(G.bin&&!h)u=ICO.bin()+BD('↓')}
   else if(p.t==='cub'||p.t==='fridge'){const A=p.t==='cub'?G.cub:G.fridge;if(h&&h.type==='bag')u=ICO.bag()+BD('↓');else if(!h&&A[p.i])u=ICO.bag()+BD('↑')}
   else if(p.t==='pt'){const c=G.cust.find(c=>c.pt===p.i&&c.state==='wait');if(c&&c.rx&&!h){u=ICO.rx()+BD('↑');if(D.clin)x=ICO.rx()+BD('✗',RED)}else if(c&&!c.rx&&h&&h.type==='bag')u=ICO.bag()+BD('→')}}
  if(D.thief&&G.running){const a=you.position;if(G.brow.some(b=>b.st!=='out'&&Math.hypot(b.mesh.position.x-a.x,b.mesh.position.z-a.z)<1.3))x=ICO.stop()}
@@ -719,7 +735,7 @@ setInterval(()=>{if(!AC||!musOn||!G||!G.running){mNext=0;return}const now=AC.cur
 $('bm').onclick=()=>{ac();musOn=!musOn;$('bm').classList.toggle('on',musOn)};$('bs').onclick=()=>{ac();sfxOn=!sfxOn;$('bs').classList.toggle('on',sfxOn)};
 // ================= flow =================
 function card(title,body,btn,fn){$('card').hidden=false;$('card').classList.remove('title');$('card').classList.remove('calc');document.body.classList.remove('intitle');$('ct').textContent=title;$('cb').innerHTML=body;$('cgo').textContent=btn;$('cgo').hidden=!btn;$('cgo').onclick=()=>{ac();$('card').hidden=true;fn()}}
-let PROG={stars:Array(9).fill(0)};try{const p=JSON.parse(localStorage.getItem('otc-next'));if(p&&Array.isArray(p.stars)&&p.stars.length===9)PROG=p}catch(e){}
+let PROG={stars:[]};try{const p=JSON.parse(localStorage.getItem('otc-next'));if(p&&Array.isArray(p.stars))PROG=p}catch(e){}
 const saveProg=()=>{try{localStorage.setItem('otc-next',JSON.stringify(PROG))}catch(e){}};
 const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function start(i=DAY){applyDay(i);reset();G.running=true;$('skip').hidden=NET.role==='client'}
@@ -731,7 +747,7 @@ let calSel=0;function drawCal(){}
 function calendar(){card('Pick a day',`<div class="wkp">${TESTDAYS.map(i=>`<button data-d="${i}">${DAYS[i].week>1?DAYS[i].full:'Week 1 · Wednesday'}<small>${starStr(PROG.stars[i]||0)}</small></button>`).join('')}</div>`,'',()=>{});bcast({t:'cal'});
  document.querySelectorAll('.wkp button').forEach(b=>b.onclick=()=>{ac();$('card').hidden=true;start(+b.dataset.d)})}
 $('skip').onclick=()=>{if(G.running&&NET.role!=='client')endShift(true)};
-const statsHTML=(s,g)=>{const L=[['Orders handed out',s.done,1],['Wrong bags',s.wrong,1],['Customers who left',s.left,1],['Bad strips or pills caught',s.caught,1],['Bad strips missed',s.missed,1],['Good ones thrown out',s.wasted||0,1],['Recalled lines sent back',s.struck],['Recalled medicine handed out',s.recalled],['Odd pills in bottles',s.odd],['Cold bags spoiled',s.spoiled],['Cold bags left out',s.warmed],['Shoplifters stopped',s.nabbed],['Shoplifters missed',s.stolen],['Innocent shoppers accused',s.huff],['Forgeries refused',s.refOK],['Real prescriptions refused',s.refBad],['Forgeries filled',s.fakeOut],['Bad fizzy tubes caught',s.dudCaught],['Bad fizzy tubes handed out',s.dud]];
+const statsHTML=(s,g)=>{const L=[['Orders handed out',s.done,1],['Wrong bags',s.wrong,1],['Customers who left',s.left,1],['Bad strips or pills caught',s.caught,1],['Bad strips missed',s.missed,1],['Good ones thrown out',s.wasted||0,1],['Recalled lines sent back',s.struck],['Recalled medicine handed out',s.recalled],['Odd pills in bottles',s.odd],['Cold bags spoiled',s.spoiled],['Cold bags left out',s.warmed],['Shoplifters stopped',s.nabbed],['Shoplifters missed',s.stolen],['Innocent shoppers accused',s.huff],['Forgeries refused',s.refOK],['Real prescriptions refused',s.refBad],['Forgeries filled',s.fakeOut],['Bad fizzy tubes caught',s.dudCaught],['Bad fizzy tubes handed out',s.dud],['Risky pairs sent back',s.pairs],['Safe orders sent back',s.pairBad],['Risky pairs handed out',s.pairOut]];
  return L.filter(r=>r[2]||r[1]).map(r=>r[0]+': '+(r[1]||0)).join('<br>')+`<br>Team pot: <span class="bk">B</span>${g}`};
 function remake(o){for(const l of o.lines)Object.assign(l,{pk:0,bad:0,by:null,q:[],cur:null,st:[]});o.state='new';G.faxPile.unshift(o)}
 function stepBrow(dt){for(const b of G.brow){const m=b.mesh,inn=b.st!=='out',tx=inn?ITEMX(b.k)+.4:7.8,tz=inn?4.75:4.6,dx=tx-m.position.x,dz=tz-m.position.z,L=Math.hypot(dx,dz);
@@ -747,6 +763,8 @@ function step(dt){if(!G.running)return;if(G.pre>-3){G.pre-=dt;if(G.pre>0){$('tm'
  while(G.ev.length&&G.ev[0][0]<=G.t){const[,k,v]=G.ev.shift();if(k==='recall'){G.recall.push(v);G.boardT=8;fxAll('fax')}else if(k==='stolen'){G.stolen.push(v);G.boardT=8;fxAll('fax')}else if(k==='faulty'){G.faultyOn.push(v);G.boardT=8;fxAll('bell')}
   else if(k==='thief'){const id=++uid,m=chibi(LOOKS[(id*3+2)%LOOKS.length]);m.position.set(7.6,0,4.6);G.brow.push({id,mesh:m,look:(id*3+2)%LOOKS.length,k:id%4,st:'in',t:0,sus:!!v,steal:!!v&&Math.random()<.5,took:false})}}
  if(G.boardT>0)G.boardT-=dt;
+ for(const r of G.back)if(!r.done&&G.t>=r.t){r.done=1;const o=r.o;if(r.swap){const pr=pairOf(o),l=o.lines.find(l=>l.m===pr[1]),used=o.lines.map(l=>l.m),bad=D.pairs.flat().concat(D.pairsOld.flat()),m=D.bays.find(x=>!used.includes(x)&&!bad.includes(x)&&x!==D.cold);Object.assign(l,{m,f:'box',n:SIZE[m]});o.thanks=true}
+  for(const l of o.lines)Object.assign(l,{pk:0,bad:0,by:null,q:[],cur:null,st:[]});o.state='new';G.faxPile.push(o);const c=G.cust.find(c=>c.o===o);if(c)c.pat=c.max;faxT=1.2;fxAll('fax')}
  {const T=G.tray,b=T.b,l=b&&b.order?trayLine(b):null;if(l&&l.pk<l.n&&T.pile.length<18&&G.players.some(q=>q.pour&&!q.hands&&!(q.lock>0)&&nearT(q))){T.acc+=dt*8;while(T.acc>=1){T.acc--;T.pile.push(((T.seq++)<<1)|(Math.random()<D.odd?1:0));play('tick')}}else T.acc=0}
  if(D.cold!=null)for(const bag of G.cub)if(bag&&bag.cold&&!bag.spoiled){bag.warm+=dt;if(bag.warm>D.warm){bag.spoiled=true;spoilLook(bag);G.stats.spoiled=(G.stats.spoiled||0)+1;addGold(-8,'A cold bag spoiled');if(bag.o.state==='bagged')remake(bag.o)}}
  if(G.brow.length)stepBrow(dt);
@@ -754,7 +772,7 @@ function step(dt){if(!G.running)return;if(G.pre>-3){G.pre-=dt;if(G.pre>0){$('tm'
  binPaper.forEach((p,i)=>p.visible=i<G.bin);
  const left=Math.max(0,G.len-G.t);$('tm').textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');if(G.t>=G.len)endShift()}
 function visuals(dt){for(let i=0;i<12;i++){const B=BAYG[i],on=D.bays.includes(i),st=D.stock&&G.stock?G.stock[i]:9;B.bxs.forEach((m,k)=>m.visible=on&&(D.stock?k>=3&&k-3<st:true));B.tag.visible=on&&!!D.stock&&!G.onOrder[i]}
- CRM.forEach((m,i)=>{const c=G.crates[i];m.visible=c!=null;if(c!=null&&m.userData.c!==c){m.userData.c=c;m.userData.band.material=M(MEDS[c][2])}});RETM.visible=D.cold!=null;drawBoard();cpStep(dt)}
+ CRM.forEach((m,i)=>{const c=G.crates[i];m.visible=c!=null;if(c!=null&&m.userData.c!==c){m.userData.c=c;m.userData.band.material=M(MEDS[c][2])}});RETM.visible=D.cold!=null;JST.visible=!!D.pairs;JDM.visible=!!D.pairs&&G.jr.door;if(D.pairs&&JRM.userData.s!==G.jr.stand){JRM.userData.s=G.jr.stand;JRM.material=M(JR[G.jr.stand][1])}drawBoard();cpStep(dt)}
 // camera
 const CAMS=[{p:[0,15.9,13.3],l:[0,0,.25],f:32,follow:0},{p:[0,11.5,9.4],l:[0,0,-.9],f:36,follow:1}];let cm=innerHeight<520||innerWidth<700?1:0;
 const camBtns=[...document.querySelectorAll('#cam button[data-c]')];const setCam=i=>{cm=i;camBtns.forEach(b=>b.classList.toggle('on',+b.dataset.c===i))};camBtns.forEach(b=>b.onclick=()=>setCam(+b.dataset.c));
@@ -789,7 +807,7 @@ const BC=new URLSearchParams(location.search).get('bc');
 function loadPeer(){return new Promise((res,rej)=>{if(window.Peer||BC)return res();const s=document.createElement('script');s.src='../vendor/peerjs.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 function addPlayer(){let id=1;while(G.players.some(p=>p.id===id))id++;G.players.push({id,hands:null,lock:0});const a=avatar(id);a.position.set(id*.9,0,1.4);S.add(a);const pc=$('pc');if(pc)pc.textContent=G.players.length;showToast('Player '+(id+1)+' joined');play('join');if($('card').classList.contains('calc')&&!$('card').hidden)setTimeout(()=>bcast({t:'cal',sel:calSel,prog:PROG}),400);return id}
 function dropPlayer(id){const pl=G.players.find(p=>p.id===id);if(!pl)return;const h=pl.hands;if(h&&h.type==='basket'){const k=G.rack.indexOf(null);G.rack[k]=h.b;place(h.b,'rack',k)}if(h&&h.type==='bag'){const k=G.cub.indexOf(null);if(k>=0){G.cub[k]=h.bag;placeBag(h.bag,'cub',k)}}
- if(h&&h.type==='tag')G.onOrder[h.m]=0;if(h&&h.type==='boxes'&&G.stock)G.stock[h.m]+=h.k;if(h&&h.type==='crate')G.crates.unshift(h.m);
+ if(h&&h.type==='tag')G.onOrder[h.m]=0;if(h&&h.type==='boxes'&&G.stock)G.stock[h.m]+=h.k;if(h&&h.type==='crate')G.crates.unshift(h.m);if(h&&h.type==='journal'&&h.m===1)G.jr.door=true;
  G.players=G.players.filter(p=>p.id!==id);S.remove(avatar(id));delete NET.conns[id];const pc=$('pc');if(pc)pc.textContent=G.players.length;showToast('Player '+(id+1)+' left')}
 function onHostMsg(id,m){const pl=G.players.find(p=>p.id===id);if(!pl||!m)return;if(m.t==='in'){pl.tx=+m.x;pl.tz=+m.z;pl.r=+m.r;pl.sp=m.s}else if(m.t==='use'){const p=IP[m.i|0];if(p){doUse(p,pl);ACT=null}}else if(m.t==='alt'){doAlt(pl);ACT=null}else if(m.t==='undo'){doUndo(pl);ACT=null}else if(m.t==='offer'){ACT=pl.id;offerFive(pl);ACT=null}else if(m.t==='sw'){ACT=pl.id;if(nearT(pl))sweep(pl,m.k|0);ACT=null}else if(m.t==='flick'){ACT=pl.id;if(nearT(pl))flick(pl);ACT=null}else if(m.t==='pour'){pl.pour=!!m.v}}
 function hostStart(cb,tries=0){NET.role='host';
@@ -810,7 +828,7 @@ const sOrd=o=>({id:o.id,type:o.type,first:o.first,last:o.last,state:o.state,look
 const sHand=h=>!h?null:h.type==='basket'?{type:'basket',b:h.b.id}:h.type==='bag'?{type:'bag',bag:h.bag.id}:{type:h.type,m:h.m,k:h.k};
 function snapshot(){const T=G.tray,live=new Set;for(const b of baskets)if(b.order)live.add(b.order);for(const b of G.allBags)if(b.where!=='gone')live.add(b.o);for(const c of G.cust)live.add(c.o);
  return{t:'s',day:DAY,len:G.len,stars:G.starsGot||0,run:G.running,end:G.ended,time:+G.t.toFixed(2),pre:+G.pre.toFixed(1),gold:G.gold,bin:G.bin,fax:G.faxPile.length,stats:G.stats,shred:G.shredT,
- stk:G.stock,oo:G.onOrder,cr:G.crates,rc:G.recall,so:G.stolen,fo:G.faultyOn,brd:G.boardT>0?1:0,tray:{b:T.b?T.b.id:-1,p:T.pile},
+ stk:G.stock,oo:G.onOrder,cr:G.crates,rc:G.recall,so:G.stolen,fo:G.faultyOn,jr:G.jr,brd:G.boardT>0?1:0,tray:{b:T.b?T.b.id:-1,p:T.pile},
  orders:G.orders.filter(o=>live.has(o)||o.state==='racked'||o.state==='bagged').map(sOrd),
  baskets:baskets.map(b=>({w:b.where,s:b.slot,h:b.holder,o:b.order?b.order.id:0,bx:b.boxes,bt:b.bots,it:b.items})),
  bags:G.allBags.filter(b=>b.where!=='gone').map(b=>({id:b.id,o:b.o.id,w:b.where,s:b.slot,h:b.holder,c:b.cold?1:0,sp:b.spoiled?1:0})),
@@ -819,7 +837,7 @@ function snapshot(){const T=G.tray,live=new Set;for(const b of baskets)if(b.orde
  players:G.players.map(p=>{const a=avatar(p.id);return{id:p.id,x:+a.position.x.toFixed(2),z:+a.position.z.toFixed(2),r:+a.rotation.y.toFixed(2),sp:a.userData.speed,lock:p.lock,sit:p.sit>0,off:p.offerT>0,note:p.noteT>0?p.note:'',hands:sHand(p.hands)}})}}
 const ORD={},BAGS={},CUST={},BROW={},sig={};
 function hydrate(s){if(s.day!==DAY)applyDay(s.day);G.len=s.len;G.running=s.run;G.t=s.time;G.pre=s.pre;G.bin=s.bin;G.faxPile={length:s.fax};G.stats=s.stats;G.shredT=s.shred;if(G.gold!==s.gold){G.gold=s.gold;$('gold').textContent=s.gold}
- G.stock=s.stk;G.onOrder=s.oo;G.crates=s.cr;G.recall=s.rc;G.stolen=s.so;G.faultyOn=s.fo;G.boardT=s.brd;if(s.tray.p.length>G.tray.pile.length)play('tick');G.tray={b:s.tray.b>=0?baskets[s.tray.b]:null,pile:s.tray.p,acc:0,seq:1};
+ G.stock=s.stk;G.onOrder=s.oo;G.crates=s.cr;G.recall=s.rc;G.stolen=s.so;G.faultyOn=s.fo;G.jr=s.jr;G.boardT=s.brd;if(s.tray.p.length>G.tray.pile.length)play('tick');G.tray={b:s.tray.b>=0?baskets[s.tray.b]:null,pile:s.tray.p,acc:0,seq:1};
  G.orders=s.orders.map(o=>{const t=Object.assign(ORD[o.id]||(ORD[o.id]={}),o,{name:o.first+' '+o.last,ini:o.first[0]+'.'+o.last[0]+'.'});for(const l of t.lines){l.q=Array(l.qn).fill(0);l.st=Array(l.ns).fill(0)}return t});
  G.rack=Array(5).fill(null);G.bench=[null,null];G.cub=Array(6).fill(null);G.fridge=[null,null];
  s.baskets.forEach((d,i)=>{const b=baskets[i];Object.assign(b,{order:ORD[d.o]||null,boxes:d.bx,bots:d.bt,items:d.it});const k=JSON.stringify([d,b.order&&b.order.lines.map(l=>[l.x,l.pk>0,l.qn,!!l.cur])]);if(sig['b'+i]!==k){sig['b'+i]=k;place(b,d.w,d.s,d.h)}if(d.w==='rack')G.rack[d.s]=b;if(d.w==='bench')G.bench[d.s]=b});
