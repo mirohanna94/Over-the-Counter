@@ -146,6 +146,7 @@ kbd{font-family:inherit;background:#4a3526;color:#fffaf0;border-radius:6px;paddi
 #btns{touch-action:none;-webkit-user-select:none;user-select:none}
 .st.pens{grid-template-columns:repeat(4,auto)!important;gap:9px;padding:16px 10px 8px}
 .pl.pen{position:relative;width:10px;height:30px;border-radius:3px 3px 5px 5px;background:linear-gradient(#fff 0 22%,var(--p) 22% 80%,#5f9fe0 80%)}
+.pl.pen.nn::before{display:none}
 .pl.pen::before{content:'';position:absolute;left:4px;top:-9px;width:2px;height:9px;background:#6b7480}
 #stk{position:fixed;right:16px;bottom:206px;display:none;gap:8px;z-index:6}#stk.on{display:flex}
 #stk button{width:46px;height:46px;border-radius:50%;font-size:22px;line-height:1;padding:0;background:#fffaf0;border:3px solid #2b1c14;opacity:.6}#stk button.on{opacity:1;background:#ffe08a;box-shadow:0 0 0 3px #e0a020}#stk button.off{display:none}
@@ -213,6 +214,7 @@ const ITCHK=['SHAKE','SQUEEZE','FLIP','TILT'];const NREAL=5,INK='#27364f',lgo=c=
 function drawLogo(g,c,x,y,s){g.save();g.translate(x-s/2,y-s/2);g.scale(s/24,s/24);g.lineWidth=2.7;g.lineCap='round';g.lineJoin='round';g.strokeStyle=INK;g.stroke(new Path2D(CLIN[c]));g.restore()}
 // ===== STAND-IN TEXT: every line in this list is a placeholder. Delete all of it and replace with written dialogue. =====
 const STANDIN={
+ dmNeedle:'[It happens sometimes. Be careful.]',
  cp2m:'[Chill Pill: shelves run out now. Pull the tag, fax it, shelve the delivery from the back door. A recall is coming today. The boss will cover that shelf.]',
  cp2:'[Chill Pill: some medicines come in bottles now. Count them on the tray.]',
  cp3:'[Chill Pill: a patient can need two medicines now. You can carry boxes in your hands. The tray can sweep three.]',
@@ -434,27 +436,32 @@ function mascotURL(){try{const c=document.createElement('canvas');c.width=c.heig
 // Monday demo: before the clock starts the mascot does the week's new job once, start to finish, while everyone watches. One timeline, so host and joined players see the same thing.
 const DMB=makeBasket('blue');DMB.visible=false;S.add(DMB);let DMP=null;
 // The story: these are Chill Pill's own medicines after his trip. He takes the C.P. basket off the rack, says what it is, does the job, bags it, says ta-da, and leaves with the bag.
-const DMG=makeBag();DMG.visible=false;S.add(DMG);const DSAY=['This is for a liquid, check out how to do it','Ta-da! That\u2019s how easy it is!'];
-function demoPlan(){if(DMP&&DMP.day===DAY)return DMP;const st=IP.find(p=>p.t==='cyl'&&!p.back),rk=IP.find(p=>p.t==='rack'&&p.i===2),V=3.4,door=[8.7,4.6],
-  leg=(a,b)=>{const w=findPath(b[0],b[1],{x:a[0],z:a[1]})||[],pts=[a,...w];if(!w.length||Math.hypot(w[w.length-1][0]-b[0],w[w.length-1][1]-b[1])>.05)pts.push(b);const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,cum,L:cum[cum.length-1]}},
-  A=leg(door,[rk.x,rk.z]),B=leg([rk.x,rk.z],[st.x,st.z]),C=leg([st.x,st.z],door),ph=[];let t=0;const add=(k,d,o={})=>{ph.push({k,t0:t,t1:t+d,...o});t+=d};
- add('walk',A.L/V,{leg:A,hold:0});add('take',.6,{at:rk,hold:0});add('say',2.6,{at:rk,hold:1,say:0});add('walk',B.L/V,{leg:B,hold:1});add('put',.7,{at:st,hold:1});add('pour',1/LRATE,{at:st,hold:0});add('line',.8,{at:st,hold:0});add('bag',.8,{at:st,hold:0});add('say',2.4,{at:st,hold:2,say:1});add('walk',C.L/V,{leg:C,hold:2});add('out',.4,{at:{x:8.7,z:4.6,fx:9.7,fz:4.6},hold:2});
- return DMP={day:DAY,ph,V,end:t}}
+const DMG=makeBag(),DMGC=makeBag(true);for(const m of[DMG,DMGC]){m.visible=false;S.add(m)}
+const DTA='Ta-da! That\u2019s how easy it is!',DHOW=n=>`This is for ${n}, check out how to do it`,dTk=l=>`<b>C.P.</b><span class="tl">${lchip(l)}</span>`;
+const DEMOS={
+ liq(a){const l=()=>({f:'liq',m:D.liq[0],n:1,mx:0}),tk=()=>dTk(l());a.go(a.rack);a.act('take',.6);a.set({hold:1,where:'hand',bub:tk});a.act('say',2.6,{say:DHOW('a liquid')});a.go(a.ip('cyl',0));
+  a.set({hold:0,where:{x:-2.5,y:1.01,z:2.72,r:Math.PI/2},cyl:1,tall:1,bub:d=>cylHTML({...l(),lv:d.lv})+`<div class="keys">${lchip(l())}</div>`});a.act('put',.7);a.act('pour',1/LRATE,{lv:[0,1],on:1});a.act('line',.8,{lv:[1,1]});
+  a.set({hold:2,where:'gone',cyl:0,tall:0,bub:()=>'Bag \u00b7 <b>C.P.</b>'});a.act('bag',.7);a.act('say',2.4,{say:DTA});a.go(a.door);a.act('out',.4)},
+ cold(a){const c=D.cold,l={m:c,f:'box',n:SIZE[c]},box=`<br><i class="mb" style="--c:${MEDS[c][2]}"></i>`,pens=bad=>()=>stripHTML({m:c,n:SIZE[c],pills:Array.from({length:SIZE[c]},(_,k)=>bad&&k===2?'nn':'ok')});
+  a.go(a.rack);a.act('take',.6);a.set({hold:1,where:'hand',bub:()=>dTk(l)});a.act('say',2.6,{say:DHOW('an injection')});a.go(a.ip('fridge',0));a.act('grab',.5);a.set({bub:()=>dTk(l)+box});a.act('grab2',.5);a.go(a.ip('bench',0));
+  a.set({hold:0,where:{x:SPOTX[0],y:1.01,z:-.6,r:Math.PI/2},bub:pens(1)});a.act('put',1.2);a.act('say',3,{say:STANDIN.dmNeedle,show:pens(1)});a.act('fix',.6,{on:1});a.set({bub:pens(0)});a.act('ok',1.3);
+  a.set({hold:2,where:'gone',bagc:1,bub:()=>'\u2744 Bag \u00b7 <b>C.P.</b>'});a.act('bag',.7);a.act('say',2.4,{say:DTA});a.go(a.door);a.act('out',.4)}};
+function demoPlan(){if(DMP&&DMP.day===DAY)return DMP;const V=3.4,ph=[],st={hold:0,where:'rack',bub:null,cyl:0,tall:0,bagc:0};let t=0,cur={x:8.7,z:4.6,fx:9.7,fz:4.6};
+ const leg=(a,b)=>{const w=findPath(b.x,b.z,{x:a.x,z:a.z})||[],pts=[[a.x,a.z],...w];if(!w.length||Math.hypot(w[w.length-1][0]-b.x,w[w.length-1][1]-b.z)>.05)pts.push([b.x,b.z]);const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,cum,L:cum[cum.length-1]}};
+ const api={door:cur,rack:IP.find(p=>p.t==='rack'&&p.i===2),ip:(k,i)=>IP.find(p=>p.t===k&&p.i===i&&!p.back),set:o=>Object.assign(st,o),act:(k,d,o={})=>{ph.push({k,t0:t,t1:t+d,at:cur,...st,...o});t+=d},go:to=>{const L=leg(cur,to);ph.push({k:'walk',t0:t,t1:t+L.L/V,leg:L,...st});t+=L.L/V;cur=to}};
+ DEMOS[D.demo](api);return DMP={day:DAY,ph,V,end:t}}
 const demoAlong=(P,s)=>{s=Math.max(0,Math.min(P.L,s));let i=1;while(i<P.pts.length-1&&P.cum[i]<s)i++;const a=P.pts[i-1],b=P.pts[i],k=(s-P.cum[i-1])/Math.max(1e-6,P.cum[i]-P.cum[i-1]);return{x:a[0]+(b[0]-a[0])*k,z:a[1]+(b[1]-a[1])*k,ry:Math.atan2(b[0]-a[0],b[1]-a[1])}};
-// hold: 0 nothing, 1 the basket, 2 the bag. where: the basket is on the rack, in his hands, on the stand, or gone.
-function demoAt(t){const P=demoPlan(),f=P.ph.find(f=>t<f.t1)||P.ph[P.ph.length-1],u=t-f.t0,i=P.ph.indexOf(f),pre=k=>P.ph.findIndex(x=>x.k===k)<i;let o={walk:0,hold:f.hold,lv:0,on:0,say:f.say==null?-1:f.say,k:f.k};
- if(f.k==='walk')Object.assign(o,demoAlong(f.leg,u*P.V),{walk:1});else Object.assign(o,{x:f.at.x,z:f.at.z,ry:Math.atan2(f.at.fx-f.at.x,f.at.fz-f.at.z)});
- if(f.k==='take'&&u>.3)o.hold=1;if(f.k==='put'&&u>.35)o.hold=0;if(f.k==='bag'&&u>.4)o.hold=2;
- o.where=o.hold===1?'hand':!pre('take')&&f.k!=='take'||(f.k==='take'&&o.hold===0)?'rack':o.hold===2||pre('bag')?'gone':'stand';
- if(f.k==='pour'){o.lv=Math.min(1,u*LRATE);o.on=1}else if(f.k==='line'||(f.k==='bag'&&o.hold===0))o.lv=1;return o}
+// hold: 0 nothing, 1 the basket, 2 the bag. where: the basket is on the rack, in his hands, on a station (a spot), or gone.
+function demoAt(t){const P=demoPlan(),f=P.ph.find(f=>t<f.t1)||P.ph[P.ph.length-1],u=t-f.t0,o={...f,walk:0,lv:f.lv?f.lv[0]+(f.lv[1]-f.lv[0])*Math.min(1,u/(f.t1-f.t0)):0,on:f.on||0};
+ if(f.k==='walk')Object.assign(o,demoAlong(f.leg,u*P.V),{walk:1});else Object.assign(o,{x:f.at.x,z:f.at.z,ry:Math.atan2(f.at.fx-f.at.x,f.at.fz-f.at.z)});return o}
 const skipDemo=()=>{if(G.demo){G.demo=null;G.pre=2}};
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='dskip'){ac();if(NET.role==='client')NET.send({t:'dskip'});else skipDemo()}});
-function demoStep(dt){const d=demoAt(G.demo.t),u=cpm.userData;G.demoCam=d.where==='stand'?3.1:1.2;if(!cpm.visible){cpm.visible=true;cpm.position.set(d.x,0,d.z);cpm.rotation.y=d.ry;for(const w in CPW)for(const m of CPW[w])m.visible=false;play('bell')}
+function demoStep(dt){const d=demoAt(G.demo.t),u=cpm.userData;G.demoCam=d.tall?3.1:1.2;if(!cpm.visible){cpm.visible=true;cpm.position.set(d.x,0,d.z);cpm.rotation.y=d.ry;for(const w in CPW)for(const m of CPW[w])m.visible=false;play('bell')}
  cpm.position.set(d.x,0,d.z);let dr=d.ry-cpm.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));cpm.rotation.y+=dr*Math.min(1,dt*10);u.speed=d.walk;u.carry=d.hold>0;u.offer=!!d.on;u.body.rotation.set(0,0,0);animate(cpm,dt);
- const par=(m,to)=>{if(m.parent!==to)to.add(m)};
- if(d.where==='hand'){par(DMB,cpm);DMB.position.set(0,.52,.56);DMB.rotation.set(0,Math.PI/2,0)}else{par(DMB,S);if(d.where==='rack'){DMB.position.set(7.4,.99,RACKZ(2));DMB.rotation.set(0,0,0)}else{DMB.position.set(-2.5,1.01,2.72);DMB.rotation.set(0,Math.PI/2,0)}}DMB.visible=d.where!=='gone';
- if(d.hold===2){par(DMG,cpm);DMG.position.set(0,.44,.52);DMG.rotation.set(0,0,0)}DMG.visible=d.hold===2}
-function cpStep(dt){const ds=$('dskip'),dc=$('dcap'),don=!!(G.demo&&G.running);if(ds)ds.hidden=!don;if(dc)dc.hidden=true;if(G.demo&&G.running){demoStep(dt);return}if(DMB.visible||DMG.visible){DMB.visible=DMG.visible=false;cpm.userData.carry=false;cpm.userData.offer=false}
+ const par=(m,to)=>{if(m.parent!==to)to.add(m)},w=d.where;
+ if(w==='hand'){par(DMB,cpm);DMB.position.set(0,.52,.56);DMB.rotation.set(0,Math.PI/2,0)}else{par(DMB,S);if(w==='rack'){DMB.position.set(7.4,.99,RACKZ(2));DMB.rotation.set(0,0,0)}else if(w!=='gone'){DMB.position.set(w.x,w.y,w.z);DMB.rotation.set(0,w.r,0)}}DMB.visible=w!=='gone';
+ const bg=d.bagc?DMGC:DMG,ot=d.bagc?DMG:DMGC;if(d.hold===2){par(bg,cpm);bg.position.set(0,.44,.52);bg.rotation.set(0,0,0)}bg.visible=d.hold===2;ot.visible=false}
+function cpStep(dt){const ds=$('dskip'),dc=$('dcap'),don=!!(G.demo&&G.running);if(ds)ds.hidden=!don;if(dc)dc.hidden=true;if(G.demo&&G.running){demoStep(dt);return}if(DMB.visible||DMG.visible||DMGC.visible){DMB.visible=DMG.visible=DMGC.visible=false;cpm.userData.carry=false;cpm.userData.offer=false}
  if(!G.running||!D.cp||D.demo||G.pre<=-2.6){cpm.visible=false;return}const u=cpm.userData;
  if(!cpm.visible){cpm.visible=true;cpm.position.set(8.6,0,4.6);cpm.rotation.y=-Math.PI/2;for(const w in CPW)for(const m of CPW[w])m.visible=+w===D.week;play('bell')}
  const tx=G.pre>0?5.1:8.7,dx=tx-cpm.position.x,go=Math.abs(dx)>.05;u.offer=!go&&G.pre>0;
@@ -541,7 +548,7 @@ for(const p of IP){if(p.back)continue;if(p.t==='bay')pick(1,2.7,.9,p.fx,1.35,-5.
 for(const p of IP){if(p.back)continue;if(p.t==='fax')pick(1.5,1.6,.9,6.75,.8,-5.35,p);else if(p.t==='door')pick(.9,2.2,1.6,-7.5,1.1,-3,p);else if(p.t==='tray')pick(2,1.4,.9,-4.4,.7,2.6,p);else if(p.t==='pk')pick(1.5,1.5,.9,-.6,.75,2.6,p);else if(p.t==='cyl')pick(.95,1.5,.9,-2.72,.75,2.6,p);else if(p.t==='bot')pick(.7,1.9,.85,-7.5,.95,p.fz,p);else if(p.t==='fridge')pick(.8,1.4,.68,7.5,.7,p.fz,p);else if(p.t==='item')pick(.9,1.4,.8,p.fx,.7,5.6,p);else if(p.t==='jr')pick(.7,1.6,.6,-1.2,.8,-2.9,p)}
 function nearIP(pos=you.position){let best=null,bd=.85;for(const p of IP){if(!ipOn(p))continue;const d=Math.hypot(pos.x-p.x,pos.z-p.z);if(d<bd){bd=d;best=p}}return best}
 // ================= actions =================
-function strip_(m,n,box){const pills=Array(n).fill('ok');let whole=false,bad=false;if(m!==D.cold&&Math.random()<D.rate){bad=true;const k=D.defects[Math.floor(Math.random()*D.defects.length)];if(k==='whole')whole=true;else pills[Math.floor(Math.random()*n)]=k}return{m,n,pills,whole,bad,box}}
+function strip_(m,n,box){const pills=Array(n).fill('ok');let whole=false,bad=false;if(m!==D.cold&&Math.random()<D.rate){bad=true;const k=D.defects[Math.floor(Math.random()*D.defects.length)];if(k==='whole')whole=true;else pills[Math.floor(Math.random()*n)]=k}if(m===D.cold&&D.needle&&Math.random()<D.needle){bad=true;pills[Math.floor(Math.random()*n)]='nn'}return{m,n,pills,whole,bad,box}}
 let boxUid=0;
 function face(p){you.rotation.y=Math.atan2(p.fx-you.position.x,p.fz-you.position.z)}
 const isB=h=>!!h&&h.type==='basket';
@@ -793,7 +800,7 @@ function lab(key,x,y,z,html,cls=''){let e=LB[key];if(!e){e=LB[key]={el:document.
  if(e.h!==html){e.el.innerHTML=html;e.h=html}if(e.c!==cls){e.el.className='lb '+cls;e.c=cls}
  v3.set(x,y,z).project(cam);let sx=(v3.x*.5+.5)*innerWidth,sy=(-v3.y*.5+.5)*innerHeight;if(cls.startsWith('bub')){const w=e.el.offsetWidth/2+6,hh=e.el.offsetHeight+10;sx=Math.max(w,Math.min(innerWidth-w,sx));sy=Math.max(hh,sy)}e.el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%)`;e.used=frameNo}
 const K=(k,t)=>TOUCH?`<span class="${t==='✓'?'ok':'no'}">${t}</span>`:`<span><kbd>${k}</kbd> <span class="${t==='✓'?'ok':t==='✗'?'no':''}">${t}</span></span>`;
-function stripHTML(s){const c=MEDS[s.m][2],cols=s.n===14?7:5;return `<div class="st${s.m===D.cold?" pens":""}" style="border:6px solid ${c};grid-template-columns:repeat(${cols},auto)">${s.pills.map(p=>`<i class="pl ${s.m===D.cold?'pen':p==='crack'?'ck':p==='empty'?'em':''}" style="--p:${p==='odd'||s.whole?ODD(s.m):c}"></i>`).join('')}</div>`}
+function stripHTML(s){const c=MEDS[s.m][2],cols=s.n===14?7:5;return `<div class="st${s.m===D.cold?" pens":""}" style="border:6px solid ${c};grid-template-columns:repeat(${cols},auto)">${s.pills.map(p=>`<i class="pl ${s.m===D.cold?(p==='nn'?'pen nn':'pen'):p==='crack'?'ck':p==='empty'?'em':''}" style="--p:${p==='odd'||s.whole?ODD(s.m):c}"></i>`).join('')}</div>`}
 const icoS=(k,s=16)=>`<svg viewBox="0 0 48 48" width="${s}" height="${s}" style="display:block">${ICO[k]()}</svg>`,PKR=['sunup','sun','moon'],pdot=m=>`<i class="pd" style="background:${MEDS[m][2]}"></i>`;
 function packHTML(l){const g=l.pg;let h='<div class="pkg"><span></span><span></span>'+['M','T','W','T','F','S','S'].map((d,i)=>`<span class="${g.ph&&i===g.cd?'pdh':''}">${d}</span>`).join('');
  for(let r=0;r<3;r++){h+=`<span>${icoS(PKR[r])}</span><span class="pc tg">${l.sp[r].map(pdot).join('')}</span>`;for(let d=0;d<7;d++)h+=`<span class="pc ${g.ph?(d===g.cd?'hi':'dm'):''}">${g.c[r*7+d].map(pdot).join('')}</span>`}return h+'</div>'}
@@ -825,8 +832,7 @@ function labels(){frameNo++;const near=nearIP(),mp=me(),h=mp?mp.hands:null;
  if(G.faxMsgT>0)lab('fxm',6.4,2.2,-5.2,STANDIN.newclinic,'bub cpb');
  if(G.boardT>0)lab('brd',5.2,2.4,-5.6,'!','warn');
  if(near&&near.t==='fax'){const t=boardHTML();if(t)lab('brdc',6.3,2.3,-5.2,t,'bub tk')}
- if(G.demo&&G.running&&cpm.visible&&D.liq){const d=demoAt(G.demo.t),l={f:'liq',m:D.liq[0],n:1,lv:d.lv,mx:0},tk=`<b>C.P.</b><span class="tl">${lchip(l)}</span>`;
-  const html=d.say>=0?DSAY[d.say]:d.where==='stand'?cylHTML(l)+`<div class="keys">${lchip(l)}</div>`:d.hold===1?tk:d.hold===2?'Bag · <b>C.P.</b>':'';if(html)lab('cp',cpm.position.x,2.35,cpm.position.z,html,d.say>=0?'bub cpb':'bub')}
+ if(G.demo&&G.running&&cpm.visible){const d=demoAt(G.demo.t),html=d.say?d.say+(d.show?'<br>'+d.show(d):''):d.bub?d.bub(d):'';if(html)lab('cp',cpm.position.x,2.35,cpm.position.z,html,d.say?'bub cpb':'bub')}
  if(G.pre>0&&D.cp&&cpm.visible&&!G.demo)lab('cp',cpm.position.x,2.3,cpm.position.z,STANDIN[D.cp],'bub cpb');
  if(hf&&hf.t<.75-hf.d)lab('hf',hf.x,2.5,hf.z,BURST,'burst');
  if(G.faxPile.length)lab('fax',7.55,1.5,-5.1,'📄 '+G.faxPile.length,'warn');
@@ -1007,12 +1013,14 @@ const STICKERS=false; // counselling stickers are built but set aside; true brin
 const TUNE={Wed:{gap:11},Thu:{gap:10.5},Fri:{gap:10.5},
  'W2 Mon':{gap:13,stock:[3,3,4,2,3,3,4,3,2,4,3,3]},'W2 Tue':{gap:13},'W2 Wed':{gap:14,pBot:.45},'W2 Thu':{gap:13.5,pBot:.5},'W2 Fri':{gap:13.5,pBot:.45},
  'W3 Mon':{gap:14.5,multi:.5},'W3 Tue':{multi:.75},'W3 Wed':{multi:.75},'W3 Fri':{gap:18},
- 'W4 Mon':{gap:15},'W4 Tue':{gap:15,pItem:.7},'W4 Wed':{gap:15.5},'W4 Thu':{gap:15.5,pReq:.6},'W4 Fri':{gap:19.5,multi3:.15},
+ 'W4 Mon':{gap:15,demo:'cold'},'W4 Tue':{gap:15,pItem:.7},'W4 Wed':{gap:15.5},'W4 Thu':{gap:15.5,pReq:.6,needle:.3},'W4 Fri':{gap:19.5,multi3:.15,needle:.3},
  'W5 Mon':{gap:14.5,pFk:.3},'W5 Tue':{gap:14.5,pFk:.3},'W5 Wed':{gap:15,pFk:.3},'W5 Thu':{gap:15,pFk:.35},'W5 Fri':{pFk:.25},
  'W6 Mon':{gap:15.5},'W6 Tue':{gap:15.5},'W6 Wed':{gap:16},'W6 Thu':{gap:15.5},
  'W7 Fri':{gap:17},'W7 Mon':{gap:14,pLiq:.7,demo:'liq'},'W7 Tue':{gap:13,pLiq:.75},'W7 Wed':{gap:13,pLiq:.8},'W7 Thu':{gap:14.5,pLiq:.8},
  'W8 Mon':{gap:13,pkMax:4,pkEnd:85,packDelay:75},'W8 Tue':{gap:15,pkMax:3,pkEnd:95,packDelay:90},'W8 Wed':{gap:15,pkMax:3,pkEnd:95,packDelay:90},'W8 Thu':{gap:15,pkMax:3,pkEnd:95,packDelay:90},'W8 Fri':{pkMax:3,pkEnd:100}};
 for(const d of DAYS)if(TUNE[d.name])Object.assign(d,TUNE[d.name]);
+// a pen box can turn up with a needle missing from week 4 Thursday on
+for(const d of DAYS)if(d.cold!=null&&d.week>=5&&d.needle==null)d.needle=.25;
 const EASE=1;for(const d of DAYS){if(!STICKERS){d.stk=0;d.pAsk=0}d.gap/=EASE;d.pre/=EASE;d.wk/=EASE;if(d.rate)d.rate*=EASE;if(d.warm)d.warm/=EASE;if(d.pAsk)d.pAsk*=EASE}
 const WK={1:[0,1,2,3,4],2:[10,11,5,12,13],3:[14,15,6,16,17],4:[18,19,7,20,21],5:[22,23,8,24,25],6:[26,27,9,28,29],7:[30,31,32,33,34],8:[35,36,37,38,39]};
 // STAND-IN: Chill Pill's weekend trips. Placeholder doodles, to be replaced with drawn ones.
@@ -1074,7 +1082,7 @@ function step(dt){if(!G.running)return;if(G.demo){G.demo.t+=dt;$('tm').textConte
 function visuals(dt){const nb=new Set;if(D.stock&&G.running)for(const q of G.players){const n=nearIP(avatar(q.id).position);if(n&&n.t==='bay')nb.add(n.i)}const pu=1+.4*Math.abs(Math.sin(performance.now()/160));
  for(let i=0;i<12;i++){const B=BAYG[i],on=D.bays.includes(i),st=D.stock&&G.stock?G.stock[i]:9;B.bxs.forEach((m,k)=>m.visible=on&&(D.stock?k>=3&&k-3<st:true));B.tag.visible=on&&!!D.stock&&!G.onOrder[i];B.tag.scale.setScalar(nb.has(i)&&G.stock&&G.stock[i]<=2?pu:1);if(B.stk)B.stk.visible=on&&B.sk<(D.stk||0);B.tarp.visible=(!on&&!(D.bots&&D.bots.includes(i)))||G.tarp.includes(i)}
  CRM.forEach((m,i)=>{const c=G.crates[i];m.visible=c!=null;if(c!=null&&m.userData.c!==c){m.userData.c=c;m.userData.band.material=M(MEDS[c][2])}});{const m=me(),sb=G.running&&m&&typeof stkEl!=='undefined'?stB(you.position,m.hands):null;if(typeof stkEl!=='undefined'){stkEl.classList.toggle('on',!!sb);if(sb)[...stkEl.children].forEach((e,k)=>{e.classList.toggle('off',k>=D.stk);e.classList.toggle('on',sb.stk.includes(k))})}}
- drawAppr();PKG.visible=!!D.packs;LQG.visible=!!D.liq;const dmo=G.demo&&G.running&&D.liq?(d=>({...d,stand:d.where==='stand'}))(demoAt(G.demo.t)):null;if(D.liq){LQP.forEach((g,i)=>{g.visible=D.liq.includes(i);g.position.y=.98-((dmo?(dmo.on?D.liq[0]+1:0):G.cyl.on)===i+1?.05:0)});const l=dmo&&dmo.stand?{lv:dmo.lv,m:D.liq[0],mx:0}:liqLine(G.cyl.b),v=l?l.lv:0;LQL.visible=v>.01;if(l){LQL.scale.y=Math.max(.01,v/1.15);LQL.position.set(-3.02,1.03+.25*v/1.15,2.8);LQL.material.color.set(l.mx?'#7a5a3a':LIQ[l.m][1])}}
+ drawAppr();PKG.visible=!!D.packs;LQG.visible=!!D.liq;const dmo=G.demo&&G.running&&D.liq?(d=>({...d,stand:!!d.cyl}))(demoAt(G.demo.t)):null;if(D.liq){LQP.forEach((g,i)=>{g.visible=D.liq.includes(i);g.position.y=.98-((dmo?(dmo.on?D.liq[0]+1:0):G.cyl.on)===i+1?.05:0)});const l=dmo&&dmo.stand?{lv:dmo.lv,m:D.liq[0],mx:0}:liqLine(G.cyl.b),v=l?l.lv:0;LQL.visible=v>.01;if(l){LQL.scale.y=Math.max(.01,v/1.15);LQL.position.set(-3.02,1.03+.25*v/1.15,2.8);LQL.material.color.set(l.mx?'#7a5a3a':LIQ[l.m][1])}}
  RETM.visible=D.cold!=null;PENM.forEach(m=>m.visible=D.cold!=null);JST.visible=!!D.pairs;JDM.visible=!!D.pairs&&G.jr.door;if(D.pairs&&JRM.userData.s!==G.jr.stand){JRM.userData.s=G.jr.stand;JRM.material=M(JR[G.jr.stand][1])}drawBoard();cpStep(dt)}
 // camera
 const CAMS=[{p:[0,15.9,13.3],l:[0,0,.25],f:32,follow:0},{p:[0,11.5,9.4],l:[0,0,-.9],f:36,follow:1}];let cm=innerHeight<520||innerWidth<700?1:0;
@@ -1185,7 +1193,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 22, 11:53 AM';
+const BUILD='Dec 22, 12:06 PM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
@@ -1233,7 +1241,7 @@ function snapshot(){const T=G.tray,live=new Set;for(const b of baskets)if(b.orde
  brow:G.brow.map(b=>({id:b.id,x:+b.mesh.position.x.toFixed(2),z:+b.mesh.position.z.toFixed(2),r:+b.mesh.rotation.y.toFixed(2),sp:b.mesh.userData.speed,st:b.st,sus:0,g:b.took?1:0,n:b.nab?1:0,rn:b.run?1:0,look:b.look})),
  players:G.players.map(p=>{const a=avatar(p.id);return{id:p.id,x:+a.position.x.toFixed(2),z:+a.position.z.toFixed(2),r:+a.rotation.y.toFixed(2),sp:a.userData.speed,lock:p.lock,cpu:p.cpu?1:0,sit:p.sit>0,off:p.offerT>0,note:p.noteT>0?p.note:'',hands:sHand(p.hands)}})}}
 const ORD={},BAGS={},CUST={},BROW={},sig={};
-function hydrate(s){if(s.day!==DAY)applyDay(s.day);G.len=s.len;G.running=s.run;G.t=s.time;G.pre=s.pre;G.demo=s.dm>=0?{k:1,t:G.demo&&Math.abs(G.demo.t-s.dm)<.5?G.demo.t:s.dm}:null;G.bin=s.bin;G.faxPile={length:s.fax};G.stats=s.stats;G.shredT=s.shred;if(G.gold!==s.gold){G.gold=s.gold;$('gold').textContent=s.gold}
+function hydrate(s){if(s.day!==DAY)applyDay(s.day);G.len=s.len;G.running=s.run;G.t=s.time;G.pre=s.pre;G.demo=s.dm>=0?{k:D.demo,t:G.demo&&Math.abs(G.demo.t-s.dm)<.5?G.demo.t:s.dm}:null;G.bin=s.bin;G.faxPile={length:s.fax};G.stats=s.stats;G.shredT=s.shred;if(G.gold!==s.gold){G.gold=s.gold;$('gold').textContent=s.gold}
  G.stock=s.stk;G.onOrder=s.oo;G.crates=s.cr;G.recall=s.rc;G.stolen=s.so;G.faultyOn=s.fo;G.jr=s.jr;G.tarp=s.tp;G.appr=s.ap;G.faxMsgT=s.fm;pal.position.x=s.pal[0];pal.position.z=s.pal[1];pal.rotation.y=s.pal[2];pal.userData.speed=s.pal[3];G.boardT=s.brd;G.cyl={b:s.cy.b>=0?baskets[s.cy.b]:null,on:s.cy.on};G.pk={b:s.pkb>=0?baskets[s.pkb]:null};if(s.tray.p.length>G.tray.pile.length)play('tick');G.tray={b:s.tray.b>=0?baskets[s.tray.b]:null,pile:s.tray.p,m:s.tray.m,acc:0,seq:1};
  G.orders=s.orders.map(o=>{const t=Object.assign(ORD[o.id]||(ORD[o.id]={}),o,{name:o.first+' '+o.last,ini:o.first[0]+'.'+o.last[0]+'.'});for(const l of t.lines){l.q=Array(l.qn).fill(0);l.st=Array(l.ns).fill(0)}return t});
  G.rack=Array(5).fill(null);G.bench=[null,null];G.cub=Array(6).fill(null);G.fridge=[null,null];
