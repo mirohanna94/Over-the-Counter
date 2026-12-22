@@ -814,7 +814,7 @@ function endShift(skipped){if(G.ended)return;G.ended=true;G.running=false;$('ski
  PROG.stars[DAY]=Math.max(PROG.stars[DAY]||0,st);saveProg();G.starsGot=st;bcast(snapshot());
  card((D.week>1?D.full:'Week 1 · '+D.full)+(skipped?' skipped':' done'),(skipped?'':`<div class="stars">${starStr(st)}</div>Star targets: <span class="bk">B</span>${G.stars.join(' / ')}<br>`)+statsHTML(s,G.gold)+`<div class="row2"><button id="bcal">Pick a day</button> <button id="bretry">Retry</button></div>`,'',()=>{});
  $('bcal').onclick=()=>calendar(DAY);$('bretry').onclick=()=>{$('card').hidden=true;start(DAY)}}
-let calSel=2;
+let calSel=0;
 const RING='<svg class="ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M52 7C80 3 97 22 95 50C93 80 73 97 47 95C19 93 3 75 6 47C9 21 28 8 60 10" fill="none" stroke="#e03a2f" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
 const CHECK='<svg class="chk" viewBox="0 0 120 100" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 50C20 58 30 72 38 88C52 54 78 24 112 4" stroke="#2f9e4f" stroke-width="13"/><path d="M15 54C23 62 30 73 37 83" stroke="#63c983" stroke-width="3" opacity=".75"/></g></svg>';
 {const W3={...WX,week:3,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.28,sweeps:[1,2,3],bare:true};
@@ -822,7 +822,9 @@ DAYS.push({...W3,name:'W3 Mon',full:'Week 3 · Monday',len:180,multi:.25,mix:fal
  {...W3,name:'W3 Tue',stk:1,pAsk:.25,full:'Week 3 · Tuesday',len:195,multi:.6,mix:false,gap:15,pre:63,wk:105,recallAt:[],stock:[3,4,3,5,2,4,3,4,2,5,4,3]},
  {...W3,name:'W3 Thu',stk:2,pAsk:.35,full:'Week 3 · Thursday',len:210,multi:.7,multi3:.35,gap:17.5,pre:68,wk:115,recallAt:[[80,7]],stock:[3,3,4,2,3,3,2,4,3,3,4,2]},
  {...W3,name:'W3 Fri',stk:2,pAsk:.4,full:'Week 3 · Friday',len:225,multi:.8,multi3:.5,gap:14.5,pre:62,wk:105,rate:.38,recallAt:[[40,1],[130,9]],stock:[2,3,2,3,2,2,3,2,2,3,2,2]})}
-const WK={1:[-1,-1,2,-1,-1],2:[10,11,5,12,13],3:[14,15,6,16,17],4:[-1,-1,7,-1,-1],5:[-1,-1,8,-1,-1],6:[-1,-1,9,-1,-1]};
+// overall difficulty: 1 = original numbers. 0.86 = about 14% easier (slower orders, longer patience, fewer faults)
+const EASE=.86;for(const d of DAYS){d.gap/=EASE;d.pre/=EASE;d.wk/=EASE;if(d.rate)d.rate*=EASE;if(d.warm)d.warm/=EASE;if(d.pAsk)d.pAsk*=EASE}
+const WK={1:[0,1,2,3,4],2:[10,11,5,12,13],3:[14,15,6,16,17],4:[-1,-1,7,-1,-1],5:[-1,-1,8,-1,-1],6:[-1,-1,9,-1,-1]};
 // STAND-IN: Chill Pill's weekend trips. Placeholder doodles, to be replaced with drawn ones.
 const TRIP=['🌴','🏔️','🗼','🎿','🏖️','🎡'];
 function calendar(sel){if(typeof sel==='number'&&sel>=0)calSel=sel;drawCal()}
@@ -961,7 +963,7 @@ let netAcc=0;function netTick(dt){netAcc+=dt;if(netAcc<.1)return;netAcc=0;if(NET
 const nerr=t=>{const e=$('nerr');if(e)e.textContent=t};
 const showRoom=code=>{$('room').hidden=false;$('room').innerHTML='ROOM<b>'+code+'</b>'};
 function lobby(){card('',`<div class="logo"><span class="l1">Over the</span><span class="l2">Counter!</span><i class="cross"></i></div>
-<div class="tip" style="margin-bottom:6px"><b>TEST BUILD</b> · one day per week, all open</div><div class="how">${TOUCH?'Tap or drag to move. The big button changes with where you stand.':'WASD or click to move · <b>E</b> use · <b>Q</b> not OK / put back'}<br>Basket → shelf → bench → cubbies or counter. Pills must match their frame colour.</div>
+<div class="tip" style="margin-bottom:6px"><b>TEST BUILD</b> · every day open</div><div class="how">${TOUCH?'Tap or drag to move. The big button changes with where you stand.':'WASD or click to move · <b>E</b> use · <b>Q</b> not OK / put back'}<br>Basket → shelf → bench → cubbies or counter. Pills must match their frame colour.</div>
 <div><button id="bsolo">Play solo</button> <button id="bhost">Host a room</button> <span style="white-space:nowrap"><input id="jcode" inputmode="numeric" maxlength="5" placeholder="Room code" autocomplete="off"> <button id="bjoin">Join</button></span></div><div id="nerr"></div>${/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone?'<div class="tip">Full screen: Share → Add to Home Screen</div>':''}`,'',()=>{});
  $('card').classList.add('title');document.body.classList.add('intitle');$('bsolo').onclick=()=>{ac();calendar()};
  $('bhost').onclick=()=>{ac();nerr('Opening a room…');loadPeer().then(()=>hostStart((code,err)=>{if(!code){nerr('Could not open a room ('+err+')');NET.role='solo';return}showRoom(code);card('Room '+code,`On the other device, open this page, type <b>${code}</b> and press Join.<br><br>Everyone joins at this same test address (…/next/). Any network works.<br>Players here: <b id="pc">${G.players.length}</b>`,'Pick a day',calendar)})).catch(()=>nerr('Could not load the connection code'))};
