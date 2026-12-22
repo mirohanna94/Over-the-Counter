@@ -914,12 +914,12 @@ function hostStart(cb,tries=0){NET.role='host';
    if(ids[k]==null)return;seen[k]=performance.now();if(m.t==='bye'){dropPlayer(ids[k]);delete ids[k];return}onHostMsg(ids[k],m)});
   setInterval(()=>{const now=performance.now();for(const k in ids)if(now-seen[k]>15000){dropPlayer(ids[k]);delete ids[k]}},3000)};
  tryB(0)}
-const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],MQO=()=>({clean:true,keepalive:20,reconnectPeriod:1500,connectTimeout:6500,clientId:'otc'+Math.random().toString(36).slice(2,12)});
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.emqx.io:8084/mqtt'],MQO=()=>({clean:true,keepalive:20,reconnectPeriod:1500,connectTimeout:6500,clientId:'otc'+Math.random().toString(36).slice(2,12)});
 function joinStart(code,cb){NET.role='client';ME=-1;
  if(BC){const ch=new BroadcastChannel('otcn-'+BC),k=Math.random().toString(36).slice(2);ch.onmessage=e=>{const m=e.data;if(m.to!==k)return;onClientMsg(m)};NET.send=o=>ch.postMessage({...o,k});NET.send({t:'join'});cb(true);return}
  const bi=+code[0]-1;if(!(bi>=0&&bi<BROKERS.length)){cb(false,'no room');return}
  const c=mqtt.connect(BROKERS[bi],MQO()),k=Math.random().toString(36).slice(2,10),T='otcn/'+code;let done=false,dead=false,last=0;
- NET.send=o=>{if(c.connected)c.publish(T+'/h',JSON.stringify({...o,k}))};c.on('error',()=>{});
+ NET.send=o=>{if(c.connected)c.publish(T+'/h',JSON.stringify({...o,k}),{qos:o.t==='in'?0:1})};c.on('error',()=>{});
  c.on('connect',()=>{c.subscribe(T+'/c/'+k,()=>NET.send({t:'join'}))});
  c.on('message',(tp,buf)=>{if(dead)return;let m;try{m=JSON.parse(buf.toString())}catch(e){return}last=performance.now();onClientMsg(m);if(!done&&m.t==='hi'){done=true;cb(true)}});
  const iv=setInterval(()=>{if(dead)return;if(!done||performance.now()-last>4000)NET.send({t:'join'})},2000);
