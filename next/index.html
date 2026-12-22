@@ -433,19 +433,28 @@ function mascotURL(){try{const c=document.createElement('canvas');c.width=c.heig
   r.render(sc,cam);const url=c.toDataURL('image/png');u.arms[0].rotation.set(0,0,-.18);u.arms[1].rotation.set(0,0,.18);u.legs[1].rotation.set(0,0,0);u.head.rotation.set(0,0,0);cpm.position.copy(pos);cpm.rotation.copy(rot);cpm.visible=vis;(par||S).add(cpm);r.dispose();r.forceContextLoss();return url}catch(e){return''}}
 // Monday demo: before the clock starts the mascot does the week's new job once, start to finish, while everyone watches. One timeline, so host and joined players see the same thing.
 const DMB=makeBasket('blue');DMB.visible=false;S.add(DMB);let DMP=null;
-function demoPlan(){if(DMP&&DMP.day===DAY)return DMP;const st=IP.find(p=>p.t==='cyl'&&!p.back),w=findPath(st.x,st.z,{x:7.4,z:4.6})||[],pts=[[8.7,4.6],[7.4,4.6],...w];if(!w.length||Math.hypot(w[w.length-1][0]-st.x,w[w.length-1][1]-st.z)>.05)pts.push([st.x,st.z]);
- const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const L=cum[cum.length-1],V=3.4,tA=L/V,pour=1/LRATE;
- return DMP={day:DAY,pts,cum,L,V,st,tA,t1:tA+.7,t2:tA+1.9,t3:tA+1.9+pour,t4:tA+3.3+pour,t5:tA+3.9+pour,end:tA*2+4.3+pour}}
+// The story: these are Chill Pill's own medicines after his trip. He takes the C.P. basket off the rack, says what it is, does the job, bags it, says ta-da, and leaves with the bag.
+const DMG=makeBag();DMG.visible=false;S.add(DMG);const DSAY=['This is for a liquid, check out how to do it','Ta-da! That\u2019s how easy it is!'];
+function demoPlan(){if(DMP&&DMP.day===DAY)return DMP;const st=IP.find(p=>p.t==='cyl'&&!p.back),rk=IP.find(p=>p.t==='rack'&&p.i===2),V=3.4,door=[8.7,4.6],
+  leg=(a,b)=>{const w=findPath(b[0],b[1],{x:a[0],z:a[1]})||[],pts=[a,...w];if(!w.length||Math.hypot(w[w.length-1][0]-b[0],w[w.length-1][1]-b[1])>.05)pts.push(b);const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,cum,L:cum[cum.length-1]}},
+  A=leg(door,[rk.x,rk.z]),B=leg([rk.x,rk.z],[st.x,st.z]),C=leg([st.x,st.z],door),ph=[];let t=0;const add=(k,d,o={})=>{ph.push({k,t0:t,t1:t+d,...o});t+=d};
+ add('walk',A.L/V,{leg:A,hold:0});add('take',.6,{at:rk,hold:0});add('say',2.6,{at:rk,hold:1,say:0});add('walk',B.L/V,{leg:B,hold:1});add('put',.7,{at:st,hold:1});add('pour',1/LRATE,{at:st,hold:0});add('line',.8,{at:st,hold:0});add('bag',.8,{at:st,hold:0});add('say',2.4,{at:st,hold:2,say:1});add('walk',C.L/V,{leg:C,hold:2});add('out',.4,{at:{x:8.7,z:4.6,fx:9.7,fz:4.6},hold:2});
+ return DMP={day:DAY,ph,V,end:t}}
 const demoAlong=(P,s)=>{s=Math.max(0,Math.min(P.L,s));let i=1;while(i<P.pts.length-1&&P.cum[i]<s)i++;const a=P.pts[i-1],b=P.pts[i],k=(s-P.cum[i-1])/Math.max(1e-6,P.cum[i]-P.cum[i-1]);return{x:a[0]+(b[0]-a[0])*k,z:a[1]+(b[1]-a[1])*k,ry:Math.atan2(b[0]-a[0],b[1]-a[1])}};
-function demoAt(t){const P=demoPlan(),st=P.st;if(t<P.tA)return{...demoAlong(P,t*P.V),walk:1,carry:1,stand:0,lv:0,on:0};
- if(t>=P.t5){const a=demoAlong(P,P.L-(t-P.t5)*P.V);return{x:a.x,z:a.z,ry:a.ry+Math.PI,walk:t<P.end-.4?1:0,carry:1,stand:0,lv:0,on:0}}
- const put=t>=P.tA+.35,up=t>=P.t4+.3;return{x:st.x,z:st.z,ry:Math.atan2(st.fx-st.x,st.fz-st.z),walk:0,carry:!put||up?1:0,stand:put&&!up?1:0,lv:t<P.t2?0:Math.min(1,(t-P.t2)*LRATE),on:t>=P.t2&&t<P.t3?1:0}}
+// hold: 0 nothing, 1 the basket, 2 the bag. where: the basket is on the rack, in his hands, on the stand, or gone.
+function demoAt(t){const P=demoPlan(),f=P.ph.find(f=>t<f.t1)||P.ph[P.ph.length-1],u=t-f.t0,i=P.ph.indexOf(f),pre=k=>P.ph.findIndex(x=>x.k===k)<i;let o={walk:0,hold:f.hold,lv:0,on:0,say:f.say==null?-1:f.say,k:f.k};
+ if(f.k==='walk')Object.assign(o,demoAlong(f.leg,u*P.V),{walk:1});else Object.assign(o,{x:f.at.x,z:f.at.z,ry:Math.atan2(f.at.fx-f.at.x,f.at.fz-f.at.z)});
+ if(f.k==='take'&&u>.3)o.hold=1;if(f.k==='put'&&u>.35)o.hold=0;if(f.k==='bag'&&u>.4)o.hold=2;
+ o.where=o.hold===1?'hand':!pre('take')&&f.k!=='take'||(f.k==='take'&&o.hold===0)?'rack':o.hold===2||pre('bag')?'gone':'stand';
+ if(f.k==='pour'){o.lv=Math.min(1,u*LRATE);o.on=1}else if(f.k==='line'||(f.k==='bag'&&o.hold===0))o.lv=1;return o}
 const skipDemo=()=>{if(G.demo){G.demo=null;G.pre=2}};
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='dskip'){ac();if(NET.role==='client')NET.send({t:'dskip'});else skipDemo()}});
-function demoStep(dt){const d=demoAt(G.demo.t),u=cpm.userData;if(!cpm.visible){cpm.visible=true;cpm.position.set(d.x,0,d.z);cpm.rotation.y=d.ry;for(const w in CPW)for(const m of CPW[w])m.visible=+w===D.week;play('bell')}
- cpm.position.set(d.x,0,d.z);let dr=d.ry-cpm.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));cpm.rotation.y+=dr*Math.min(1,dt*10);u.speed=d.walk;u.carry=!!d.carry;u.offer=!!d.on;u.body.rotation.set(0,0,0);animate(cpm,dt);
- if(d.carry){if(DMB.parent!==cpm)cpm.add(DMB);DMB.position.set(0,.52,.56);DMB.rotation.set(0,Math.PI/2,0)}else{if(DMB.parent!==S)S.add(DMB);DMB.position.set(-2.5,1.01,2.72);DMB.rotation.set(0,Math.PI/2,0)}DMB.visible=!!(d.carry||d.stand)}
-function cpStep(dt){const ds=$('dskip'),dc=$('dcap'),don=!!(G.demo&&G.running);if(ds)ds.hidden=!don;if(dc){dc.hidden=!don;const tx=don?STANDIN[D.cp]||'':'';if(dc.textContent!==tx)dc.textContent=tx}if(G.demo&&G.running){demoStep(dt);return}if(DMB.visible){DMB.visible=false;cpm.userData.carry=false;cpm.userData.offer=false}
+function demoStep(dt){const d=demoAt(G.demo.t),u=cpm.userData;G.demoCam=d.where==='stand'?3.1:1.2;if(!cpm.visible){cpm.visible=true;cpm.position.set(d.x,0,d.z);cpm.rotation.y=d.ry;for(const w in CPW)for(const m of CPW[w])m.visible=false;play('bell')}
+ cpm.position.set(d.x,0,d.z);let dr=d.ry-cpm.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));cpm.rotation.y+=dr*Math.min(1,dt*10);u.speed=d.walk;u.carry=d.hold>0;u.offer=!!d.on;u.body.rotation.set(0,0,0);animate(cpm,dt);
+ const par=(m,to)=>{if(m.parent!==to)to.add(m)};
+ if(d.where==='hand'){par(DMB,cpm);DMB.position.set(0,.52,.56);DMB.rotation.set(0,Math.PI/2,0)}else{par(DMB,S);if(d.where==='rack'){DMB.position.set(7.4,.99,RACKZ(2));DMB.rotation.set(0,0,0)}else{DMB.position.set(-2.5,1.01,2.72);DMB.rotation.set(0,Math.PI/2,0)}}DMB.visible=d.where!=='gone';
+ if(d.hold===2){par(DMG,cpm);DMG.position.set(0,.44,.52);DMG.rotation.set(0,0,0)}DMG.visible=d.hold===2}
+function cpStep(dt){const ds=$('dskip'),dc=$('dcap'),don=!!(G.demo&&G.running);if(ds)ds.hidden=!don;if(dc)dc.hidden=true;if(G.demo&&G.running){demoStep(dt);return}if(DMB.visible||DMG.visible){DMB.visible=DMG.visible=false;cpm.userData.carry=false;cpm.userData.offer=false}
  if(!G.running||!D.cp||D.demo||G.pre<=-2.6){cpm.visible=false;return}const u=cpm.userData;
  if(!cpm.visible){cpm.visible=true;cpm.position.set(8.6,0,4.6);cpm.rotation.y=-Math.PI/2;for(const w in CPW)for(const m of CPW[w])m.visible=+w===D.week;play('bell')}
  const tx=G.pre>0?5.1:8.7,dx=tx-cpm.position.x,go=Math.abs(dx)>.05;u.offer=!go&&G.pre>0;
@@ -816,7 +825,8 @@ function labels(){frameNo++;const near=nearIP(),mp=me(),h=mp?mp.hands:null;
  if(G.faxMsgT>0)lab('fxm',6.4,2.2,-5.2,STANDIN.newclinic,'bub cpb');
  if(G.boardT>0)lab('brd',5.2,2.4,-5.6,'!','warn');
  if(near&&near.t==='fax'){const t=boardHTML();if(t)lab('brdc',6.3,2.3,-5.2,t,'bub tk')}
- if(G.demo&&G.running&&cpm.visible&&D.liq){const d=demoAt(G.demo.t),l={f:'liq',m:D.liq[0],n:1,lv:d.lv,mx:0};lab('cp',cpm.position.x,2.35,cpm.position.z,d.stand?cylHTML(l)+`<div class="keys">${lchip(l)}</div>`:lchip(l),'bub')}
+ if(G.demo&&G.running&&cpm.visible&&D.liq){const d=demoAt(G.demo.t),l={f:'liq',m:D.liq[0],n:1,lv:d.lv,mx:0},tk=`<b>C.P.</b><span class="tl">${lchip(l)}</span>`;
+  const html=d.say>=0?DSAY[d.say]:d.where==='stand'?cylHTML(l)+`<div class="keys">${lchip(l)}</div>`:d.hold===1?tk:d.hold===2?'Bag · <b>C.P.</b>':'';if(html)lab('cp',cpm.position.x,2.35,cpm.position.z,html,d.say>=0?'bub cpb':'bub')}
  if(G.pre>0&&D.cp&&cpm.visible&&!G.demo)lab('cp',cpm.position.x,2.3,cpm.position.z,STANDIN[D.cp],'bub cpb');
  if(hf&&hf.t<.75-hf.d)lab('hf',hf.x,2.5,hf.z,BURST,'burst');
  if(G.faxPile.length)lab('fax',7.55,1.5,-5.1,'📄 '+G.faxPile.length,'warn');
@@ -1064,7 +1074,7 @@ function step(dt){if(!G.running)return;if(G.demo){G.demo.t+=dt;$('tm').textConte
 function visuals(dt){const nb=new Set;if(D.stock&&G.running)for(const q of G.players){const n=nearIP(avatar(q.id).position);if(n&&n.t==='bay')nb.add(n.i)}const pu=1+.4*Math.abs(Math.sin(performance.now()/160));
  for(let i=0;i<12;i++){const B=BAYG[i],on=D.bays.includes(i),st=D.stock&&G.stock?G.stock[i]:9;B.bxs.forEach((m,k)=>m.visible=on&&(D.stock?k>=3&&k-3<st:true));B.tag.visible=on&&!!D.stock&&!G.onOrder[i];B.tag.scale.setScalar(nb.has(i)&&G.stock&&G.stock[i]<=2?pu:1);if(B.stk)B.stk.visible=on&&B.sk<(D.stk||0);B.tarp.visible=(!on&&!(D.bots&&D.bots.includes(i)))||G.tarp.includes(i)}
  CRM.forEach((m,i)=>{const c=G.crates[i];m.visible=c!=null;if(c!=null&&m.userData.c!==c){m.userData.c=c;m.userData.band.material=M(MEDS[c][2])}});{const m=me(),sb=G.running&&m&&typeof stkEl!=='undefined'?stB(you.position,m.hands):null;if(typeof stkEl!=='undefined'){stkEl.classList.toggle('on',!!sb);if(sb)[...stkEl.children].forEach((e,k)=>{e.classList.toggle('off',k>=D.stk);e.classList.toggle('on',sb.stk.includes(k))})}}
- drawAppr();PKG.visible=!!D.packs;LQG.visible=!!D.liq;const dmo=G.demo&&G.running&&D.liq?demoAt(G.demo.t):null;if(D.liq){LQP.forEach((g,i)=>{g.visible=D.liq.includes(i);g.position.y=.98-((dmo?(dmo.on?D.liq[0]+1:0):G.cyl.on)===i+1?.05:0)});const l=dmo&&dmo.stand?{lv:dmo.lv,m:D.liq[0],mx:0}:liqLine(G.cyl.b),v=l?l.lv:0;LQL.visible=v>.01;if(l){LQL.scale.y=Math.max(.01,v/1.15);LQL.position.set(-3.02,1.03+.25*v/1.15,2.8);LQL.material.color.set(l.mx?'#7a5a3a':LIQ[l.m][1])}}
+ drawAppr();PKG.visible=!!D.packs;LQG.visible=!!D.liq;const dmo=G.demo&&G.running&&D.liq?(d=>({...d,stand:d.where==='stand'}))(demoAt(G.demo.t)):null;if(D.liq){LQP.forEach((g,i)=>{g.visible=D.liq.includes(i);g.position.y=.98-((dmo?(dmo.on?D.liq[0]+1:0):G.cyl.on)===i+1?.05:0)});const l=dmo&&dmo.stand?{lv:dmo.lv,m:D.liq[0],mx:0}:liqLine(G.cyl.b),v=l?l.lv:0;LQL.visible=v>.01;if(l){LQL.scale.y=Math.max(.01,v/1.15);LQL.position.set(-3.02,1.03+.25*v/1.15,2.8);LQL.material.color.set(l.mx?'#7a5a3a':LIQ[l.m][1])}}
  RETM.visible=D.cold!=null;PENM.forEach(m=>m.visible=D.cold!=null);JST.visible=!!D.pairs;JDM.visible=!!D.pairs&&G.jr.door;if(D.pairs&&JRM.userData.s!==G.jr.stand){JRM.userData.s=G.jr.stand;JRM.material=M(JR[G.jr.stand][1])}drawBoard();cpStep(dt)}
 // camera
 const CAMS=[{p:[0,15.9,13.3],l:[0,0,.25],f:32,follow:0},{p:[0,11.5,9.4],l:[0,0,-.9],f:36,follow:1}];let cm=innerHeight<520||innerWidth<700?1:0;
@@ -1076,7 +1086,7 @@ let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  movePlayer(dt);if(NET.role==='client')clientStep(dt);else{step(dt);if(G.running)stepFive(dt)}netTick(dt);shredAnim();visuals(dt);if(hf&&(hf.t-=dt)<=0)hf=null;
  for(const pl of G.players){const a=avatar(pl.id);a.userData.carry=!!pl.hands;propSync(a,pl.hands);a.userData.sit=pl.sit===true||pl.sit>0;a.userData.offer=pl.off===true||pl.offerT>0;if(pl.id!==ME&&pl.tx!==undefined){a.position.x+=(pl.tx-a.position.x)*Math.min(1,dt*12);a.position.z+=(pl.tz-a.position.z)*Math.min(1,dt*12);a.rotation.y=pl.r||0;a.userData.speed=pl.sp?1:0}animate(a,dt)}animate(pal,dt);
- const k=CAMS[cm],f=innerWidth<innerHeight?1.5:1,dmc=G&&G.demo&&G.running&&cpm.visible,cf=dmc?cpm.position:you.position,tx=k.follow?Math.max(-5,Math.min(5,cf.x)):0,tz=k.follow?Math.max(-3.5,Math.min(3,cf.z))-(dmc?3.1:0):0;
+ const k=CAMS[cm],f=innerWidth<innerHeight?1.5:1,dmc=G&&G.demo&&G.running&&cpm.visible,cf=dmc?cpm.position:you.position,tx=k.follow?Math.max(-5,Math.min(5,cf.x)):0,tz=k.follow?Math.max(-3.5,Math.min(3,cf.z))-(dmc?G.demoCam||1.2:0):0;
  const sway=!G.running&&!G.ended?Math.sin(now/3800)*2.4:0;
  cp.set(k.p[0]*f+tx+sway,k.p[1]*f,k.p[2]*f+tz);look.set(k.l[0]+tx,k.l[1],k.l[2]+tz);cam.position.lerp(cp,Math.min(1,dt*4));if(cam.fov!==k.f){cam.fov=k.f;cam.updateProjectionMatrix()}cam.lookAt(look.x,look.y,look.z);cam.updateMatrixWorld();
  if(G.running||G.ended)labels();rail();if(TOUCH)ctxBtn();R.render(S,cam);requestAnimationFrame(frame)}
@@ -1175,7 +1185,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 22, 11:47 AM';
+const BUILD='Dec 22, 11:53 AM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
@@ -1251,7 +1261,7 @@ function lobby(){card('',`<div class="logo cp"><span class="l2 c1">Chill</span><
  $('bhost').onclick=()=>{ac();nerr('Opening a room…');loadPeer().then(()=>hostStart((code,err)=>{if(!code){nerr('Could not open a room ('+err+')');NET.role='solo';return}showRoom(code);card('Room '+code,`On the other device, open this page, type <b>${code}</b> and press Join.<br><br>Everyone joins at this same test address (…/next/). Any network works.<br>Players here: <b id="pc">${G.players.length}</b> <button id="bcpu">${cpuLbl()}</button>`,'Pick a day',calendar)})).catch(()=>nerr('Could not load the connection code'))};
  $('bjoin').onclick=()=>{ac();const code=$('jcode').value.trim();if(!BC&&!/^\d{5}$/.test(code)){nerr('Type the 5-digit code');return}nerr('Joining…');loadPeer().then(()=>joinStart(code,(ok,err)=>{if(!ok){nerr(err==='no room'?'Could not find room '+code+'. Check the code with the host and try again.':'Could not join ('+err+')');NET.role='solo';ME=0;return}showRoom(code||BC);card('Joined room '+(code||BC),'Waiting for the host to start','',()=>{})})).catch(()=>nerr('Could not load the connection code'))}}
 applyDay(0);reset();lobby();
-window.__g={setCpu,doAct,act,bts,pkRow,pkLine,pkDayOK,liqLine,liqHold,LTOL,cpuThink,badRx,stick,answer,stkAns,stkOpts,sweep,flick,trayLine,benchLine,DAYS,step,doUse,doAlt,nearIP,labels,ctxBtn,snapshot,hydrate,orderDone,atSpot,STRIPS,ipOn,get cp(){return cpm},baskets,pick:i=>{$('card').hidden=true;start(i)},doFive,five,get D(){return D},get PROG(){return PROG},calendar,endShift,BAYG,SIZE,G:()=>G,use,alt,start,tp:(x,z)=>{you.position.set(x,0,z);path=[]},IP,get you(){return you},NET,me,get ME(){return ME},findPath,setPath:p=>{path=p},tap,cam};
+window.__g={setCpu,doAct,act,bts,demoPlan,pkRow,pkLine,pkDayOK,liqLine,liqHold,LTOL,cpuThink,badRx,stick,answer,stkAns,stkOpts,sweep,flick,trayLine,benchLine,DAYS,step,doUse,doAlt,nearIP,labels,ctxBtn,snapshot,hydrate,orderDone,atSpot,STRIPS,ipOn,get cp(){return cpm},baskets,pick:i=>{$('card').hidden=true;start(i)},doFive,five,get D(){return D},get PROG(){return PROG},calendar,endShift,BAYG,SIZE,G:()=>G,use,alt,start,tp:(x,z)=>{you.position.set(x,0,z);path=[]},IP,get you(){return you},NET,me,get ME(){return ME},findPath,setPath:p=>{path=p},tap,cam};
 requestAnimationFrame(frame);
 </script>
 </body>
