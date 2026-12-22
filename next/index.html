@@ -128,7 +128,7 @@ kbd{font-family:inherit;background:#4a3526;color:#fffaf0;border-radius:6px;paddi
 .tl{display:block;margin-top:2px;font-weight:600}
 .lb.tk{text-align:left;font-size:15px;padding:6px 10px}
 .wt{opacity:.28}
-#dcap{position:fixed;top:calc(54px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;max-width:min(70vw,520px);font:600 13px/1.3 system-ui;padding:6px 14px;border-radius:14px;background:#fffaf0d9;color:#2b1c14;text-align:center;pointer-events:none}
+#dcap{position:fixed;top:calc(50px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;max-width:min(70vw,520px);font:600 13px/1.3 system-ui;padding:6px 14px;border-radius:14px;background:#fffaf0d9;color:#2b1c14;text-align:center;pointer-events:none}
 #dskip{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;font:700 15px system-ui;padding:8px 18px;border:0;border-radius:999px;background:#fffaf0;color:#2b1c14;box-shadow:0 3px 0 #3a241055}
 .logo .l2.c1{color:#3fb3a6;display:inline}.logo .l2.c2{display:inline;margin-left:.22em}.logo.cp{padding:.55em 3.3em .7em 1.3em;margin-right:3em}
 .logo .mas{position:absolute;right:-6.2em;bottom:-3.6em;height:14em;transform:rotate(3deg);pointer-events:none;filter:drop-shadow(0 .5em .5em #0005)}
@@ -816,6 +816,7 @@ function labels(){frameNo++;const near=nearIP(),mp=me(),h=mp?mp.hands:null;
  if(G.faxMsgT>0)lab('fxm',6.4,2.2,-5.2,STANDIN.newclinic,'bub cpb');
  if(G.boardT>0)lab('brd',5.2,2.4,-5.6,'!','warn');
  if(near&&near.t==='fax'){const t=boardHTML();if(t)lab('brdc',6.3,2.3,-5.2,t,'bub tk')}
+ if(G.demo&&G.running&&cpm.visible&&D.liq){const d=demoAt(G.demo.t),l={f:'liq',m:D.liq[0],n:1,lv:d.lv,mx:0};lab('cp',cpm.position.x,2.35,cpm.position.z,d.stand?cylHTML(l)+`<div class="keys">${lchip(l)}</div>`:lchip(l),'bub')}
  if(G.pre>0&&D.cp&&cpm.visible&&!G.demo)lab('cp',cpm.position.x,2.3,cpm.position.z,STANDIN[D.cp],'bub cpb');
  if(hf&&hf.t<.75-hf.d)lab('hf',hf.x,2.5,hf.z,BURST,'burst');
  if(G.faxPile.length)lab('fax',7.55,1.5,-5.1,'📄 '+G.faxPile.length,'warn');
@@ -1075,7 +1076,7 @@ let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  movePlayer(dt);if(NET.role==='client')clientStep(dt);else{step(dt);if(G.running)stepFive(dt)}netTick(dt);shredAnim();visuals(dt);if(hf&&(hf.t-=dt)<=0)hf=null;
  for(const pl of G.players){const a=avatar(pl.id);a.userData.carry=!!pl.hands;propSync(a,pl.hands);a.userData.sit=pl.sit===true||pl.sit>0;a.userData.offer=pl.off===true||pl.offerT>0;if(pl.id!==ME&&pl.tx!==undefined){a.position.x+=(pl.tx-a.position.x)*Math.min(1,dt*12);a.position.z+=(pl.tz-a.position.z)*Math.min(1,dt*12);a.rotation.y=pl.r||0;a.userData.speed=pl.sp?1:0}animate(a,dt)}animate(pal,dt);
- const k=CAMS[cm],f=innerWidth<innerHeight?1.5:1,cf=G&&G.demo&&G.running&&cpm.visible?cpm.position:you.position,tx=k.follow?Math.max(-5,Math.min(5,cf.x)):0,tz=k.follow?Math.max(-3.5,Math.min(3,cf.z)):0;
+ const k=CAMS[cm],f=innerWidth<innerHeight?1.5:1,dmc=G&&G.demo&&G.running&&cpm.visible,cf=dmc?cpm.position:you.position,tx=k.follow?Math.max(-5,Math.min(5,cf.x)):0,tz=k.follow?Math.max(-3.5,Math.min(3,cf.z))-(dmc?3.1:0):0;
  const sway=!G.running&&!G.ended?Math.sin(now/3800)*2.4:0;
  cp.set(k.p[0]*f+tx+sway,k.p[1]*f,k.p[2]*f+tz);look.set(k.l[0]+tx,k.l[1],k.l[2]+tz);cam.position.lerp(cp,Math.min(1,dt*4));if(cam.fov!==k.f){cam.fov=k.f;cam.updateProjectionMatrix()}cam.lookAt(look.x,look.y,look.z);cam.updateMatrixWorld();
  if(G.running||G.ended)labels();rail();if(TOUCH)ctxBtn();R.render(S,cam);requestAnimationFrame(frame)}
@@ -1174,7 +1175,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 22, 11:30 AM';
+const BUILD='Dec 22, 11:47 AM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
