@@ -631,7 +631,7 @@ function doUse(p,pl){if(!G.running||pl.lock>0||G.pre>0)return;ACT=pl.id;const h=
 function nearestSlot(arr,i,occupied){let best=-1,bd=99;arr.forEach((v,k)=>{if(!!v===occupied&&Math.abs(k-i)<bd){bd=Math.abs(k-i);best=k}});return best}
 // the yellow button: pull a reorder ticket, or stop a shopper
 function doAct(pl){if(!G.running||pl.lock>0||G.pre>0)return;ACT=pl.id;const a=avatar(pl.id).position,h=pl.hands;
- if(D.thief){const b=G.brow.find(b=>b.st!=='out'&&Math.hypot(b.mesh.position.x-a.x,b.mesh.position.z-a.z)<1.3);
+ if(D.thief){const b=G.brow.find(b=>!b.run&&!b.gone&&Math.hypot(b.mesh.position.x-a.x,b.mesh.position.z-a.z)<1.3);
   if(b){b.st='out';b.run=true;if(b.took){b.nab=true;G.stats.nabbed=(G.stats.nabbed||0)+1;addGold(6,'Shoplifter stopped')}else{G.stats.huff=(G.stats.huff||0)+1;pl.lock=.6;addGold(-5,'They left in a huff')}return}}
  const p=nearIP(a);if(!p||p.t!=='bay')return;
   if(!h&&D.stock&&D.bays.includes(p.i)){if(G.onOrder[p.i]){toast('Already on order');return}if(G.stock[p.i]>=6){toast('Shelf is full');return}G.onOrder[p.i]=1;pl.hands={type:'tag',m:p.i};fx('pick')}
@@ -871,7 +871,7 @@ function ctxBtn(){const mp=me(),p=G.running&&mp&&mp.lock<=0&&!(G.pre>0)?nearIP()
   else if(p.t==='bin'){if(h&&h.type==='journal'&&!h.m)u=ICO.bin()+BD('↓');else if(isB(h)&&D.clin)u=ICO.rx()+BD('✗',RED);else if(G.bin&&!h)u=ICO.bin()+BD('↓')}
   else if(p.t==='cub'||p.t==='fridge'){const A=p.t==='cub'?G.cub:G.fridge,fc=p.t==='fridge'&&D.cold!=null?MEDS[D.cold][2]:'';if(h&&h.type==='bag')u=ICO.bag()+BD('↓');else if(!h&&A[p.i])u=ICO.bag()+BD('↑');else if(fc&&(isB(h)||(h&&h.type==='boxes'&&h.m===D.cold)||(!h&&D.bare))){u=ICO.box(fc)+BD('+');if(isB(h)?h.b.boxes.includes(D.cold):!!h)x=ICO.box(fc)+BD('−',RED)}}
   else if(p.t==='pt'){const c=G.cust.find(c=>c.pt===p.i&&c.state==='wait');if(c&&c.want){if(h&&h.type==='item'&&h.m===c.want.k)u=ICO.box(ITEMS[h.m][1])+BD('→');x=ICO.box(ITEMS[c.want.k][1])+BD('✗',RED)}else if(c&&c.ask){const o=stkOpts(),ic=s=>s==null?'':s<0?'<circle cx="24" cy="24" r="16" fill="#fff" '+OLs+'/><path d="M13 35L35 13" '+OLs+'/>':`<text x="24" y="35" font-size="30" text-anchor="middle">${STK[s]}</text>`;u=ic(o[0]);x=ic(o[1]);b3=ic(o[2]);b5=ic(o[3]);ask=true}else if(c&&c.rx&&!h){u=ICO.rx()+BD('↑');if(D.clin)x=ICO.rx()+BD('✗',RED)}else if(c&&!c.rx&&h&&h.type==='bag')u=ICO.bag()+BD('→')}}
- if(D.thief&&G.running){const a=you.position;if(G.brow.some(b=>b.st!=='out'&&Math.hypot(b.mesh.position.x-a.x,b.mesh.position.z-a.z)<1.3))ab=ICO.stop()}
+ if(D.thief&&G.running){const a=you.position;if(G.brow.some(b=>!b.run&&Math.hypot(b.mesh.position.x-a.x,b.mesh.position.z-a.z)<1.3))ab=ICO.stop()}
  const tm=lqm||!!(tl&&tl.pk<tl.n);$('btns').classList.toggle('tray',tm);$('btns').classList.toggle('pack',pkm);$('btns').classList.toggle('ask',ask);$('ba').classList.toggle('pulse',pz);if(ab!==abT){abT=ab;$('ba').innerHTML=svgI(ab);$('ba').classList.toggle('on',!!ab)}
  const hk=fl?'f'+tl.m:h?h.type==='basket'?h.b.color:h.type:'';if(hk!==hfT){hfT=hk;$('bh').innerHTML=fl?svgI(fl):hk?svgI((hk==='red'||hk==='blue'?ICO.basket(hk==='red'?'#e3574f':'#5c8fc9'):hk==='bag'?ICO.bag():ICO.box('#c9a06a'))+BD('→')):HAND;$('bh').setAttribute('aria-label',fl?'Flick':hk?'Hand over':'High five')}
  const k=u+'|'+x+'|'+z+'|'+b3+'|'+b5;if(k===ctxT)return;ctxT=k;const bu=$('bu'),bxx=$('bx');$('bz').innerHTML=svgI(z);$('bz').style.visibility=z?'visible':'hidden';bu.innerHTML=svgI(u);bu.style.opacity=u?1:.35;bxx.innerHTML=svgI(x);bxx.style.visibility=x?'visible':'hidden';
@@ -969,18 +969,28 @@ $('skip').onclick=()=>{if(G.running&&NET.role!=='client')endShift(true)};
 const statsHTML=(s,g)=>{const L=[['Orders handed out',s.done,1],['Wrong bags',s.wrong,1],['Customers who left',s.left,1],['Bad strips or pills caught',s.caught,1],['Bad strips missed',s.missed,1],['Good ones thrown out',s.wasted||0,1],['Recalled lines sent back',s.struck],['Recalled medicine handed out',s.recalled],['Odd pills in bottles',s.odd],['Cold bags spoiled',s.spoiled],['Shoplifters stopped',s.nabbed],['Shoplifters missed',s.stolen],['Innocent shoppers accused',s.huff],['Forgeries refused',s.refOK],['Real prescriptions refused',s.refBad],['Forgeries filled',s.fakeOut],['Pack slips fixed while filling',s.pkFix],['Pack filling errors fixed at the check',s.pkF],['Sealing jumpers fixed at the check',s.pkJ],['Good pack days redone',s.pkW],['Pack filling errors missed',s.pkFm],['Sealing jumpers missed',s.pkJm],['Liquids overfilled',s.over],['Bad front-shop items caught',s.dudCaught],['Bad front-shop items handed out',s.dud],['Counter requests found',s.req],['Right stickers',s.adv],['Wrong stickers',s.advBad],['Risky pairs sent back',s.pairs],['Safe orders sent back',s.pairBad],['Risky pairs handed out',s.pairOut]];
  return L.filter(r=>r[2]||r[1]).map(r=>r[0]+': '+(r[1]||0)).join('<br>')+`<br>Team pot: <span class="bk">B</span>${g}`};
 function remake(o){for(const l of o.lines)Object.assign(l,{pg:null,mf:0,mj:0,pk:0,bad:0,lv:0,ok:false,mx:0,by:null,q:[],cur:null,st:[]});o.state='new';G.faxPile.unshift(o)}
+// a shopper who took something holds it, then sneaks to the door: hunched, high slow steps, glancing about
+const SNEAK=1.05;
+function browPose(b,dt){const m=b.mesh,u=m.userData,has=!!b.took&&!b.nab;
+ if(has&&!u.loot){u.loot=mesh(new THREE.BoxGeometry(.24,.3,.16),ITEMS[b.k%4][1]);u.loot.position.set(0,.6,.3);u.body.add(u.loot)}
+ if(!has&&u.loot){u.body.remove(u.loot);u.loot=null}
+ u.carry=has;
+ if(has&&b.st==='out'){u.sk=(u.sk||0)+dt*5.2;const s=Math.sin(u.sk);u.body.rotation.x=.3;u.body.position.y=Math.abs(s)*.15;u.loot.position.set(0,.64,-.3);
+  u.legs[0].rotation.x=-.3-Math.max(0,s)*1.5;u.legs[1].rotation.x=-.3-Math.max(0,-s)*1.5;
+  u.arms[0].rotation.x=u.arms[1].rotation.x=.95;u.arms[0].rotation.z=.5;u.arms[1].rotation.z=-.5;u.head.rotation.x=-.3;u.head.rotation.y=Math.sin(u.sk*.33)*.85}
+ else{u.body.rotation.x=0;u.head.rotation.x=0;u.head.rotation.y=0;u.arms[0].rotation.z=-.18;if(u.loot)u.loot.position.set(0,.6,.3)}}
 function stepBrow(dt){for(const b of G.brow){const m=b.mesh,inn=b.st!=='out',tx=inn?ITEMX(b.k)+.4:7.8,tz=inn?4.75:4.6,dx=tx-m.position.x,dz=tz-m.position.z,L=Math.hypot(dx,dz);
-  if(L>.08){const sp=Math.min((b.run?3.4:1.9)*dt,L);m.position.x+=dx/L*sp;m.position.z+=dz/L*sp;const a=Math.atan2(dx,dz);let d=a-m.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));m.rotation.y+=d*Math.min(1,dt*10);m.userData.speed=1}
+  if(L>.08){const sp=Math.min((b.run?3.4:b.took&&!b.nab&&!inn?SNEAK:1.9)*dt,L);m.position.x+=dx/L*sp;m.position.z+=dz/L*sp;const a=Math.atan2(dx,dz);let d=a-m.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));m.rotation.y+=d*Math.min(1,dt*10);m.userData.speed=1}
   else{m.userData.speed=0;if(b.st==='in'){b.st='look';b.t=0}else if(b.st==='out'){b.gone=true;if(b.took&&!b.nab){G.stats.stolen=(G.stats.stolen||0)+1;addGold(-8,'Something was shoplifted')}}}
-  if(b.st==='look'){b.t+=dt;let d=-m.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));m.rotation.y+=d*Math.min(1,dt*8);if(b.steal&&!b.took&&b.t>3.5){b.took=true;m.userData.hf=.5}if(b.t>7.5)b.st='out'}
-  animate(m,dt);m.userData.head.rotation.y=b.sus&&b.st==='look'?Math.sin(G.t*7)*.9:0}
+  if(b.st==='look'){b.t+=dt;let d=-m.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));m.rotation.y+=d*Math.min(1,dt*8);if(b.steal&&!b.took&&b.t>3.5)b.took=true;if(b.t>(b.took?4.6:7.5))b.st='out'}
+  animate(m,dt);browPose(b,dt)}
  for(const b of G.brow)if(b.gone)S.remove(b.mesh);G.brow=G.brow.filter(b=>!b.gone)}
 function step(dt){if(!G.running)return;if(G.pre>-3){G.pre-=dt;if(G.pre>0){$('tm').textContent=Math.floor(G.len/60)+':'+String(G.len%60).padStart(2,'0');return}}
  G.t+=dt;while(G.sched.length&&G.sched[0][0]<=G.t)spawn(G.sched.shift());
  for(const o of G.orders)if(o.type==='pre'&&!o.arrived&&o.state!=='void'&&G.t>=o.due){o.arrived=true;addCustomer(o,D.pre)}
  for(const d of G.deliv)if(!d.done&&G.t>=d.t){d.done=1;G.crates.push(d.m);fxAll('rack')}
  while(G.ev.length&&G.ev[0][0]<=G.t){const[,k,v]=G.ev.shift();if(k==='recall'){G.recall.push(v);G.recT[v]=G.t;G.boardT=8;fxAll('fax');if(D.tarp)G.boss={m:v,st:'go'}}else if(k==='stolen'){G.stolen.push(v);G.stolT[v]=G.t;G.boardT=8;fxAll('fax')}else if(k==='open'){G.appr.push(v.cl);G.faxMsgT=11;faxT=1.2;fxAll('fax');if(v.state==='void')remake(v)}else if(k==='faulty'){G.faultyOn.push(v);G.boardT=8;fxAll('bell')}
-  else if(k==='thief'){const id=++uid,m=chibi(LOOKS[(id*3+2)%LOOKS.length]);m.position.set(7.6,0,4.6);G.brow.push({id,mesh:m,look:(id*3+2)%LOOKS.length,k:id%4,st:'in',t:0,sus:!!v,steal:!!v&&Math.random()<.5,took:false})}}
+  else if(k==='thief'){const id=++uid,m=chibi(LOOKS[(id*3+2)%LOOKS.length]);m.position.set(7.6,0,4.6);G.brow.push({id,mesh:m,look:(id*3+2)%LOOKS.length,k:id%4,st:'in',t:0,sus:false,steal:!!v,took:false})}}
  if(G.boardT>0)G.boardT-=dt;if(G.faxMsgT>0)G.faxMsgT-=dt;
  for(const r of G.back)if(!r.done&&G.t>=r.t){r.done=1;const o=r.o;if(r.swap){const pr=pairOf(o),l=o.lines.find(l=>l.m===pr[1]),used=o.lines.map(l=>l.m),bad=D.pairs.flat().concat((D.pairsOld||[]).flat()),m=D.bays.find(x=>!used.includes(x)&&!bad.includes(x)&&x!==D.cold);Object.assign(l,{m,f:'box',n:SIZE[m]});o.thanks=true}
   for(const l of o.lines)Object.assign(l,{pg:null,mf:0,mj:0,pk:0,bad:0,lv:0,ok:false,mx:0,by:null,q:[],cur:null,st:[]});o.state='new';G.faxPile.push(o);const c=G.cust.find(c=>c.o===o);if(c)c.pat=c.max;faxT=1.2;fxAll('fax')}
@@ -1043,7 +1053,7 @@ function cpuThink(pl){const h=pl.hands,busy=new Set(G.players.filter(q=>q!==pl&&
  const at=(t,i)=>IP.find(p=>p.t===t&&p.i===i&&!p.back),T=(key,t,i,run,d=.4)=>{const p=at(t,i);return{key,x:p.x,z:p.z,fx:p.fx,fz:p.fz,d,run}},
   U=(t,i,key,d)=>T(key||t+i,t,i,()=>doUse(at(t,i),pl),d),A=(t,i,key,d)=>T(key||t+i,t,i,()=>doAlt(pl),d),others=(t,i)=>atSpot(t,i).some(q=>q!==pl);
  if(!h){
-  if(D.thief){const t=G.brow.find(b=>b.took&&b.st!=='out');if(t&&ok('thief'))return{key:'thief',x:t.mesh.position.x,z:t.mesh.position.z-.6,fx:t.mesh.position.x,fz:t.mesh.position.z,d:.3,run:()=>doAct(pl)}}
+  if(D.thief){const t=G.brow.find(b=>b.took&&!b.nab);if(t&&ok('thief'))return{key:'thief',x:t.mesh.position.x,z:t.mesh.position.z-.6,fx:t.mesh.position.x,fz:t.mesh.position.z,d:.3,run:()=>doAct(pl)}}
   {const c=G.cust.find(c=>c.want&&c.state==='wait'&&ok('want'+c.o.id)&&!G.players.some(q=>q.hands&&q.hands.type==='item'&&q.hands.m===c.want.k));if(c)return U('item',c.want.k,'want'+c.o.id)}
   for(const c of G.cust){if(c.state!=='wait'||c.pt<0||c.rx||!ok('c'+c.o.id))continue;let k=G.cub.findIndex(b=>b&&b.o===c.o&&!b.spoiled);if(k>=0)return U('cub',k,'c'+c.o.id);k=G.fridge.findIndex(b=>b&&b.o===c.o);if(k>=0)return U('fridge',k,'c'+c.o.id)}
   if((G.jr.door||G.crates.length)&&ok('door0'))return U('door',0);
@@ -1089,7 +1099,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);c.w+=dt;if(c.w>=t.d){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 22, 9:41 AM';
+const BUILD='Dec 22, 9:53 AM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
@@ -1134,7 +1144,7 @@ function snapshot(){const T=G.tray,live=new Set;for(const b of baskets)if(b.orde
  baskets:baskets.map(b=>({w:b.where,s:b.slot,h:b.holder,o:b.order?b.order.id:0,bx:b.boxes,bt:b.bots,it:b.items,sk:b.stk})),
  bags:G.allBags.filter(b=>b.where!=='gone').map(b=>({id:b.id,o:b.o.id,w:b.where,s:b.slot,h:b.holder,c:b.cold?1:0,sp:b.spoiled?1:0,sk:b.stk||[]})),
  cust:G.cust.map(c=>({o:c.o.id,x:+c.mesh.position.x.toFixed(2),z:+c.mesh.position.z.toFixed(2),r:+c.mesh.rotation.y.toFixed(2),sp:c.mesh.userData.speed,pat:+c.pat.toFixed(1),max:c.max,st:c.state,pt:c.pt,rx:c.rx,ak:c.ask?c.ask.m:-1,wn:c.want?c.want.k:-1})),
- brow:G.brow.map(b=>({id:b.id,x:+b.mesh.position.x.toFixed(2),z:+b.mesh.position.z.toFixed(2),r:+b.mesh.rotation.y.toFixed(2),sp:b.mesh.userData.speed,st:b.st,sus:b.sus?1:0,g:b.took?1:0,look:b.look})),
+ brow:G.brow.map(b=>({id:b.id,x:+b.mesh.position.x.toFixed(2),z:+b.mesh.position.z.toFixed(2),r:+b.mesh.rotation.y.toFixed(2),sp:b.mesh.userData.speed,st:b.st,sus:0,g:b.took?1:0,n:b.nab?1:0,rn:b.run?1:0,look:b.look})),
  players:G.players.map(p=>{const a=avatar(p.id);return{id:p.id,x:+a.position.x.toFixed(2),z:+a.position.z.toFixed(2),r:+a.rotation.y.toFixed(2),sp:a.userData.speed,lock:p.lock,cpu:p.cpu?1:0,sit:p.sit>0,off:p.offerT>0,note:p.noteT>0?p.note:'',hands:sHand(p.hands)}})}}
 const ORD={},BAGS={},CUST={},BROW={},sig={};
 function hydrate(s){if(s.day!==DAY)applyDay(s.day);G.len=s.len;G.running=s.run;G.t=s.time;G.pre=s.pre;G.bin=s.bin;G.faxPile={length:s.fax};G.stats=s.stats;G.shredT=s.shred;if(G.gold!==s.gold){G.gold=s.gold;$('gold').textContent=s.gold}
@@ -1146,13 +1156,13 @@ function hydrate(s){if(s.day!==DAY)applyDay(s.day);G.len=s.len;G.running=s.run;G
  for(const id in BAGS)if(!seen[id]){BAGS[id].mesh.removeFromParent();delete BAGS[id]}
  const cs={};G.cust=s.cust.filter(d=>ORD[d.o]).map(d=>{cs[d.o]=1;let c=CUST[d.o];if(!c){c=CUST[d.o]={o:ORD[d.o],mesh:chibi(LOOKS[ORD[d.o].look%LOOKS.length])};c.mesh.position.set(d.x,0,d.z)}return Object.assign(c,{tx:d.x,tz:d.z,r:d.r,sp:d.sp,pat:d.pat,max:d.max,state:d.st,pt:d.pt,rx:d.rx,ask:d.ak>=0?{m:d.ak}:null,want:d.wn>=0?{k:d.wn}:null})});
  for(const id in CUST)if(!cs[id]){S.remove(CUST[id].mesh);delete CUST[id]}
- const bs={};G.brow=s.brow.map(d=>{bs[d.id]=1;let b=BROW[d.id];if(!b){b=BROW[d.id]={id:d.id,mesh:chibi(LOOKS[d.look])};b.mesh.position.set(d.x,0,d.z)}if(d.g&&!b.took)b.mesh.userData.hf=.5;return Object.assign(b,{tx:d.x,tz:d.z,r:d.r,sp:d.sp,st:d.st,sus:d.sus,took:d.g})});
+ const bs={};G.brow=s.brow.map(d=>{bs[d.id]=1;let b=BROW[d.id];if(!b){b=BROW[d.id]={id:d.id,mesh:chibi(LOOKS[d.look])};b.mesh.position.set(d.x,0,d.z)}return Object.assign(b,{tx:d.x,tz:d.z,r:d.r,sp:d.sp,st:d.st,sus:0,took:d.g,nab:d.n,run:d.rn})});
  for(const id in BROW)if(!bs[id]){S.remove(BROW[id].mesh);delete BROW[id]}
  const ps={};G.players=s.players.map(d=>{ps[d.id]=1;const a=avatar(d.id);if(!a.parent)S.add(a);const hb=d.hands&&d.hands.type==='bag'?BAGS[d.hands.bag]:null,hd=d.hands;return{id:d.id,tx:d.x,tz:d.z,r:d.r,sp:d.sp,cpu:!!d.cpu,lock:d.lock,sit:!!d.sit,off:!!d.off,note:d.note,noteT:d.note?1:0,hands:hd?(hd.type==='basket'?{type:'basket',b:baskets[hd.b]}:hd.type==='bag'?(hb?{type:'bag',bag:hb}:null):hd):null}});
  for(const id in avatars)if(!ps[id]&&+id!==ME)S.remove(avatars[id]);
  if(s.end&&!G.ended){G.ended=true;card(D.full+' done',`<div class="stars">${starStr(s.stars||0)}</div>`+statsHTML(s.stats,s.gold)+'<br><br>Waiting for the host','',()=>{})}
  if(s.run){G.ended=false;if(!$('card').hidden)$('card').hidden=true}}
-function clientStep(dt){for(const b of G.brow){const m=b.mesh;m.position.x+=(b.tx-m.position.x)*Math.min(1,dt*10);m.position.z+=(b.tz-m.position.z)*Math.min(1,dt*10);m.rotation.y=b.r;m.userData.speed=b.sp;animate(m,dt);m.userData.head.rotation.y=b.sus&&b.st==='look'?Math.sin(G.t*7)*.9:0}
+function clientStep(dt){for(const b of G.brow){const m=b.mesh;m.position.x+=(b.tx-m.position.x)*Math.min(1,dt*10);m.position.z+=(b.tz-m.position.z)*Math.min(1,dt*10);m.rotation.y=b.r;m.userData.speed=b.sp;animate(m,dt);browPose(b,dt)}
  for(const c of G.cust){const m=c.mesh;m.position.x+=(c.tx-m.position.x)*Math.min(1,dt*10);m.position.z+=(c.tz-m.position.z)*Math.min(1,dt*10);m.rotation.y=c.r;m.userData.speed=c.sp;animate(m,dt)}
  binPaper.forEach((p,i)=>p.visible=i<G.bin);const left=Math.max(0,G.len-G.t);$('tm').textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0')}
 let netAcc=0;function netTick(dt){netAcc+=dt;if(netAcc<.1)return;netAcc=0;if(NET.role==='host')bcast(snapshot());else if(NET.role==='client'&&ME>0)NET.send({t:'in',x:+you.position.x.toFixed(2),z:+you.position.z.toFixed(2),r:+you.rotation.y.toFixed(2),s:you.userData.speed})}
