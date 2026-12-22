@@ -443,10 +443,11 @@ const DEMOS={
   a.set({hold:0,where:{x:-2.5,y:1.01,z:2.72,r:Math.PI/2},cyl:1,tall:1,bub:d=>cylHTML({...l(),lv:d.lv})+`<div class="keys">${lchip(l())}</div>`});a.act('put',.7);a.act('pour',1/LRATE,{lv:[0,1],on:1});a.act('line',.8,{lv:[1,1]});
   a.set({hold:2,where:'gone',cyl:0,tall:0,bub:()=>'Bag \u00b7 <b>C.P.</b>'});a.act('bag',.7);a.act('say',2.4,{say:DTA});a.go(a.door);a.act('out',.4)},
  cold(a){const c=D.cold,l={m:c,f:'box',n:SIZE[c]},box=`<br><i class="mb" style="--c:${MEDS[c][2]}"></i>`,pens=bad=>()=>stripHTML({m:c,n:SIZE[c],pills:Array.from({length:SIZE[c]},(_,k)=>bad&&k===2?'nn':'ok')});
-  a.go(a.rack);a.act('take',.6);a.set({hold:1,where:'hand',bub:()=>dTk(l)});a.act('say',2.6,{say:DHOW('an injection')});a.go(a.ip('fridge',0));a.act('grab',.5);a.set({bub:()=>dTk(l)+box});a.act('grab2',.5);a.go(a.ip('bench',0));
+  a.go(a.rack);a.act('take',.6);a.set({hold:1,where:'hand',bub:()=>dTk(l)});a.act('say',5.2,{say:'This prescription is for a fridge item! These items must be stored in the fridge, make sure to unpack them quickly when you place an order!'});a.go(a.ip('fridge',0));a.act('grab',.5);a.set({bub:()=>dTk(l)+box});a.act('grab2',.5);a.go(a.ip('bench',0));
   a.set({hold:0,where:{x:SPOTX[0],y:1.01,z:-.6,r:Math.PI/2},bub:pens(1)});a.act('put',1.2);a.act('say',3,{say:STANDIN.dmNeedle,show:pens(1)});a.act('fix',.6,{on:1});a.set({bub:pens(0)});a.act('ok',1.3);
-  a.set({hold:2,where:'gone',bagc:1,bub:()=>'\u2744 Bag \u00b7 <b>C.P.</b>'});a.act('bag',.7);a.act('say',2.4,{say:DTA});a.go(a.door);a.act('out',.4)}};
-function demoPlan(){if(DMP&&DMP.day===DAY)return DMP;const V=3.4,ph=[],st={hold:0,where:'rack',bub:null,cyl:0,tall:0,bagc:0};let t=0,cur={x:8.7,z:4.6,fx:9.7,fz:4.6};
+  a.set({hold:2,where:'gone',bagc:1,bub:()=>'\u2744 Bag \u00b7 <b>C.P.</b>'});a.act('bag',.7);a.go(a.ip('fridge',0));a.act('say',4,{say:'Make sure to put your prepared items in the fridge also! Or they\u2019ll spoil on the shelf.'});
+  a.set({hold:0,bagw:{x:7.45,y:1.03,z:FRZ(0),r:-Math.PI/2},bub:null});a.act('store',.9);a.act('say',2.4,{say:DTA});a.go(a.door);a.act('out',.4)}};
+function demoPlan(){if(DMP&&DMP.day===DAY)return DMP;const V=3.4,ph=[],st={hold:0,where:'rack',bub:null,cyl:0,tall:0,bagc:0,bagw:null};let t=0,cur={x:8.7,z:4.6,fx:9.7,fz:4.6};
  const leg=(a,b)=>{const w=findPath(b.x,b.z,{x:a.x,z:a.z})||[],pts=[[a.x,a.z],...w];if(!w.length||Math.hypot(w[w.length-1][0]-b.x,w[w.length-1][1]-b.z)>.05)pts.push([b.x,b.z]);const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,cum,L:cum[cum.length-1]}};
  const api={door:cur,rack:IP.find(p=>p.t==='rack'&&p.i===2),ip:(k,i)=>IP.find(p=>p.t===k&&p.i===i&&!p.back),set:o=>Object.assign(st,o),act:(k,d,o={})=>{ph.push({k,t0:t,t1:t+d,at:cur,...st,...o});t+=d},go:to=>{const L=leg(cur,to);ph.push({k:'walk',t0:t,t1:t+L.L/V,leg:L,...st});t+=L.L/V;cur=to}};
  DEMOS[D.demo](api);return DMP={day:DAY,ph,V,end:t}}
@@ -460,7 +461,7 @@ function demoStep(dt){const d=demoAt(G.demo.t),u=cpm.userData;G.demoCam=d.tall?3
  cpm.position.set(d.x,0,d.z);let dr=d.ry-cpm.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));cpm.rotation.y+=dr*Math.min(1,dt*10);u.speed=d.walk;u.carry=d.hold>0;u.offer=!!d.on;u.body.rotation.set(0,0,0);animate(cpm,dt);
  const par=(m,to)=>{if(m.parent!==to)to.add(m)},w=d.where;
  if(w==='hand'){par(DMB,cpm);DMB.position.set(0,.52,.56);DMB.rotation.set(0,Math.PI/2,0)}else{par(DMB,S);if(w==='rack'){DMB.position.set(7.4,.99,RACKZ(2));DMB.rotation.set(0,0,0)}else if(w!=='gone'){DMB.position.set(w.x,w.y,w.z);DMB.rotation.set(0,w.r,0)}}DMB.visible=w!=='gone';
- const bg=d.bagc?DMGC:DMG,ot=d.bagc?DMG:DMGC;if(d.hold===2){par(bg,cpm);bg.position.set(0,.44,.52);bg.rotation.set(0,0,0)}bg.visible=d.hold===2;ot.visible=false}
+ const bg=d.bagc?DMGC:DMG,ot=d.bagc?DMG:DMGC;if(d.hold===2){par(bg,cpm);bg.position.set(0,.44,.52);bg.rotation.set(0,0,0)}else if(d.bagw){par(bg,S);bg.position.set(d.bagw.x,d.bagw.y,d.bagw.z);bg.rotation.set(0,d.bagw.r,0)}bg.visible=d.hold===2||!!d.bagw;ot.visible=false}
 function cpStep(dt){const ds=$('dskip'),dc=$('dcap'),don=!!(G.demo&&G.running);if(ds)ds.hidden=!don;if(dc)dc.hidden=true;if(G.demo&&G.running){demoStep(dt);return}if(DMB.visible||DMG.visible||DMGC.visible){DMB.visible=DMG.visible=DMGC.visible=false;cpm.userData.carry=false;cpm.userData.offer=false}
  if(!G.running||!D.cp||D.demo||G.pre<=-2.6){cpm.visible=false;return}const u=cpm.userData;
  if(!cpm.visible){cpm.visible=true;cpm.position.set(8.6,0,4.6);cpm.rotation.y=-Math.PI/2;for(const w in CPW)for(const m of CPW[w])m.visible=+w===D.week;play('bell')}
@@ -1193,7 +1194,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 22, 12:06 PM';
+const BUILD='Dec 22, 12:11 PM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
