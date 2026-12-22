@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Over the Counter">
 <meta name="theme-color" content="#c79a62">
-<link rel="manifest" href="../manifest.json">
+<link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <style>
 *{box-sizing:border-box}
@@ -155,6 +155,8 @@ kbd{font-family:inherit;background:#4a3526;color:#fffaf0;border-radius:6px;paddi
 .calw button{margin:0!important;padding:0!important;height:30px;font-size:13px!important;color:#e0a020}
 .calw .cx{height:30px;border-radius:8px;background:#efe4d0}
 .calw .trip{font-size:17px;padding-left:6px;white-space:nowrap;transform:rotate(-6deg)}
+#card #bcpu{margin:0 0 0 12px;padding:6px 12px;font-size:14px}#card .calh #bcpu{position:absolute;right:16px;top:50%;transform:translateY(-38%);background:#fffaf0;padding:4px 12px;font-size:13px;z-index:3}
+#card #bref{margin:0 0 0 8px;padding:6px 12px;font-size:14px}#card #bref.nb{background:#5cbf7a}
 </style>
 </head>
 <body>
@@ -417,7 +419,7 @@ function reset(){for(const b of baskets){b.mesh.removeFromParent();Object.assign
  if(G){for(const c of G.cust)S.remove(c.mesh);for(const bg of G.allBags)bg.mesh.removeFromParent();for(const b of G.brow)S.remove(b.mesh)}
  const n=G?G.players.length:1,SC_=D.week>1?makeSched2(D,DAY,n):makeSched(D,DAY,n).map(e=>[e[0],e[1],e[2],[{m:e[3],f:'box',n:e[4]*SIZE[e[3]]}],0]);
  const ev=[];for(const[k,key]of[['recall','recallAt'],['stolen','stolenAt'],['faulty','faulty'],['thief','thief']])for(const e of D[key]||[])ev.push([e[0],k,e[1]]);ev.sort((a,b)=>a[0]-b[0]);
- G={t:0,pre:D.cp?8.5:-9,running:false,ended:false,gold:0,defer:0,orders:[],faxPile:[],bin:0,shredT:0,players:(G?G.players:[{id:0}]).map(p=>({id:p.id,hands:null,lock:0})),rack:Array(5).fill(null),bench:[null,null],cub:Array(6).fill(null),fridge:[null,null],cust:[],brow:[],allBags:[],sched:SC_,ev,
+ G={t:0,pre:D.cp?8.5:-9,running:false,ended:false,gold:0,defer:0,orders:[],faxPile:[],bin:0,shredT:0,players:(G?G.players:[{id:0}]).map(p=>({id:p.id,cpu:p.cpu,hands:null,lock:0})),rack:Array(5).fill(null),bench:[null,null],cub:Array(6).fill(null),fridge:[null,null],cust:[],brow:[],allBags:[],sched:SC_,ev,
   stock:D.stock?D.stock.slice():null,onOrder:Array(12).fill(0),deliv:[],crates:[],recall:[],stolen:[],faultyOn:[],boardT:0,tray:{b:null,pile:[],acc:0,seq:1},jr:{door:!!D.pairs,stand:0},back:[],tarp:[],boss:null,recT:{},stolT:{},appr:(D.appr||[0,1,2]).slice(),faxMsgT:0,
   stars:[.3,.55,.78].map(x=>Math.round(x*SC_.reduce((a,e)=>a+8+6*e[3].length,0))),len:D.len,stats:{done:0,wrong:0,left:0,caught:0,missed:0}};
  you.position.set(0,0,1.4);you.rotation.y=0;path=[];pending=null;$('gold').textContent='0';cpm.visible=false;pal.position.set(7.35,0,2.5);pal.rotation.y=0;pal.userData.speed=0}
@@ -632,12 +634,12 @@ function free(x,z){if(x<-7.6||x>7.6||z<-5.6||z>5.7)return false;for(const b of B
 const CS=.25,GW=64,GH=48,cellFree=new Uint8Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)cellFree[j*GW+i]=free(-8+(i+.5)*CS,-6+(j+.5)*CS)?1:0;
 const toCell=(x,z)=>[Math.max(0,Math.min(GW-1,Math.floor((x+8)/CS))),Math.max(0,Math.min(GH-1,Math.floor((z+6)/CS)))];
 function los(ax,az,bx_,bz){const n=Math.ceil(Math.hypot(bx_-ax,bz-az)/.12);for(let i=1;i<n;i++){const t=i/n;if(!free(ax+(bx_-ax)*t,az+(bz-az)*t))return false}return true}
-function findPath(tx,tz){const[sx,sy]=toCell(you.position.x,you.position.z);let[gx,gy]=toCell(tx,tz);
+function findPath(tx,tz,from=you.position){const[sx,sy]=toCell(from.x,from.z);let[gx,gy]=toCell(tx,tz);
  if(!cellFree[gy*GW+gx]){let bd=1e9,b=null;for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)if(cellFree[j*GW+i]){const d=(i-gx)**2+(j-gy)**2;if(d<bd){bd=d;b=[i,j]}}[gx,gy]=b;tx=-8+(gx+.5)*CS;tz=-6+(gy+.5)*CS}
  const prev=new Int32Array(GW*GH).fill(-1),q=[sy*GW+sx];prev[q[0]]=q[0];const goal=gy*GW+gx;
  for(let h=0;h<q.length;h++){const c=q[h];if(c===goal)break;const cx=c%GW,cy=(c-cx)/GW;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(prev[n]>=0||!cellFree[n])continue;if(dx&&dy&&(!cellFree[cy*GW+nx]||!cellFree[ny*GW+cx]))continue;prev[n]=c;q.push(n)}}
  if(prev[goal]<0)return[[tx,tz]];const pts=[];for(let c=goal;c!==prev[c];c=prev[c])pts.push([-8+(c%GW+.5)*CS,-6+(Math.floor(c/GW)+.5)*CS]);pts.reverse();pts.push([tx,tz]);
- const out=[];let ax=you.position.x,az=you.position.z,i=0;while(i<pts.length){let j=pts.length-1;while(j>i&&!los(ax,az,pts[j][0],pts[j][1]))j--;out.push(pts[j]);ax=pts[j][0];az=pts[j][1];i=j+1}return out}
+ const out=[];let ax=from.x,az=from.z,i=0;while(i<pts.length){let j=pts.length-1;while(j>i&&!los(ax,az,pts[j][0],pts[j][1]))j--;out.push(pts[j]);ax=pts[j][0];az=pts[j][1];i=j+1}return out}
 let path=[],pending=null;
 const keys={};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!$('card').hidden){if(document.activeElement&&document.activeElement.id==='jcode'){if(k==='enter')$('bjoin').click();return}if(k==='enter'||k===' '||k==='e'){e.preventDefault();if(!$('cgo').hidden)$('cgo').click();else if($('bsolo'))$('bsolo').click()}return}if(e.repeat&&k!=='w'&&k!=='a'&&k!=='s'&&k!=='d'&&!k.startsWith('arrow')){e.preventDefault();return}keys[k]=1;
@@ -728,7 +730,7 @@ function labels(){frameNo++;const near=nearIP(),mp=me(),h=mp?mp.hands:null;
   if(nr&&nr.t==='bay'&&D.bays.includes(nr.i))html=`<div class="bayl">${medChip(nr.i)} box of <b>${SIZE[nr.i]}</b>${D.cold===nr.i?' ❄':''}${stkAns(nr.i)>=0?' '+STK[stkAns(nr.i)]:''}</div>`+html;
   if(nr&&nr.t==='fridge'&&D.cold!=null)html=`<div class="bayl">${medChip(D.cold)} ❄ box of <b>${SIZE[D.cold]}</b> pens</div>`+html;
   if(nr&&nr.t==='bot')html=`<div class="bayl">${medChip(D.bots[nr.i])}<i class="bt" style="--c:${MEDS[D.bots[nr.i]][2]}"></i></div>`+html;
-  if(html)lab('me'+pl.id,av.x,2.05,av.z,html,'bub');else if(!mine)lab('me'+pl.id,av.x,2,av.z,'P'+(pl.id+1),'ini')}
+  if(html)lab('me'+pl.id,av.x,2.05,av.z,html,'bub');else if(!mine)lab('me'+pl.id,av.x,2,av.z,pl.cpu?'CPU':'P'+(pl.id+1),'ini')}
  const g=D.hints?guide():{t:''};if(g.p&&(!near||near.t!==g.p.t||near.i!==g.p.i))lab('arrow',g.p.fx,g.p.t==='bay'?2.9:2.2,g.p.fz>3?3.1:g.p.fz,'▼','arrow');
  if(g.t!==hintT){hintT=g.t;$('hint').textContent=g.t}
  for(const k in LB)if(LB[k].used!==frameNo){LB[k].el.remove();delete LB[k]}}
@@ -860,7 +862,7 @@ function drawCal(ro){const cw=DAYS[calSel].week,NM=['MON','TUE','WED','THU','FRI
    else if(big)g+=`<button class="cd" data-d="${i}" ${ro?'disabled':''}><em>${NM[k]}</em><b>${n}</b><span class="dst">${starStr(st)}</span><small>${Math.floor(d.len/60)}:${String(d.len%60).padStart(2,'0')}</small>${st===3?CHECK:''}${i===calSel?RING:''}</button>`;
    else g+=`<button class="cd nx go" data-d="${i}" ${ro?'disabled':''}><b>${n}</b><span class="dst">${st?'★'.repeat(st):''}</span></button>`});
   const s=(w-1)*7+6;g+=big?`<div class="cd off"><em>SAT</em><b>${s}</b><small class="trip">✈</small></div><div class="cd off"><em>SUN</em><b>${s+1}</b><small class="trip">${TRIP[w-1]}</small></div>`:`<div class="cd nx off"><b>${s}</b> <span class="trip">✈</span></div><div class="cd nx off"><b>${s+1}</b> <span class="trip">${TRIP[w-1]}</span></div>`}
- card('',`<div class="calp"><div class="calh"><i></i><i></i><i></i><i></i><i></i><i></i><b>WEEK ${cw}</b></div><div class="calg">${g}</div></div>`,ro?'':'Start '+(cur.week>1?cur.full.split(' · ')[1]:cur.full),()=>start(calSel));
+ card('',`<div class="calp"><div class="calh"><i></i><i></i><i></i><i></i><i></i><i></i><b>WEEK ${cw}</b>${ro?'':`<button id="bcpu">${cpuLbl()}</button>`}</div><div class="calg">${g}</div></div>`,ro?'':'Start '+(cur.week>1?cur.full.split(' · ')[1]:cur.full),()=>start(calSel));
  $('card').classList.add('calc');if(ro)return;bcast({t:'cal'});
  document.querySelectorAll('.cd[data-d]').forEach(b=>b.onclick=()=>{ac();const i=+b.dataset.d;if(i===calSel){$('card').hidden=true;start(i)}else{calSel=i;drawCal()}})}
 $('skip').onclick=()=>{if(G.running&&NET.role!=='client')endShift(true)};
@@ -884,6 +886,7 @@ function step(dt){if(!G.running)return;if(G.pre>-3){G.pre-=dt;if(G.pre>0){$('tm'
   for(const l of o.lines)Object.assign(l,{pk:0,bad:0,by:null,q:[],cur:null,st:[]});o.state='new';G.faxPile.push(o);const c=G.cust.find(c=>c.o===o);if(c)c.pat=c.max;faxT=1.2;fxAll('fax')}
  {const T=G.tray,b=T.b,l=b&&b.order?trayLine(b):null;if(l&&l.pk<l.n&&T.pile.length<18&&G.players.some(q=>q.pour&&!q.hands&&!(q.lock>0)&&nearT(q))){T.acc+=dt*8;while(T.acc>=1){T.acc--;T.pile.push(((T.seq++)<<1)|(Math.random()<D.odd?1:0));play('tick')}}else T.acc=0}
  if(D.cold!=null)for(const bag of G.cub)if(bag&&bag.cold&&!bag.spoiled){bag.warm+=dt;if(bag.warm>D.warm){bag.spoiled=true;spoilLook(bag);G.stats.spoiled=(G.stats.spoiled||0)+1;addGold(-8,'A cold bag spoiled');if(bag.o.state==='bagged')remake(bag.o)}}
+ for(const q of G.players)if(q.cpu)cpuStep(q,dt);
  if(G.brow.length)stepBrow(dt);
  if(G.boss){const B=G.boss,tx=B.st==='go'?BAYX(B.m):7.35,tz=B.st==='go'?-4.4:2.5,dx=tx-pal.position.x,dz=tz-pal.position.z,L=Math.hypot(dx,dz);
   if(L>.08){const sp=Math.min(3.2*dt,L);pal.position.x+=dx/L*sp;pal.position.z+=dz/L*sp;pal.rotation.y=Math.atan2(dx,dz);pal.userData.speed=1}
@@ -923,6 +926,63 @@ function offerFive(pl){if(!G.running||pl.lock>0)return;const a=avatar(pl.id).pos
 function stepFive(dt){for(const pl of G.players)if(pl.offerT>0)pl.offerT-=dt}
 function five(){if(!G.running)return;const m=me();if(!m)return;if(atTray()){if(NET.role==='client')NET.send({t:'flick'});else{ACT=m.id;flick(m);ACT=null}return}if(NET.role==='client'){NET.send({t:'offer'});return}ACT=m.id;offerFive(m);ACT=null}
 // ================= co-op =================
+// ================= CPU players (test helper): host-side stand-ins that walk the floor and do the jobs =================
+const cpuN=()=>G.players.filter(q=>q.cpu).length;
+function setCpu(n){n=Math.max(0,Math.min(n,4-(G.players.length-cpuN())));while(cpuN()<n){const id=addPlayer();G.players.find(q=>q.id===id).cpu=true}while(cpuN()>n)dropPlayer(G.players.filter(q=>q.cpu).pop().id)}
+const cpuLbl=()=>'CPU players: '+cpuN();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#bcpu');if(!b)return;ac();const mx=4-(G.players.length-cpuN());setCpu(cpuN()>=mx?0:cpuN()+1);b.textContent=cpuLbl()});
+function cpuNeed(b){const o=b.order,out=[];for(const l of o.lines){if(l.x)continue;
+  if(l.f==='box'){const have=l.pk+(l.cur?l.cur.n:0)+l.q.reduce((a,s)=>a+s.n,0)+b.boxes.filter(m=>m===l.m).length*SIZE[l.m];if(have<l.n)out.push(l.m===D.cold?['fridge',0]:['bay',l.m])}
+  else if(l.f==='bot'){if(l.pk!==l.n&&!b.bots.includes(l.m))out.push(['bot',D.bots.indexOf(l.m)])}
+  else{const v=b.items.find(v=>v%10===l.m);if(v==null||(v<10&&G.faultyOn.includes(l.m)))out.push(['item',l.m])}}return out}
+function cpuThink(pl){const h=pl.hands,busy=new Set(G.players.filter(q=>q!==pl&&q.cpu&&q.c&&q.c.task).map(q=>q.c.task.key)),ok=k=>!busy.has(k);
+ const at=(t,i)=>IP.find(p=>p.t===t&&p.i===i&&!p.back),T=(key,t,i,run,d=.4)=>{const p=at(t,i);return{key,x:p.x,z:p.z,fx:p.fx,fz:p.fz,d,run}},
+  U=(t,i,key,d)=>T(key||t+i,t,i,()=>doUse(at(t,i),pl),d),A=(t,i,key,d)=>T(key||t+i,t,i,()=>doAlt(pl),d),others=(t,i)=>atSpot(t,i).some(q=>q!==pl);
+ if(!h){
+  if(D.thief){const t=G.brow.find(b=>b.took&&b.st!=='out');if(t&&ok('thief'))return{key:'thief',x:t.mesh.position.x,z:t.mesh.position.z-.6,fx:t.mesh.position.x,fz:t.mesh.position.z,d:.3,run:()=>doAlt(pl)}}
+  {const c=G.cust.find(c=>c.want&&c.state==='wait'&&ok('want'+c.o.id)&&!G.players.some(q=>q.hands&&q.hands.type==='item'&&q.hands.m===c.want.k));if(c)return U('item',c.want.k,'want'+c.o.id)}
+  for(const c of G.cust){if(c.state!=='wait'||c.pt<0||c.rx||!ok('c'+c.o.id))continue;let k=G.cub.findIndex(b=>b&&b.o===c.o&&!b.spoiled);if(k>=0)return U('cub',k,'c'+c.o.id);k=G.fridge.findIndex(b=>b&&b.o===c.o);if(k>=0)return U('fridge',k,'c'+c.o.id)}
+  if((G.jr.door||G.crates.length)&&ok('door0'))return U('door',0);
+  {const k=G.cub.findIndex(b=>b&&b.spoiled);if(k>=0&&ok('sp'))return U('cub',k,'sp')}
+  for(let i=0;i<2;i++){const b=G.bench[i];if(!b||!b.order||!ok('bench'+i)||others('bench',i))continue;
+   return T('bench'+i,'bench',i,()=>{const l=benchLine(b,pl),s=l&&l.cur;if(l&&!orderDone(b)&&(s.whole||s.bad||s.pills.some(x=>x!=='ok')||s.m!==l.m))doAlt(pl);else doUse(at('bench',i),pl)},.6)}
+  if(G.tray.b&&G.tray.b.order&&ok('tray0')&&!others('tray',0))return T('tray0','tray',0,()=>{const b=G.tray.b,l=b&&trayLine(b);if(!b)return;if(l&&l.pk<l.n){const P=G.tray.pile;if(!P.length){pl.pour=true;pl.c.pt=Math.min(1.2,.3+(l.n-l.pk)*.12);return}if(P[0]&1){flick(pl);return}const w=P.findIndex(v=>v&1),mx=Math.min(l.n-l.pk,w<0?P.length:w);sweep(pl,Math.max(...D.sweeps.filter(k=>k<=mx)));return}sweep(pl,1)},.4);
+  for(const c of G.cust){if(c.state!=='wait'||c.pt<0||!c.rx||!ok('c'+c.o.id))continue;if(badRx(c.o))return A('pt',c.pt,'c'+c.o.id,.7);if(baskets.some(b=>b.color==='red'&&b.where==='pool'&&!b.off))return U('pt',c.pt,'c'+c.o.id)}
+  if(D.stock){const low=D.bays.find(i=>G.stock[i]<=2&&!G.onOrder[i]&&!G.tarp.includes(i)&&ok('ord'+i));if(low!=null)return A('bay',low,'ord'+low)}
+  if(G.bin>=6&&!(G.shredT>0)&&ok('bin0'))return U('bin',0);
+  if(G.bench.includes(null)){const k=G.rack.findIndex((b,k)=>b&&b.order&&ok('rack'+k)&&(!D.stock||!cpuNeed(b).some(n=>n[0]==='bay'&&G.stock[n[1]]<=0)));if(k>=0)return U('rack',k)}
+  return null}
+ const me='own'+pl.id;
+ if(h.type==='journal')return h.m===1?U('jr',0,me):U('bin',0,me);
+ if(h.type==='item'){const c=G.cust.find(c=>c.want&&c.want.k===h.m&&c.state==='wait');return !c?A('item',h.m,me):G.faultyOn.includes(h.m)&&!h.k?U('item',h.m,me):U('pt',c.pt,me)}
+ if(h.type==='tag')return U('fax',0,me);
+ if(h.type==='crate')return U('bay',h.m,me);
+ if(h.type==='bottle')return U('bot',D.bots.indexOf(h.m),me);
+ if(h.type==='boxes')return A(h.m===D.cold?'fridge':'bay',h.m===D.cold?0:h.m,me);
+ if(h.type==='bag'){const g=h.bag;if(g.spoiled)return U('door',0,me);const c=G.cust.find(c=>c.o===g.o&&c.state==='wait'&&c.pt>=0);if(c)return U('pt',c.pt,'c'+c.o.id);if(g.cold){const k=G.fridge.indexOf(null);if(k>=0)return U('fridge',k,me)}const k=G.cub.indexOf(null);return k>=0?U('cub',k,me):null}
+ const b=h.b,o=b.order;if(!o)return null;const back=()=>{const k=G.rack.indexOf(null);return k>=0?U('rack',k,me,1.5):null};
+ if(badRx(o))return U('bin',0,me);
+ if(o.lines.some(l=>!l.x&&l.f!=='item'&&G.recall.includes(l.m))){const m=b.boxes.find(x=>G.recall.includes(x));return m!=null?A(m===D.cold?'fridge':'bay',m===D.cold?0:m,me):U('fax',0,me)}
+ if(pairOf(o)){if(b.boxes.length){const m=b.boxes[0];return A(m===D.cold?'fridge':'bay',m===D.cold?0:m,me)}if(b.bots.length)return A('bot',D.bots.indexOf(b.bots[0]),me);return U('fax',0,me)}
+ const n=cpuNeed(b);if(n.length){const r=n.find(n=>n[0]!=='bay'||!D.stock||G.stock[n[1]]>0);return r?U(r[0],r[1],me,.3):back()}
+ const s=G.bench.findIndex((x,i)=>!x&&ok('put'+i));
+ if(b.boxes.length||o.lines.some(l=>l.f==='box'&&!l.x&&l.pk<l.n))return s>=0?U('bench',s,'put'+s):back();
+ if(o.lines.some(l=>l.f==='bot'&&!l.x&&l.pk!==l.n))return G.tray.b?null:U('tray',0,'putt');
+ return s>=0?U('bench',s,'put'+s):back()}
+function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:null,re:0,w:0,path:null});a.userData.speed=0;
+ if(c.pt>0){c.pt-=dt;if(c.pt<=0)pl.pour=false}
+ if(pl.lock>0||c.pt>0||G.pre>0)return;
+ if(!pl.hands&&!(pl.offerT>0)&&G.players.some(q=>q!==pl&&!q.cpu&&!q.hands&&q.offerT>0&&Math.hypot(avatar(q.id).position.x-P.x,avatar(q.id).position.z-P.z)<1.4)){offerFive(pl);ACT=null;return}
+ c.re-=dt;if(!c.task||c.re<=0){c.re=.35;const t=cpuThink(pl);if(!t||!c.task||t.key!==c.task.key||t.x!==c.task.x||t.z!==c.task.z){c.w=0;c.path=null}c.task=t}
+ const t=c.task;if(!t)return;
+ if(Math.hypot(t.x-P.x,t.z-P.z)>.14){if(!c.path)c.path=findPath(t.x,t.z,P);const w=c.path[0];if(!w){c.path=null;P.x=t.x;P.z=t.z;return}const dx=w[0]-P.x,dz=w[1]-P.z,L=Math.hypot(dx,dz),sp=3.3*dt;
+  if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
+  if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
+ a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);c.w+=dt;if(c.w>=t.d){c.w=0;c.task=null;t.run();ACT=null}}
+const BUILD='Dec 21, 10:37 PM';
+function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
+function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
 const NET={role:'solo',conns:{},send(){}};
 function bcast(o){for(const k in NET.conns)try{NET.conns[k].send(o)}catch(e){}}
 const BC=new URLSearchParams(location.search).get('bc');
@@ -938,7 +998,7 @@ function hostStart(cb,tries=0){NET.role='host';
   const t=setTimeout(()=>{if(!ok){try{c.end(true)}catch(e){}tryB(bi+1)}},7000);
   c.on('connect',()=>{c.subscribe(T+'/h');if(!ok){ok=true;clearTimeout(t);cb(code)}});c.on('error',()=>{});
   c.on('message',(tp,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}const k=m&&m.k;if(typeof k!=='string')return;
-   if(m.t==='join'){if(ids[k]==null){if(G.players.length>=4)return;const id=addPlayer();ids[k]=id;NET.conns[id]={send:o=>{if(c.connected)c.publish(T+'/c/'+k,JSON.stringify(o))}}}seen[k]=performance.now();NET.conns[ids[k]].send({t:'hi',id:ids[k]});return}
+   if(m.t==='join'){if(ids[k]==null){if(G.players.length>=4){if(!cpuN())return;setCpu(cpuN()-1)}const id=addPlayer();ids[k]=id;NET.conns[id]={send:o=>{if(c.connected)c.publish(T+'/c/'+k,JSON.stringify(o))}}}seen[k]=performance.now();NET.conns[ids[k]].send({t:'hi',id:ids[k]});return}
    if(ids[k]==null)return;seen[k]=performance.now();if(m.t==='bye'){dropPlayer(ids[k]);delete ids[k];return}onHostMsg(ids[k],m)});
   setInterval(()=>{const now=performance.now();for(const k in ids)if(now-seen[k]>15000){dropPlayer(ids[k]);delete ids[k]}},3000)};
  tryB(0)}
@@ -965,7 +1025,7 @@ function snapshot(){const T=G.tray,live=new Set;for(const b of baskets)if(b.orde
  bags:G.allBags.filter(b=>b.where!=='gone').map(b=>({id:b.id,o:b.o.id,w:b.where,s:b.slot,h:b.holder,c:b.cold?1:0,sp:b.spoiled?1:0,sk:b.stk||[]})),
  cust:G.cust.map(c=>({o:c.o.id,x:+c.mesh.position.x.toFixed(2),z:+c.mesh.position.z.toFixed(2),r:+c.mesh.rotation.y.toFixed(2),sp:c.mesh.userData.speed,pat:+c.pat.toFixed(1),max:c.max,st:c.state,pt:c.pt,rx:c.rx,ak:c.ask?c.ask.m:-1,wn:c.want?c.want.k:-1})),
  brow:G.brow.map(b=>({id:b.id,x:+b.mesh.position.x.toFixed(2),z:+b.mesh.position.z.toFixed(2),r:+b.mesh.rotation.y.toFixed(2),sp:b.mesh.userData.speed,st:b.st,sus:b.sus?1:0,g:b.took?1:0,look:b.look})),
- players:G.players.map(p=>{const a=avatar(p.id);return{id:p.id,x:+a.position.x.toFixed(2),z:+a.position.z.toFixed(2),r:+a.rotation.y.toFixed(2),sp:a.userData.speed,lock:p.lock,sit:p.sit>0,off:p.offerT>0,note:p.noteT>0?p.note:'',hands:sHand(p.hands)}})}}
+ players:G.players.map(p=>{const a=avatar(p.id);return{id:p.id,x:+a.position.x.toFixed(2),z:+a.position.z.toFixed(2),r:+a.rotation.y.toFixed(2),sp:a.userData.speed,lock:p.lock,cpu:p.cpu?1:0,sit:p.sit>0,off:p.offerT>0,note:p.noteT>0?p.note:'',hands:sHand(p.hands)}})}}
 const ORD={},BAGS={},CUST={},BROW={},sig={};
 function hydrate(s){if(s.day!==DAY)applyDay(s.day);G.len=s.len;G.running=s.run;G.t=s.time;G.pre=s.pre;G.bin=s.bin;G.faxPile={length:s.fax};G.stats=s.stats;G.shredT=s.shred;if(G.gold!==s.gold){G.gold=s.gold;$('gold').textContent=s.gold}
  G.stock=s.stk;G.onOrder=s.oo;G.crates=s.cr;G.recall=s.rc;G.stolen=s.so;G.faultyOn=s.fo;G.jr=s.jr;G.tarp=s.tp;G.appr=s.ap;G.faxMsgT=s.fm;pal.position.x=s.pal[0];pal.position.z=s.pal[1];pal.rotation.y=s.pal[2];pal.userData.speed=s.pal[3];G.boardT=s.brd;if(s.tray.p.length>G.tray.pile.length)play('tick');G.tray={b:s.tray.b>=0?baskets[s.tray.b]:null,pile:s.tray.p,m:s.tray.m,acc:0,seq:1};
@@ -978,7 +1038,7 @@ function hydrate(s){if(s.day!==DAY)applyDay(s.day);G.len=s.len;G.running=s.run;G
  for(const id in CUST)if(!cs[id]){S.remove(CUST[id].mesh);delete CUST[id]}
  const bs={};G.brow=s.brow.map(d=>{bs[d.id]=1;let b=BROW[d.id];if(!b){b=BROW[d.id]={id:d.id,mesh:chibi(LOOKS[d.look])};b.mesh.position.set(d.x,0,d.z)}if(d.g&&!b.took)b.mesh.userData.hf=.5;return Object.assign(b,{tx:d.x,tz:d.z,r:d.r,sp:d.sp,st:d.st,sus:d.sus,took:d.g})});
  for(const id in BROW)if(!bs[id]){S.remove(BROW[id].mesh);delete BROW[id]}
- const ps={};G.players=s.players.map(d=>{ps[d.id]=1;const a=avatar(d.id);if(!a.parent)S.add(a);const hb=d.hands&&d.hands.type==='bag'?BAGS[d.hands.bag]:null,hd=d.hands;return{id:d.id,tx:d.x,tz:d.z,r:d.r,sp:d.sp,lock:d.lock,sit:!!d.sit,off:!!d.off,note:d.note,noteT:d.note?1:0,hands:hd?(hd.type==='basket'?{type:'basket',b:baskets[hd.b]}:hd.type==='bag'?(hb?{type:'bag',bag:hb}:null):hd):null}});
+ const ps={};G.players=s.players.map(d=>{ps[d.id]=1;const a=avatar(d.id);if(!a.parent)S.add(a);const hb=d.hands&&d.hands.type==='bag'?BAGS[d.hands.bag]:null,hd=d.hands;return{id:d.id,tx:d.x,tz:d.z,r:d.r,sp:d.sp,cpu:!!d.cpu,lock:d.lock,sit:!!d.sit,off:!!d.off,note:d.note,noteT:d.note?1:0,hands:hd?(hd.type==='basket'?{type:'basket',b:baskets[hd.b]}:hd.type==='bag'?(hb?{type:'bag',bag:hb}:null):hd):null}});
  for(const id in avatars)if(!ps[id]&&+id!==ME)S.remove(avatars[id]);
  if(s.end&&!G.ended){G.ended=true;card(D.full+' done',`<div class="stars">${starStr(s.stars||0)}</div>`+statsHTML(s.stats,s.gold)+'<br><br>Waiting for the host','',()=>{})}
  if(s.run){G.ended=false;if(!$('card').hidden)$('card').hidden=true}}
@@ -989,13 +1049,13 @@ let netAcc=0;function netTick(dt){netAcc+=dt;if(netAcc<.1)return;netAcc=0;if(NET
 const nerr=t=>{const e=$('nerr');if(e)e.textContent=t};
 const showRoom=code=>{$('room').hidden=false;$('room').innerHTML='ROOM<b>'+code+'</b>'};
 function lobby(){card('',`<div class="logo"><span class="l1">Over the</span><span class="l2">Counter!</span><i class="cross"></i></div>
-<div class="tip" style="margin-bottom:6px"><b>TEST BUILD</b> · every day open</div><div class="how">${TOUCH?'Tap or drag to move. The big button changes with where you stand.':'WASD or click to move · <b>E</b> use · <b>Q</b> not OK / put back'}<br>Basket → shelf → bench → cubbies or counter. Pills must match their frame colour.</div>
+<div class="tip" style="margin-bottom:6px"><b>TEST BUILD</b> · ${BUILD} <button id="bref">↻ Refresh</button></div><div class="how">${TOUCH?'Tap or drag to move. The big button changes with where you stand.':'WASD or click to move · <b>E</b> use · <b>Q</b> not OK / put back'}<br>Basket → shelf → bench → cubbies or counter. Pills must match their frame colour.</div>
 <div><button id="bsolo">Play solo</button> <button id="bhost">Host a room</button> <span style="white-space:nowrap"><input id="jcode" inputmode="numeric" maxlength="5" placeholder="Room code" autocomplete="off"> <button id="bjoin">Join</button></span></div><div id="nerr"></div>${/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone?'<div class="tip">Full screen: Share → Add to Home Screen</div>':''}`,'',()=>{});
- $('card').classList.add('title');document.body.classList.add('intitle');$('bsolo').onclick=()=>{ac();calendar()};
- $('bhost').onclick=()=>{ac();nerr('Opening a room…');loadPeer().then(()=>hostStart((code,err)=>{if(!code){nerr('Could not open a room ('+err+')');NET.role='solo';return}showRoom(code);card('Room '+code,`On the other device, open this page, type <b>${code}</b> and press Join.<br><br>Everyone joins at this same test address (…/next/). Any network works.<br>Players here: <b id="pc">${G.players.length}</b>`,'Pick a day',calendar)})).catch(()=>nerr('Could not load the connection code'))};
+ $('card').classList.add('title');document.body.classList.add('intitle');$('bsolo').onclick=()=>{ac();calendar()};$('bref').onclick=refreshGame;checkBuild();
+ $('bhost').onclick=()=>{ac();nerr('Opening a room…');loadPeer().then(()=>hostStart((code,err)=>{if(!code){nerr('Could not open a room ('+err+')');NET.role='solo';return}showRoom(code);card('Room '+code,`On the other device, open this page, type <b>${code}</b> and press Join.<br><br>Everyone joins at this same test address (…/next/). Any network works.<br>Players here: <b id="pc">${G.players.length}</b> <button id="bcpu">${cpuLbl()}</button>`,'Pick a day',calendar)})).catch(()=>nerr('Could not load the connection code'))};
  $('bjoin').onclick=()=>{ac();const code=$('jcode').value.trim();if(!BC&&!/^\d{5}$/.test(code)){nerr('Type the 5-digit code');return}nerr('Joining…');loadPeer().then(()=>joinStart(code,(ok,err)=>{if(!ok){nerr(err==='no room'?'Could not find room '+code+'. Check the code with the host and try again.':'Could not join ('+err+')');NET.role='solo';ME=0;return}showRoom(code||BC);card('Joined room '+(code||BC),'Waiting for the host to start','',()=>{})})).catch(()=>nerr('Could not load the connection code'))}}
 applyDay(0);reset();lobby();
-window.__g={badRx,stick,answer,stkAns,stkOpts,sweep,flick,trayLine,benchLine,DAYS,step,doUse,doAlt,nearIP,labels,ctxBtn,snapshot,hydrate,orderDone,atSpot,STRIPS,ipOn,get cp(){return cpm},baskets,pick:i=>{$('card').hidden=true;start(i)},doFive,five,get D(){return D},get PROG(){return PROG},calendar,endShift,BAYG,SIZE,G:()=>G,use,alt,start,tp:(x,z)=>{you.position.set(x,0,z);path=[]},IP,get you(){return you},NET,me,get ME(){return ME},findPath,setPath:p=>{path=p},tap,cam};
+window.__g={setCpu,cpuThink,badRx,stick,answer,stkAns,stkOpts,sweep,flick,trayLine,benchLine,DAYS,step,doUse,doAlt,nearIP,labels,ctxBtn,snapshot,hydrate,orderDone,atSpot,STRIPS,ipOn,get cp(){return cpm},baskets,pick:i=>{$('card').hidden=true;start(i)},doFive,five,get D(){return D},get PROG(){return PROG},calendar,endShift,BAYG,SIZE,G:()=>G,use,alt,start,tp:(x,z)=>{you.position.set(x,0,z);path=[]},IP,get you(){return you},NET,me,get ME(){return ME},findPath,setPath:p=>{path=p},tap,cam};
 requestAnimationFrame(frame);
 </script>
 </body>
