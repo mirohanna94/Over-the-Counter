@@ -215,8 +215,8 @@ DAYS.push(
  {...WX,week:3,name:'W3 Wed',stk:1,pAsk:.3,full:'Week 3 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.3,multi:.6,sweeps:[1,2,3],bare:true,gap:16,pre:65,wk:110,recallAt:[[50,4]]},
  {...WX,week:4,name:'W4 Wed',stk:3,pAsk:.4,full:'Week 4 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.45,sweeps:[1,2,3],bare:true,gap:17,pre:70,wk:115,cold:12,warm:22,items:true,pItem:.35,thief:[[20,0],[55,1],[95,1],[130,0],[165,1]]},
  {...WX,week:5,name:'W5 Wed',stk:3,pAsk:.4,full:'Week 5 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.45,sweeps:[1,2,3,5],bare:true,gap:18,pre:72,wk:118,newClinic:[70,3],cold:12,warm:22,items:true,pItem:.4,thief:[[75,1],[150,0]],clin:true,fkFrom:25,faulty:[[45,0]],dud:.3,recallAt:[[95,3]]});
-DAYS.push({...WX,week:6,name:'W6 Wed',stk:3,pAsk:.4,full:'Week 6 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.75,sweeps:[1,2,3,5],bare:true,gap:19,pre:74,wk:120,cp:'cp6',cold:12,warm:22,items:true,pItem:.25,thief:[[100,1]],clin:true,fkFrom:20,appr:[0,1,2,3],pairs:[[1,5],[3,14]],pairsOld:[[0,2]]});
-const JR=[['T','#8fc3ee'],['W','#f6c64a']];
+DAYS.push({...WX,week:6,name:'W6 Wed',stk:3,pAsk:.4,full:'Week 6 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.75,sweeps:[1,2,3,5],bare:true,gap:19,pre:74,wk:120,jl:2,cold:12,warm:22,items:true,pItem:.25,thief:[[100,1]],clin:true,fkFrom:20,appr:[0,1,2,3],pairs:[[1,5],[3,14]],pairsOld:[[2,6]]});
+const JDAY=[['M','#e3574f'],['T','#8fc3ee'],['W','#f6c64a'],['TH','#b9a2e6'],['F','#5cbf7a']],JR=[JDAY[1],JDAY[2]]; // [yesterday's issue, today's issue]
 {const W2={...WX,week:2,multi:0,sweeps:[1,2],pBot:0,bots:null,bays:[0,1,2,3,4,5,6,7,8,9,10,11]},B4={bots:[13,14,15,16]};
 DAYS.push({...W2,name:'W2 Mon',full:'Week 2 · Monday',len:150,gap:12,pre:55,wk:95,cp:'cp2m',recallAt:[[45,3]],tarp:true,stock:[6,5,6,4,6,5,6,6,4,6,5,6]},
  {...W2,name:'W2 Tue',full:'Week 2 · Tuesday',len:165,gap:11.5,pre:55,wk:95,recallAt:[[40,5]],stock:[4,3,5,6,3,2,4,5,3,4,2,4]},
@@ -245,8 +245,8 @@ function makeSched2(d,di,n){const f=1+.7*Math.max(0,n-2),r=rng(500+di*31),pick=a
   if(d.cold!=null&&k%(d.coldN||5)===2){lines=[{m:d.cold,f:'box',n:SIZE[d.cold]}];if(d.coldMix)lines.push(box())}
   else{const x=r(),nl=x<(d.multi3||0)?3:x<d.multi?2:1;for(let i=0;i<nl;i++){let l,g=0;do{l=r()<d.pBot&&(nl===1||d.mix!==false)?bot():box()}while(lines.some(x=>x.m===l.m)&&++g<6);lines.push(l)}
    if(d.items&&r()<d.pItem)lines.push({m:d.faulty&&r()<.6?pick(d.faulty)[1]:Math.floor(r()*4),f:'item',n:1})}
-  if(d.pairs){const mk=m=>d.bots.includes(m)?{m,f:'bot',n:pick(d.counts)}:{m,f:'box',n:SIZE[m]};if(k%3===1)lines=d.pairs[(k/3|0)%d.pairs.length].map(mk);else if(k===3)lines=d.pairsOld[0].map(mk)}
-  let fk=0;if(d.clin&&(!d.fkT||d.fkT.includes(type))&&t>(d.stolenAt?d.stolenAt[0][0]:d.fkFrom)+4){if(!fkd[type]){fkd[type]=1;fk=1}else if(r()<.12)fk=1}
+  if(d.pairs){const mk=m=>d.bots.includes(m)?{m,f:'bot',n:pick(d.counts)}:{m,f:'box',n:SIZE[m]};if(k%3===1){lines=d.pairs[(k/3|0)%d.pairs.length].map(mk);if(r()<(d.multi3||0)){const all=d.pairs.flat(),m=d.bays.find((x,i)=>i>=k%5&&!all.includes(x)&&x!==d.cold);lines.push({m,f:'box',n:SIZE[m]})}}else if(k===3&&d.pairsOld)lines=d.pairsOld[0].map(mk)}
+  let fk=0;const isP=d.pairs&&(k%3===1||(k===3&&d.pairsOld));if(!isP&&d.clin&&(!d.fkT||d.fkT.includes(type))&&t>(d.stolenAt?d.stolenAt[0][0]:d.fkFrom)+4){if(!fkd[type]){fkd[type]=1;fk=1}else if(r()<(d.pairs?.04:.12))fk=1}
   out.push([+t.toFixed(1),type,people[k%people.length],lines,fk]);t+=step*(1+.3*(lines.length-1))*(type==='walk'&&t>preEnd?1.6:1);k++}
  return out}
 // ================= three setup =================
@@ -355,7 +355,7 @@ function propFor(h){const g=new THREE.Group(),c=h.type==='journal'?JR[h.m][1]:h.
  else if(h.type==='tag'){bx(.3,.2,.03,c,0,.16,0,{o:.012},g);bx(.03,.2,.035,'#fffdf7',-.07,.16,0,{out:false},g)}
  else if(h.type==='crate'){bx(.6,.42,.5,'#c9a06a',0,.21,.08,{},g);bx(.62,.14,.52,c,0,.26,.08,{out:false},g)}
  else bx(.2,.34,.2,c,0,.17,0,{o:.012},g);return g}
-function propSync(a,h){const k=h&&h.type!=='basket'&&h.type!=='bag'?h.type+h.m+'|'+(h.k||0):'';if(a.userData.pk===k)return;a.userData.pk=k;if(a.userData.prop)a.remove(a.userData.prop);a.userData.prop=null;if(k){const g=propFor(h);g.position.set(0,.5,.44);a.add(g);a.userData.prop=g}}
+function propSync(a,h){const k=h&&h.type!=='basket'&&h.type!=='bag'?h.type+h.m+(h.type==='journal'?JR[h.m][0]:'')+'|'+(h.k||0):'';if(a.userData.pk===k)return;a.userData.pk=k;if(a.userData.prop)a.remove(a.userData.prop);a.userData.prop=null;if(k){const g=propFor(h);g.position.set(0,.5,.44);a.add(g);a.userData.prop=g}}
 
 // ================= chibi =================
 function chibi(o){SOFT=true;const g=new THREE.Group(),body=new THREE.Group();g.add(body);const top=o.coat?'#fffdf7':o.top;
@@ -420,7 +420,7 @@ function reset(){for(const b of baskets){b.mesh.removeFromParent();Object.assign
  const n=G?G.players.length:1,SC_=D.week>1?makeSched2(D,DAY,n):makeSched(D,DAY,n).map(e=>[e[0],e[1],e[2],[{m:e[3],f:'box',n:e[4]*SIZE[e[3]]}],0]);
  const ev=[];for(const[k,key]of[['recall','recallAt'],['stolen','stolenAt'],['faulty','faulty'],['thief','thief']])for(const e of D[key]||[])ev.push([e[0],k,e[1]]);ev.sort((a,b)=>a[0]-b[0]);
  G={t:0,pre:D.cp?8.5:-9,running:false,ended:false,gold:0,defer:0,orders:[],faxPile:[],bin:0,shredT:0,players:(G?G.players:[{id:0}]).map(p=>({id:p.id,cpu:p.cpu,hands:null,lock:0})),rack:Array(5).fill(null),bench:[null,null],cub:Array(6).fill(null),fridge:[null,null],cust:[],brow:[],allBags:[],sched:SC_,ev,
-  stock:D.stock?D.stock.slice():null,onOrder:Array(12).fill(0),deliv:[],crates:[],recall:[],stolen:[],faultyOn:[],boardT:0,tray:{b:null,pile:[],acc:0,seq:1},jr:{door:!!D.pairs,stand:0},back:[],tarp:[],boss:null,recT:{},stolT:{},appr:(D.appr||[0,1,2]).slice(),faxMsgT:0,
+  stock:D.stock?D.stock.slice():null,onOrder:Array(12).fill(0),deliv:[],crates:[],recall:[],stolen:[],faultyOn:[],boardT:0,tray:{b:null,pile:[],acc:0,seq:1},jr:{door:!!D.pairsOld,stand:D.pairsOld?0:1},back:[],tarp:[],boss:null,recT:{},stolT:{},appr:(D.appr||[0,1,2]).slice(),faxMsgT:0,
   stars:[.3,.55,.78].map(x=>Math.round(x*SC_.reduce((a,e)=>a+8+6*e[3].length,0))),len:D.len,stats:{done:0,wrong:0,left:0,caught:0,missed:0}};
  you.position.set(0,0,1.4);you.rotation.y=0;path=[];pending=null;$('gold').textContent='0';cpm.visible=false;pal.position.set(7.35,0,2.5);pal.rotation.y=0;pal.userData.speed=0}
 const me=()=>G.players.find(p=>p.id===ME);
@@ -432,7 +432,7 @@ function place(b,where,slot=-1,holder=-1){b.where=where;b.slot=slot;b.holder=hol
  fillBasket(b)}
 function placeBag(bg,where,slot=-1,holder=-1){bg.where=where;bg.slot=slot;bg.holder=holder;const m=bg.mesh;m.removeFromParent();if(where==='hand'){avatar(holder).add(m);m.position.set(0,.42,.42);m.rotation.set(0,0,0)}else if(where==='cub'){S.add(m);m.position.set(CUBX(slot),.5,-1.3);m.rotation.set(0,0,0)}else if(where==='fridge'){S.add(m);m.position.set(7.45,1.03,FRZ(slot));m.rotation.set(0,-Math.PI/2,0)}}
 const freeBasket=color=>baskets.find(b=>b.color===color&&b.where==='pool'&&!b.off);
-function applyDay(i){DAY=i;D=DAYS[i];BAYG.forEach((b,k)=>{const on=D.bays.includes(k);b.sg.visible=on;b.sgb.visible=!!(D.bots&&D.bots.includes(k))});$('dn').textContent=(D.week>1?D.name:D.full).toUpperCase();$('hint').style.visibility=D.hints?'visible':'hidden';binM.visible=D.bin;
+function applyDay(i){DAY=i;D=DAYS[i];if(D.pairs){JR[1]=JDAY[D.jl];JR[0]=JDAY[Math.max(0,D.jl-1)];JRM.userData.s=null;JDM.material=M(JR[1][1])}BAYG.forEach((b,k)=>{const on=D.bays.includes(k);b.sg.visible=on;b.sgb.visible=!!(D.bots&&D.bots.includes(k))});$('dn').textContent=(D.week>1?D.name:D.full).toUpperCase();$('hint').style.visibility=D.hints?'visible':'hidden';binM.visible=D.bin;
  BOTM.forEach((g,k)=>{const m=D.bots?D.bots[k]:null;g.visible=m!=null;if(m!=null)g.userData.b.material=M(MEDS[m][2])});ITM.forEach(g=>g.visible=!!D.items)}
 // ================= orders & customers =================
 function spawn(ev){const[,type,pi,ls,cr]=ev,p=PEOPLE[pi];const o={id:++uid,t0:G.t,type,first:p[0],last:p[1],name:p[0]+' '+p[1],ini:p[0][0]+'.'+p[1][0]+'.',lines:ls.map(l=>({m:l.m,f:l.f,n:l.n,x:false,pk:0,bad:0,by:null,q:[],cur:null,st:[]})),state:'new',look:pi};
@@ -849,10 +849,15 @@ DAYS.push({...W5,name:'W5 Mon',full:'Week 5 · Monday',len:205,multi:.45,pItem:.
  {...W5,name:'W5 Tue',full:'Week 5 · Tuesday',len:210,multi:.45,pItem:.3,gap:17,pre:72,wk:118,fkFrom:15,thief:[[90,0],[150,1]]},
  {...W5,name:'W5 Thu',full:'Week 5 · Thursday',len:210,multi:.5,pItem:.4,pReq:.3,gap:17.5,pre:70,wk:115,appr:[0,1,2,3],fkFrom:15,faulty:[[0,0]],thief:[[60,1],[140,1]]},
  {...W5,name:'W5 Fri',full:'Week 5 · Friday',len:225,multi:.6,multi3:.25,coldMix:true,pItem:.45,pReq:.3,gap:15.5,pre:64,wk:108,rate:.38,appr:[0,1,2,3],fkFrom:20,faulty:[[0,0],[60,1]],recallAt:[[110,6]],stock:[2,3,2,3,2,2,3,2,2,3,2,2],thief:[[30,1],[100,0],[160,1]]})}
+{const W6={...WX,week:6,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,sweeps:[1,2,3,5],bare:true,cold:12,warm:22,items:true,clin:true,fkFrom:25,appr:[0,1,2,3],recallAt:[]};
+DAYS.push({...W6,name:'W6 Mon',full:'Week 6 · Monday',len:205,multi:.55,pItem:.2,gap:18.5,pre:74,wk:120,cp:'cp6',jl:0,pairs:[[0,10]]},
+ {...W6,name:'W6 Tue',full:'Week 6 · Tuesday',len:210,multi:.6,pItem:.25,gap:18.5,pre:74,wk:120,jl:1,pairs:[[2,6]],pairsOld:[[0,10]],thief:[[130,1]]},
+ {...W6,name:'W6 Thu',full:'Week 6 · Thursday',len:215,multi:.7,pItem:.25,gap:17,pre:70,wk:115,jl:3,pairs:[[0,6],[9,15]],pairsOld:[[1,5],[3,14]],recallAt:[[90,4]],thief:[[60,0],[140,1]]},
+ {...W6,name:'W6 Fri',full:'Week 6 · Friday',len:230,multi:.75,multi3:.4,coldMix:true,pItem:.3,pReq:.25,gap:16,pre:66,wk:110,rate:.38,jl:4,pairs:[[4,10],[2,13]],pairsOld:[[0,6],[9,15]],faulty:[[50,0]],dud:.3,stock:[2,3,2,3,2,2,3,2,2,3,2,2],thief:[[40,1],[110,0],[170,1]]})}
 // overall difficulty: 1 = original numbers. 0.86 = about 14% easier (slower orders, longer patience, fewer faults)
 const STICKERS=false; // counselling stickers are built but set aside; true brings them back
 const EASE=.86;for(const d of DAYS){if(!STICKERS){d.stk=0;d.pAsk=0}d.gap/=EASE;d.pre/=EASE;d.wk/=EASE;if(d.rate)d.rate*=EASE;if(d.warm)d.warm/=EASE;if(d.pAsk)d.pAsk*=EASE}
-const WK={1:[0,1,2,3,4],2:[10,11,5,12,13],3:[14,15,6,16,17],4:[18,19,7,20,21],5:[22,23,8,24,25],6:[-1,-1,9,-1,-1]};
+const WK={1:[0,1,2,3,4],2:[10,11,5,12,13],3:[14,15,6,16,17],4:[18,19,7,20,21],5:[22,23,8,24,25],6:[26,27,9,28,29]};
 // STAND-IN: Chill Pill's weekend trips. Placeholder doodles, to be replaced with drawn ones.
 const TRIP=['🌴','🏔️','🗼','🎿','🏖️','🎡'];
 function calendar(sel){if(typeof sel==='number'&&sel>=0)calSel=sel;drawCal()}
@@ -882,7 +887,7 @@ function step(dt){if(!G.running)return;if(G.pre>-3){G.pre-=dt;if(G.pre>0){$('tm'
  while(G.ev.length&&G.ev[0][0]<=G.t){const[,k,v]=G.ev.shift();if(k==='recall'){G.recall.push(v);G.recT[v]=G.t;G.boardT=8;fxAll('fax');if(D.tarp)G.boss={m:v,st:'go'}}else if(k==='stolen'){G.stolen.push(v);G.stolT[v]=G.t;G.boardT=8;fxAll('fax')}else if(k==='open'){G.appr.push(v.cl);G.faxMsgT=11;faxT=1.2;fxAll('fax');if(v.state==='void')remake(v)}else if(k==='faulty'){G.faultyOn.push(v);G.boardT=8;fxAll('bell')}
   else if(k==='thief'){const id=++uid,m=chibi(LOOKS[(id*3+2)%LOOKS.length]);m.position.set(7.6,0,4.6);G.brow.push({id,mesh:m,look:(id*3+2)%LOOKS.length,k:id%4,st:'in',t:0,sus:!!v,steal:!!v&&Math.random()<.5,took:false})}}
  if(G.boardT>0)G.boardT-=dt;if(G.faxMsgT>0)G.faxMsgT-=dt;
- for(const r of G.back)if(!r.done&&G.t>=r.t){r.done=1;const o=r.o;if(r.swap){const pr=pairOf(o),l=o.lines.find(l=>l.m===pr[1]),used=o.lines.map(l=>l.m),bad=D.pairs.flat().concat(D.pairsOld.flat()),m=D.bays.find(x=>!used.includes(x)&&!bad.includes(x)&&x!==D.cold);Object.assign(l,{m,f:'box',n:SIZE[m]});o.thanks=true}
+ for(const r of G.back)if(!r.done&&G.t>=r.t){r.done=1;const o=r.o;if(r.swap){const pr=pairOf(o),l=o.lines.find(l=>l.m===pr[1]),used=o.lines.map(l=>l.m),bad=D.pairs.flat().concat((D.pairsOld||[]).flat()),m=D.bays.find(x=>!used.includes(x)&&!bad.includes(x)&&x!==D.cold);Object.assign(l,{m,f:'box',n:SIZE[m]});o.thanks=true}
   for(const l of o.lines)Object.assign(l,{pk:0,bad:0,by:null,q:[],cur:null,st:[]});o.state='new';G.faxPile.push(o);const c=G.cust.find(c=>c.o===o);if(c)c.pat=c.max;faxT=1.2;fxAll('fax')}
  {const T=G.tray,b=T.b,l=b&&b.order?trayLine(b):null;if(l&&l.pk<l.n&&T.pile.length<18&&G.players.some(q=>q.pour&&!q.hands&&!(q.lock>0)&&nearT(q))){T.acc+=dt*8;while(T.acc>=1){T.acc--;T.pile.push(((T.seq++)<<1)|(Math.random()<D.odd?1:0));play('tick')}}else T.acc=0}
  if(D.cold!=null)for(const bag of G.cub)if(bag&&bag.cold&&!bag.spoiled){bag.warm+=dt;if(bag.warm>D.warm){bag.spoiled=true;spoilLook(bag);G.stats.spoiled=(G.stats.spoiled||0)+1;addGold(-8,'A cold bag spoiled');if(bag.o.state==='bagged')remake(bag.o)}}
@@ -979,7 +984,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);c.w+=dt;if(c.w>=t.d){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 21, 10:49 PM';
+const BUILD='Dec 22, 9:06 AM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
