@@ -645,7 +645,6 @@ function handOver(c,bag,pl){bag.mesh.removeFromParent();bag.where='gone';pl.hand
  if(!bag.correct){G.stats.wrong++;addGold(-D.wrong,'Wrong medicine in the bag');c.o.state='lost';leave(c);return}
  let g=12+6*(c.o.lines.filter(l=>!l.x).length-1)+Math.max(0,Math.round(c.pat/c.max*5)),msg=c.o.name;if(bag.missed){g-=6;G.stats.missed++;msg+=' · bad strip slipped through'}
  if(bag.odd){g-=5;G.stats.odd=(G.stats.odd||0)+bag.odd;msg+=' · odd pill in the bottle'}if(bag.spill&&bag.spill.length){const x=bag.spill.reduce((a,v)=>a+(v>1?8:3),0);g-=x;G.stats.over=(G.stats.over||0)+bag.spill.length;msg+=' · overfilled'}if(bag.dud){g-=6;G.stats.dud=(G.stats.dud||0)+bag.dud;msg+=' · bad front-shop item'}
- if(bag.cold&&bag.warm>4){g-=4;G.stats.warmed=(G.stats.warmed||0)+1;msg+=' · left out of the fridge'}
  if(pairOf(c.o)){G.stats.wrong++;G.stats.pairOut=(G.stats.pairOut||0)+1;addGold(-D.wrong,'Risky pair handed out');c.o.state='lost';leave(c);return}
  if(c.o.thanks){g+=4;msg+=' · grateful'}
  if(beat(c.o)){}else if(badRx(c.o)){G.stats.fakeOut=(G.stats.fakeOut||0)+1;G.defer-=15}
@@ -915,7 +914,7 @@ function drawCal(ro){const cw=DAYS[calSel].week,NM=['MON','TUE','WED','THU','FRI
  $('card').classList.add('calc');if(ro)return;bcast({t:'cal'});
  document.querySelectorAll('.cd[data-d]').forEach(b=>b.onclick=()=>{ac();const i=+b.dataset.d;if(i===calSel){$('card').hidden=true;start(i)}else{calSel=i;drawCal()}})}
 $('skip').onclick=()=>{if(G.running&&NET.role!=='client')endShift(true)};
-const statsHTML=(s,g)=>{const L=[['Orders handed out',s.done,1],['Wrong bags',s.wrong,1],['Customers who left',s.left,1],['Bad strips or pills caught',s.caught,1],['Bad strips missed',s.missed,1],['Good ones thrown out',s.wasted||0,1],['Recalled lines sent back',s.struck],['Recalled medicine handed out',s.recalled],['Odd pills in bottles',s.odd],['Cold bags spoiled',s.spoiled],['Cold bags left out',s.warmed],['Shoplifters stopped',s.nabbed],['Shoplifters missed',s.stolen],['Innocent shoppers accused',s.huff],['Forgeries refused',s.refOK],['Real prescriptions refused',s.refBad],['Forgeries filled',s.fakeOut],['Liquids overfilled',s.over],['Bad front-shop items caught',s.dudCaught],['Bad front-shop items handed out',s.dud],['Counter requests found',s.req],['Right stickers',s.adv],['Wrong stickers',s.advBad],['Risky pairs sent back',s.pairs],['Safe orders sent back',s.pairBad],['Risky pairs handed out',s.pairOut]];
+const statsHTML=(s,g)=>{const L=[['Orders handed out',s.done,1],['Wrong bags',s.wrong,1],['Customers who left',s.left,1],['Bad strips or pills caught',s.caught,1],['Bad strips missed',s.missed,1],['Good ones thrown out',s.wasted||0,1],['Recalled lines sent back',s.struck],['Recalled medicine handed out',s.recalled],['Odd pills in bottles',s.odd],['Cold bags spoiled',s.spoiled],['Shoplifters stopped',s.nabbed],['Shoplifters missed',s.stolen],['Innocent shoppers accused',s.huff],['Forgeries refused',s.refOK],['Real prescriptions refused',s.refBad],['Forgeries filled',s.fakeOut],['Liquids overfilled',s.over],['Bad front-shop items caught',s.dudCaught],['Bad front-shop items handed out',s.dud],['Counter requests found',s.req],['Right stickers',s.adv],['Wrong stickers',s.advBad],['Risky pairs sent back',s.pairs],['Safe orders sent back',s.pairBad],['Risky pairs handed out',s.pairOut]];
  return L.filter(r=>r[2]||r[1]).map(r=>r[0]+': '+(r[1]||0)).join('<br>')+`<br>Team pot: <span class="bk">B</span>${g}`};
 function remake(o){for(const l of o.lines)Object.assign(l,{pk:0,bad:0,lv:0,ok:false,mx:0,by:null,q:[],cur:null,st:[]});o.state='new';G.faxPile.unshift(o)}
 function stepBrow(dt){for(const b of G.brow){const m=b.mesh,inn=b.st!=='out',tx=inn?ITEMX(b.k)+.4:7.8,tz=inn?4.75:4.6,dx=tx-m.position.x,dz=tz-m.position.z,L=Math.hypot(dx,dz);
@@ -1033,7 +1032,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);c.w+=dt;if(c.w>=t.d){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 22, 9:16 AM';
+const BUILD='Dec 22, 9:25 AM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
