@@ -1,6 +1,6 @@
 {
- "name": "Over the Counter (test)",
- "short_name": "OTC test",
+ "name": "Chill Pill (test)",
+ "short_name": "Chill Pill",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
