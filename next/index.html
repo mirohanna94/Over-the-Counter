@@ -233,7 +233,7 @@ DAYS.push({...W2,name:'W2 Mon',full:'Week 2 · Monday',len:150,gap:12,pre:55,wk:
 const TESTDAYS=[2,10,11,5,12,13,6,7,8,9];
 let DAY=0,D=DAYS[0];
 function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function makeSched(d,di,n){const f=1+.7*Math.max(0,n-2),r=rng(100+di*17),TW={0:0,1:1,5:8,6:9};let people=[...PEOPLE.keys()].filter(i=>!(i in TW)||(!d.twins&&(i===0||i===5)));
+function makeSched(d,di,n){const f=1+.55*Math.max(0,n-2),r=rng(100+di*17),TW={0:0,1:1,5:8,6:9};let people=[...PEOPLE.keys()].filter(i=>!(i in TW)||(!d.twins&&(i===0||i===5)));
  for(let i=people.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[people[i],people[j]]=[people[j],people[i]]}
  if(d.twins)people=[people[0],0,1,people[1],5,6,...people.slice(2)];
  const step=d.gap/f,preEnd=d.len-d.delay-12,end=d.len-20,out=[];let t=3,k=0;
@@ -247,19 +247,19 @@ const medChip=m=>`<span class="md" style="--c:${MEDS[m][2]}">${medName(m)}</span
 function packLine(d,r){const pool=d.bays.filter(m=>m!==d.cold).concat(d.pkBot?d.bots:[]),ms=[];while(ms.length<d.pkMeds){const m=pool[Math.floor(r()*pool.length)];if(!ms.includes(m))ms.push(m)}
  const sp=[[],[],[]],free=[0,1,2];for(const m of ms){const n=r()<(d.pkTwo||0)?2:1,rows=[];for(let j=0;j<n;j++){const src=(d.pkShare?[0,1,2]:free).filter(x=>!rows.includes(x));if(!src.length)break;const x=src[Math.floor(r()*src.length)];rows.push(x);if(!d.pkShare)free.splice(free.indexOf(x),1)}
   if(!rows.length)rows.push(Math.floor(r()*3));for(const x of rows)sp[x].push(m)}return{m:ms[0],f:'pack',n:1,sp}}
-function makeSched2(d,di,n){const f=1+.7*Math.max(0,n-2),r=rng(500+di*31),pick=a=>a[Math.floor(r()*a.length)];let people=[...PEOPLE.keys()].filter(i=>i!==1&&i!==6);
+function makeSched2(d,di,n){const f=1+.55*Math.max(0,n-2),r=rng(500+di*31),pick=a=>a[Math.floor(r()*a.length)];let people=[...PEOPLE.keys()].filter(i=>i!==1&&i!==6);
  for(let i=people.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[people[i],people[j]]=[people[j],people[i]]}
  const bays=d.bays.filter(m=>m!==d.cold);
  const box=()=>{const m=pick(bays),mq=Math.min(d.multi?2:3,SIZE[m]>=28?1:SIZE[m]>=20?2:3);return{m,f:'box',n:(1+Math.floor(r()*mq))*SIZE[m]}},bot=()=>({m:pick(d.bots),f:'bot',n:pick(d.counts)});
- const step=d.gap/f,preEnd=d.len-d.delay-14,end=d.len-26,out=[],fkd={};let t=3,k=0;
+ const step=d.gap/f,preEnd=d.len-d.delay-14,end=d.len-26,out=[],fkd={};let t=3,k=0,np=0;
  while(t<=end){let type=k%d.walk===d.walk-1?'walk':'pre';if(type==='pre'&&t>preEnd)type='walk';let lines=[];
   if(d.cold!=null&&k%(d.coldN||5)===2){lines=[{m:d.cold,f:'box',n:SIZE[d.cold]}];if(d.coldMix)lines.push(box())}
   else{const x=r(),nl=x<(d.multi3||0)?3:x<d.multi?2:1;for(let i=0;i<nl;i++){let l,g=0;do{l=r()<d.pBot&&(nl===1||d.mix!==false)?bot():box()}while(lines.some(x=>x.m===l.m)&&++g<6);lines.push(l)}
    if(d.items&&r()<d.pItem)lines.push({m:d.faulty&&r()<.6?pick(d.faulty)[1]:Math.floor(r()*4),f:'item',n:1})}
   if(d.pairs){const mk=m=>d.bots.includes(m)?{m,f:'bot',n:pick(d.counts)}:{m,f:'box',n:SIZE[m]};if(k%3===1){lines=d.pairs[(k/3|0)%d.pairs.length].map(mk);if(r()<(d.multi3||0)){const all=d.pairs.flat(),m=d.bays.find((x,i)=>i>=k%5&&!all.includes(x)&&x!==d.cold);lines.push({m,f:'box',n:SIZE[m]})}}else if(k===3&&d.pairsOld)lines=d.pairsOld[0].map(mk)}
   if(d.liq&&r()<d.pLiq){const L={m:pick(d.liq),f:'liq',n:pick(d.fills)};if(d.liqSolo)lines=[L];else if(lines.length<3)lines.push(L)}
-  if(d.packs&&k%d.pkN===1&&t<d.len-110){lines=[packLine(d,r)];type='pre'}
-  let fk=0;const isP=(d.pairs&&(k%3===1||(k===3&&d.pairsOld)))||(lines[0]&&lines[0].f==='pack');if(!isP&&d.clin&&(!d.fkT||d.fkT.includes(type))&&t>(d.stolenAt?d.stolenAt[0][0]:d.fkFrom)+4){if(!fkd[type]){fkd[type]=1;fk=1}else if(r()<(d.pairs?.04:.12))fk=1}
+  if(d.packs&&(d.pkN===1||k%d.pkN===1)&&t<d.len-(d.pkEnd||110)&&np<(d.pkMax||9)+Math.max(0,n-2)){lines=[packLine(d,r)];type='pre';np++}
+  let fk=0;const isP=(d.pairs&&(k%3===1||(k===3&&d.pairsOld)))||(lines[0]&&lines[0].f==='pack');if(!isP&&d.clin&&(!d.fkT||d.fkT.includes(type))&&t>(d.stolenAt?d.stolenAt[0][0]:d.fkFrom)+4){if(!fkd[type]){fkd[type]=1;fk=1}else if(r()<(d.pFk||(d.pairs?.04:.12)))fk=1}
   out.push([+t.toFixed(1),type,people[k%people.length],lines,fk]);t+=step*(1+.3*(lines.length-1)+(lines[0]&&lines[0].f==='pack'?.8:0))*(type==='walk'&&t>preEnd?1.6:1);k++}
  return out}
 // ================= three setup =================
@@ -951,6 +951,16 @@ DAYS.push({...W8,name:'W8 Mon',full:'Week 8 · Monday',len:215,multi:.35,pItem:.
  {...W8,name:'W8 Fri',full:'Week 8 · Friday',len:235,multi:.55,multi3:.15,coldMix:true,pItem:.3,pReq:.2,gap:16.5,pre:68,wk:112,rate:.38,pkMeds:3,pkTwo:.3,pkShare:true,pkBot:true,pkMiss:.18,pkDbl:.14,pkJump:.4,recallAt:[[120,3]],faulty:[[50,0]],dud:.3,stock:[2,3,2,3,2,2,3,2,2,3,2,2],thief:[[35,1],[110,0],[170,1]]})}
 // overall difficulty: 1 = original numbers. 0.86 = about 14% easier (slower orders, longer patience, fewer faults)
 const STICKERS=false; // counselling stickers are built but set aside; true brings them back
+// pace and feature mix per day, set from CPU play-throughs on 22 December: gentler early Fridays, busier later weekdays, and each week leaning on its new feature
+const TUNE={Wed:{gap:11},Thu:{gap:10.5},Fri:{gap:10.5},
+ 'W2 Mon':{gap:13,stock:[3,3,4,2,3,3,4,3,2,4,3,3]},'W2 Tue':{gap:13},'W2 Wed':{gap:14,pBot:.45},'W2 Thu':{gap:13.5,pBot:.5},'W2 Fri':{gap:13.5,pBot:.45},
+ 'W3 Mon':{gap:14.5,multi:.5},'W3 Tue':{multi:.75},'W3 Wed':{multi:.75},'W3 Fri':{gap:18},
+ 'W4 Mon':{gap:15},'W4 Tue':{gap:15,pItem:.7},'W4 Wed':{gap:15.5},'W4 Thu':{gap:15.5,pReq:.6},'W4 Fri':{gap:19.5,multi3:.15},
+ 'W5 Mon':{gap:14.5,pFk:.3},'W5 Tue':{gap:14.5,pFk:.3},'W5 Wed':{gap:15,pFk:.3},'W5 Thu':{gap:15,pFk:.35},'W5 Fri':{pFk:.25},
+ 'W6 Mon':{gap:15.5},'W6 Tue':{gap:15.5},'W6 Wed':{gap:16},'W6 Thu':{gap:15.5},
+ 'W7 Fri':{gap:17},'W7 Mon':{gap:14,pLiq:.7},'W7 Tue':{gap:13,pLiq:.75},'W7 Wed':{gap:13,pLiq:.8},'W7 Thu':{gap:14.5,pLiq:.8},
+ 'W8 Mon':{gap:13,pkMax:4,pkEnd:85,packDelay:75},'W8 Tue':{gap:15,pkMax:3,pkEnd:95,packDelay:90},'W8 Wed':{gap:15,pkMax:3,pkEnd:95,packDelay:90},'W8 Thu':{gap:15,pkMax:3,pkEnd:95,packDelay:90},'W8 Fri':{pkMax:3,pkEnd:100}};
+for(const d of DAYS)if(TUNE[d.name])Object.assign(d,TUNE[d.name]);
 const EASE=1;for(const d of DAYS){if(!STICKERS){d.stk=0;d.pAsk=0}d.gap/=EASE;d.pre/=EASE;d.wk/=EASE;if(d.rate)d.rate*=EASE;if(d.warm)d.warm/=EASE;if(d.pAsk)d.pAsk*=EASE}
 const WK={1:[0,1,2,3,4],2:[10,11,5,12,13],3:[14,15,6,16,17],4:[18,19,7,20,21],5:[22,23,8,24,25],6:[26,27,9,28,29],7:[30,31,32,33,34],8:[35,36,37,38,39]};
 // STAND-IN: Chill Pill's weekend trips. Placeholder doodles, to be replaced with drawn ones.
@@ -1116,7 +1126,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 22, 10:26 AM';
+const BUILD='Dec 22, 10:38 AM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
