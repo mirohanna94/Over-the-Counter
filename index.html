@@ -422,6 +422,18 @@ const HAIR={
  long:()=>[blob(.4,0,.08,-.07,1.05,.95,1),blob(.2,-.17,.26,.22,1.2,.72,.7,.5,.5),blob(.2,.17,.26,.22,1.2,.72,.7,.5,-.5),saus(.13,.36,-.36,-.13,-.02,0,.1),saus(.13,.36,.36,-.13,-.02,0,-.1),saus(.16,.34,-.17,-.2,-.24),saus(.16,.34,.17,-.2,-.24),saus(.16,.38,0,-.2,-.28)],
  bun:()=>[blob(.4,0,.08,-.06,1.03,.93,1),blob(.2,-.16,.28,.2,1.25,.6,.75,.5,.55),blob(.2,.16,.28,.2,1.25,.6,.75,.5,-.55),(()=>{const g=new THREE.TorusGeometry(.105,.075,9,18);g.rotateX(Math.PI/2-.3);g.translate(0,.46,-.12);return g})(),blob(.1,0,.53,-.14,1,.75,1)],
  curly:()=>{const a=[blob(.38,0,.08,-.08,1.04,.96,1)];for(let i=0;i<9;i++){const t=i/9*Math.PI*2;a.push(blob(.15+.018*(i%3),Math.cos(t)*.32,.23+Math.sin(i*1.7)*.05,Math.sin(t)*.29-.05))}for(let i=0;i<5;i++){const t=i/5*Math.PI*2+.4;a.push(blob(.155,Math.cos(t)*.17,.4+.02*(i%2),Math.sin(t)*.17-.05))}for(const s of[-1,1])a.push(blob(.12,s*.37,.03,-.06),blob(.13,s*.27,-.02,-.25));return a}};
+// waiting customers: glance round, tap a foot, then turn right round with folded arms. Drawing only, so it never touches the rules or what is sent to other phones
+function setFace(u,m){const F=u.face;if(!F||F.m===m)return;F.m=m;F.br.forEach((b,i)=>{const s=i?1:-1;b.rotation.z=[-s*.12,s*.06,s*.52][m];b.position.y=[.1,.088,.078][m];b.scale.set(1,m===2?1.6:1.1,1)});
+ F.mouth.rotation.z=m===2?Math.PI:0;F.mouth.scale.set(m===2?1.15:1,m===1?.12:1,1);F.mouth.position.y=[-.15,-.17,-.2][m];F.ck.forEach(c=>c.scale.setScalar(m===2?1.3:1));
+ F.skin.forEach(([h,c])=>{h.material=MS(m===2?'#'+new THREE.Color(c).lerp(new THREE.Color('#d8402f'),.26).getHexString():c)})}
+function custMood(c,dt){const u=c.mesh.userData,W=u.mo||(u.mo={y:0,h:0,k:0,x:0,t:1+Math.random()*3,on:0,s:Math.random()<.5?-1:1,c:Math.random()*6});if(!u.face)return;u.head.rotation.order='YXZ';W.c+=dt;const wait=c.state==='wait',f=Math.max(0,c.pat/c.max);
+ const m=c.state==='leave'?(c.o.state==='lost'||c.o.state==='void'?2:0):!wait?0:f<.3?2:f<.6?1:0;setFace(u,m);
+ const P=c.mesh.position,seen=wait&&G.players.some(p=>{const a=avatars[p.id];return a&&Math.abs(a.position.x-P.x)<.85&&Math.abs(a.position.z-P.z)<2.7});
+ W.t-=dt;if(W.t<=0){W.on=!W.on;if(W.on)W.s=-W.s;W.t=W.on?[1.5,2,3][m]+Math.random()*.6:[2.6,1.5,1][m]+Math.random()*[2.4,1.2,.5][m]}
+ const look=wait&&W.on&&!seen,e=Math.min(1,dt*7);W.y+=((look?W.s*[1.3,1.75,2.3][m]:0)-W.y)*e;W.h+=((look?W.s*[1.1,.95,.6][m]:0)-W.h)*e;W.k+=((m===2&&(wait||c.state==='leave')?1:0)-W.k)*e;W.x+=((look?-.3:0)-W.x)*e;
+ u.body.rotation.y=W.y;u.head.rotation.y=W.h;u.head.rotation.x=W.x;u.body.rotation.x=c.state==='leave'&&m===2?.13:0;
+ for(const i of[0,1]){const s=i?1:-1,a=u.arms[i].rotation;a.x=a.x*(1-W.k)-(i?1.02:1.2)*W.k;a.z=s*.18*(1-W.k)-s*.98*W.k}
+ if(wait&&m){const q=Math.max(0,Math.sin(W.c*(m===2?15:10)))*(m===2||Math.sin(W.c*1.3)>-.2?1:0);u.legs[1].rotation.x=-.5*q;if(m===2){u.body.position.y+=.018*q;u.head.rotation.z+=Math.sin(W.c*5)*.03}}}
 // ---------- med bays along the back wall ----------
 const BAYX=i=>-6.95+i*1.08;
 const BAYG=[];
@@ -528,19 +540,19 @@ function chibi(o){SOFT=true;const g=new THREE.Group(),body=new THREE.Group();g.a
  if(o.coat){add('lapel',.004,()=>[blob(.085,-.085,.8,.185,.62,1.35,.42,-.25,.5),blob(.085,.085,.8,.185,.62,1.35,.42,-.25,-.5)],'#efe3cd',body);add('tie',.004,()=>[blob(.06,0,.83,.2,1,.7,.7),blob(.055,0,.73,.232,.85,1.5,.5)],o.top,body);add('pock',.003,()=>[blob(.06,.14,.55,.222,1,.75,.35),blob(.028,0,.58,.255,1,1,.5),blob(.028,0,.47,.262,1,1,.5)],o.top,body)}
  else if(!suit)add('collar',.006,()=>[(()=>{const t=new THREE.TorusGeometry(.135,.045,8,18);t.rotateX(Math.PI/2);t.translate(0,.95,0);return t})()],top,body);
  const arms=[];for(const s of[-1,1]){const ag=new THREE.Group();ag.position.set(s*.27,.78,0);add('arm',.008,()=>[saus(.08,.16,0,-.13,0),blob(.088,0,-.215,0,1,.6,1)],top,ag);add('hand'+s,.006,()=>[blob(.085,0,-.29,0,.92,1,.92),blob(.036,-s*.055,-.275,.055)],o.skin,ag);ag.rotation.z=s*.18;body.add(ag);arms.push(ag)}
- const head=new THREE.Group();head.position.y=1.22;body.add(head);
- add(suit?'head0':'head',.011,()=>suit?[blob(.38,0,0,0)]:[blob(.385,0,-.01,0,1.03,.97,.97),blob(.17,0,-.2,.12,1.35,.75,1),blob(.085,-.385,-.05,0,.6,1,.85),blob(.085,.385,-.05,0,.6,1,.85)],o.skin,head);
- if(!suit){const nc='#'+new THREE.Color(o.skin).lerp(new THREE.Color('#d9694f'),.22).getHexString();add('nose',.003,()=>[blob(.04,0,-.075,.385,1.15,.9,.8)],nc,head)}
+ const head=new THREE.Group(),face={m:0,br:[],ck:[],skin:[],mouth:null};head.position.y=1.22;body.add(head);
+ const hm=add(suit?'head0':'head',.011,()=>suit?[blob(.38,0,0,0)]:[blob(.385,0,-.01,0,1.03,.97,.97),blob(.17,0,-.2,.12,1.35,.75,1),blob(.085,-.385,-.05,0,.6,1,.85),blob(.085,.385,-.05,0,.6,1,.85)],o.skin,head);
+ if(!suit){const nc='#'+new THREE.Color(o.skin).lerp(new THREE.Color('#d9694f'),.22).getHexString();face.skin.push([hm,o.skin],[add('nose',.003,()=>[blob(.04,0,-.075,.385,1.15,.9,.8)],nc,head),nc])}
  add('hair-'+(HAIR[o.hs]?o.hs:'short'),suit?.004:.016,HAIR[o.hs]||HAIR.short,o.hair,head);
- if(!suit&&o.hs){const bc='#'+new THREE.Color(o.hair).multiplyScalar(.8).getHexString();add('brow',.002,()=>[saus(.016,.06,-.135,.1,.365,0,Math.PI/2+.12),saus(.016,.06,.135,.1,.365,0,Math.PI/2-.12)],bc,head)}
+ if(!suit&&o.hs){const bc='#'+new THREE.Color(o.hair).multiplyScalar(.8).getHexString();for(const s of[-1,1]){const b=add('brow',.002,()=>[saus(.016,.06,0,0,0,0,Math.PI/2)],bc,head);b.castShadow=false;b.position.set(s*.135,.1,.367);b.rotation.z=-s*.12;face.br.push(b)}}
  for(const s of[-1,1]){const e=new THREE.Mesh(CG.eye||(CG.eye=new THREE.SphereGeometry(.055,10,8)),MS('#1e1410'));e.scale.set(1,1.4,.5);e.position.set(s*.13,-.02,.352);head.add(e);const hl=new THREE.Mesh(CG.hl||(CG.hl=new THREE.SphereGeometry(.018,6,6)),CG.hm||(CG.hm=new THREE.MeshBasicMaterial({color:'#fff'})));hl.position.set(s*.13+.015,.02,.382);head.add(hl);
-  const bl=mesh(lumps('cheek',.002,()=>[blob(.055,0,0,0,1.1,.8,.3)]),'#ea9084');bl.castShadow=false;bl.position.set(s*.235,-.125,.302);bl.rotation.y=s*.62;head.add(bl)}
- if(!suit){const m=mesh(CG.smile||(CG.smile=(()=>{const t=new THREE.TorusGeometry(.05,.011,6,12,Math.PI);t.rotateZ(Math.PI);return t})()),'#7a3b2e');m.castShadow=false;m.position.set(0,-.15,.372);m.rotation.x=.3;head.add(m)}
+  const bl=mesh(lumps('cheek',.002,()=>[blob(.055,0,0,0,1.1,.8,.3)]),'#ea9084');bl.castShadow=false;bl.position.set(s*.235,-.125,.302);bl.rotation.y=s*.62;head.add(bl);face.ck.push(bl)}
+ if(!suit){const m=mesh(CG.smile||(CG.smile=(()=>{const t=new THREE.TorusGeometry(.05,.011,6,12,Math.PI);t.rotateZ(Math.PI);return t})()),'#7a3b2e');m.castShadow=false;m.position.set(0,-.15,.372);m.rotation.x=.3;head.add(m);face.mouth=m}
  if(o.glasses)for(const s of[-1,1]){const r=new THREE.Mesh(CG.gl||(CG.gl=new THREE.TorusGeometry(.088,.017,7,18)),MS('#3a2a22'));r.position.set(s*.13,-.02,.385);head.add(r)}
  if(o.cane){const c=mesh(new THREE.CylinderGeometry(.032,.036,.8,9),'#7a5030');c.position.set(.34,.4,.12);body.add(c);const k=mesh(lumps('knob',.004,()=>[blob(.06,0,0,0)]),'#7a5030');k.position.set(.34,.8,.12);body.add(k)}
  // no two lumps are quite the same size
  const v=((CHN++*37)%11)/11-.5;if(!o.coat&&!suit){body.scale.set(1+v*.1,1-v*.07,1+v*.1);head.rotation.y=v*.12}
- g.userData={legs,arms,body,head,t:Math.random()*10,speed:0,carry:false};SOFT=false;S.add(g);return g}
+ g.userData={face:suit?null:face,legs,arms,body,head,t:Math.random()*10,speed:0,carry:false};SOFT=false;S.add(g);return g}
 function animate(c,dt){const u=c.userData;u.t+=dt*(u.speed?11:2.2);const sw=u.speed?Math.sin(u.t)*.7:0;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;
  if(u.carry){u.arms[0].rotation.x=u.arms[1].rotation.x=-1.25}else{u.arms[0].rotation.x=-sw*.8;u.arms[1].rotation.x=sw*.8}
  u.body.position.y=u.speed?Math.abs(Math.sin(u.t))*.06:Math.sin(u.t)*.015;u.head.rotation.z=u.speed?Math.sin(u.t)*.05:Math.sin(u.t*.5)*.04;
@@ -685,7 +697,7 @@ function stepCustomers(dt){const taken=[false,false,false];for(const c of G.cust
   if(L>.06){const sp=Math.min(2.1*dt,L);m.position.x+=dx/L*sp;m.position.z+=dz/L*sp;const a=Math.atan2(dx,dz);let d=a-m.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));m.rotation.y+=d*Math.min(1,dt*10);m.userData.speed=1}
   else{m.userData.speed=0;if(c.state==='in'){c.state='wait'}if(c.state==='wait'){let d=Math.PI-m.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));m.rotation.y+=d*Math.min(1,dt*8)}if(c.state==='leave')c.gone=true}
   if(c.state==='wait'){c.pat-=dt;if(c.pat<=0&&c.want)endWant(c,-2,' · gave up waiting');else if(c.pat<=0&&c.ask){const a=c.ask;c.ask=null;G.stats.done++;c.o.state='done';addGold(a.g-2,a.msg+' · left without an answer');leave(c)}else if(c.pat<=0){leave(c);c.o.state='lost';G.stats.left++;addGold(-D.left,c.o.name+' left');fxAll('leave')}}
-  animate(m,dt)}
+  animate(m,dt);custMood(c,dt)}
  let low=1;for(const c of G.cust)if(c.state==='wait')low=Math.min(low,c.pat/c.max);if(low<.25){warnT-=dt;if(warnT<=0){fxAll('warn');warnT=.35+low*2.5}}else warnT=0;
  for(const c of G.cust)if(c.gone)S.remove(c.mesh);G.cust=G.cust.filter(c=>!c.gone)}
 let warnT=0;
@@ -1374,7 +1386,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 23, 12:44 PM';
+const BUILD='Dec 23, 2:06 PM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
@@ -1438,7 +1450,7 @@ function hydrate(s){if(s.day!==DAY)applyDay(s.day);G.len=s.len;G.running=s.run;G
  if(s.end&&!G.ended){G.ended=true;card(D.full+' done',`<div class="stars">${starStr(s.stars||0)}</div>`+statsHTML(s.stats,s.gold)+'<br><br>Waiting for the host','',()=>{})}
  if(s.run){G.ended=false;if(!$('card').hidden)$('card').hidden=true}}
 function clientStep(dt){if(G.demo)G.demo.t+=dt;for(const b of G.brow){const m=b.mesh;m.position.x+=(b.tx-m.position.x)*Math.min(1,dt*10);m.position.z+=(b.tz-m.position.z)*Math.min(1,dt*10);m.rotation.y=b.r;m.userData.speed=b.sp;animate(m,dt);browPose(b,dt)}
- for(const c of G.cust){const m=c.mesh;m.position.x+=(c.tx-m.position.x)*Math.min(1,dt*10);m.position.z+=(c.tz-m.position.z)*Math.min(1,dt*10);m.rotation.y=c.r;m.userData.speed=c.sp;animate(m,dt)}
+ for(const c of G.cust){const m=c.mesh;m.position.x+=(c.tx-m.position.x)*Math.min(1,dt*10);m.position.z+=(c.tz-m.position.z)*Math.min(1,dt*10);m.rotation.y=c.r;m.userData.speed=c.sp;animate(m,dt);custMood(c,dt)}
  binPaper.forEach((p,i)=>p.visible=i<G.bin);const left=Math.max(0,G.len-G.t);$('tm').textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0')}
 let netAcc=0;function netTick(dt){netAcc+=dt;if(netAcc<.1)return;netAcc=0;if(NET.role==='host')bcast(snapshot());else if(NET.role==='client'&&ME>0)NET.send({t:'in',x:+you.position.x.toFixed(2),z:+you.position.z.toFixed(2),r:+you.rotation.y.toFixed(2),s:you.userData.speed})}
 const nerr=t=>{const e=$('nerr');if(e)e.textContent=t};
