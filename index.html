@@ -422,6 +422,9 @@ const HAIR={
  // short: a cap with a swept fringe of pressed slabs
  short:()=>[blob(.4,0,.08,-.06,1.04,.94,1),blob(.17,-.2,.27,.23,1.25,.62,.7,.5,.35),blob(.18,.02,.31,.27,1.3,.6,.7,.6,.12),blob(.15,.23,.26,.22,1.1,.62,.7,.5,-.35),blob(.11,-.375,.03,.06,.55,1.25,.95),blob(.11,.375,.03,.06,.55,1.25,.95),blob(.2,.08,.33,-.03,1.35,.62,1.25,0,-.15)],
  long:()=>[blob(.4,0,.08,-.07,1.05,.95,1),blob(.2,-.17,.26,.22,1.2,.72,.7,.5,.5),blob(.2,.17,.26,.22,1.2,.72,.7,.5,-.5),saus(.13,.36,-.36,-.13,-.02,0,.1),saus(.13,.36,.36,-.13,-.02,0,-.1),saus(.16,.34,-.17,-.2,-.24),saus(.16,.34,.17,-.2,-.24),saus(.16,.38,0,-.2,-.28)],
+ // bob: straight, chin length, with a level fringe
+ bob:()=>[(()=>{const N=56,R=16,p=[],uv=[],ix=[],ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};for(let r=0;r<=R+2;r++)for(let n=0;n<=N;n++){const a=n/N*Math.PI*2-Math.PI,k=ss(.78,.98,Math.abs(a)),bot=.125+(-.275-.125)*k,t=Math.min(1,r/R),top=.47,y=top+(bot-top)*(1-Math.cos(t*Math.PI/2)*(1-t*.0))*(t<1?1:1),q=Math.max(0,(y-.03)/.44);let w=y>.03?.425*Math.sqrt(Math.max(0,1-q*q)):.425+.03*Math.sin(Math.min(1,(.03-y)/.3)*Math.PI*.6);if(r>R)w-=.045*(r-R);p.push(Math.sin(a)*w*1.03,y-(r===R+1?.018:0),Math.cos(a)*w-.012);uv.push(n/N,t)}
+  for(let r=0;r<R+2;r++)for(let n=0;n<N;n++){const o=r*(N+1)+n,b=o+N+1;ix.push(o,b,o+1,b,b+1,o+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return g})()],
  bun:()=>[blob(.4,0,.08,-.06,1.03,.93,1),blob(.2,-.16,.28,.2,1.25,.6,.75,.5,.55),blob(.2,.16,.28,.2,1.25,.6,.75,.5,-.55),(()=>{const g=new THREE.TorusGeometry(.105,.075,9,18);g.rotateX(Math.PI/2-.3);g.translate(0,.46,-.12);return g})(),blob(.1,0,.53,-.14,1,.75,1)],
  curly:()=>{const a=[blob(.38,0,.08,-.08,1.04,.96,1)];for(let i=0;i<9;i++){const t=i/9*Math.PI*2;a.push(blob(.15+.018*(i%3),Math.cos(t)*.32,.23+Math.sin(i*1.7)*.05,Math.sin(t)*.29-.05))}for(let i=0;i<5;i++){const t=i/5*Math.PI*2+.4;a.push(blob(.155,Math.cos(t)*.17,.4+.02*(i%2),Math.sin(t)*.17-.05))}for(const s of[-1,1])a.push(blob(.12,s*.37,.03,-.06),blob(.13,s*.27,-.02,-.25));return a}};
 // waiting customers: glance round, tap a foot, then turn right round with folded arms. Drawing only, so it never touches the rules or what is sent to other phones
@@ -545,7 +548,7 @@ function chibi(o){SOFT=true;const g=new THREE.Group(),body=new THREE.Group();g.a
  const head=new THREE.Group(),face={m:0,br:[],ck:[],skin:[],mouth:null};head.position.y=1.22;body.add(head);
  const hm=add(suit?'head0':'head',.011,()=>suit?[blob(.38,0,0,0)]:[blob(.385,0,-.01,0,1.03,.97,.97),blob(.17,0,-.2,.12,1.35,.75,1),blob(.085,-.385,-.05,0,.6,1,.85),blob(.085,.385,-.05,0,.6,1,.85)],o.skin,head);
  if(!suit){const nc='#'+new THREE.Color(o.skin).lerp(new THREE.Color('#d9694f'),.22).getHexString();face.skin.push([hm,o.skin],[add('nose',.003,()=>[blob(.04,0,-.075,.385,1.15,.9,.8)],nc,head),nc])}
- add('hair-'+(HAIR[o.hs]?o.hs:'short'),suit?.004:.016,HAIR[o.hs]||HAIR.short,o.hair,head);
+ add('hair-'+(HAIR[o.hs]?o.hs:'short'),suit||o.hs==='bob'?.005:.016,HAIR[o.hs]||HAIR.short,o.hair,head);
  if(!suit&&o.hs){const bc='#'+new THREE.Color(o.hair).multiplyScalar(.8).getHexString();for(const s of[-1,1]){const b=add('brow',.002,()=>[saus(.016,.06,0,0,0,0,Math.PI/2)],bc,head);b.castShadow=false;b.position.set(s*.135,.1,.367);b.rotation.z=-s*.12;face.br.push(b)}}
  for(const s of[-1,1]){const e=new THREE.Mesh(CG.eye||(CG.eye=new THREE.SphereGeometry(.055,10,8)),MS('#1e1410'));e.scale.set(1,1.4,.5);e.position.set(s*.13,-.02,.352);head.add(e);const hl=new THREE.Mesh(CG.hl||(CG.hl=new THREE.SphereGeometry(.018,6,6)),CG.hm||(CG.hm=new THREE.MeshBasicMaterial({color:'#fff'})));hl.position.set(s*.13+.015,.02,.382);head.add(hl);
   const bl=mesh(lumps('cheek',.002,()=>[blob(.055,0,0,0,1.1,.8,.3)]),'#ea9084');bl.castShadow=false;bl.position.set(s*.235,-.125,.302);bl.rotation.y=s*.62;head.add(bl);face.ck.push(bl)}
@@ -562,7 +565,7 @@ function animate(c,dt){const u=c.userData;u.t+=dt*(u.speed?11:2.2);const sw=u.sp
  if(u.offer&&!(u.hf>0)){u.arms[1].rotation.x=-2.3+Math.sin(u.t*6)*.12}
  if(u.hf>0){u.hf-=dt;const k=Math.sin(Math.min(1,(.7-u.hf)/.18)*Math.PI/2)*Math.min(1,u.hf/.15);u.arms[1].rotation.x=-2.75*k+u.arms[1].rotation.x*(1-k);u.arms[1].rotation.z=.18-.35*k;u.body.position.y+=.09*k}else u.arms[1].rotation.z=.18}
 const PL=[{skin:'#8a5a3c',hair:'#1a1410',hs:'curly',top:'#3fb3a6'},{skin:'#f1c9a5',hair:'#c0532a',hs:'long',top:'#e3574f'},{skin:'#d9a882',hair:'#3a2418',hs:'short',top:'#9a7ad6'},{skin:'#f3c9a2',hair:'#2a1a10',hs:'bun',top:'#f0954a'}];
-const PCH=[{skin:'#8a5a3c',hair:'#1a1410',hs:'curly',top:'#3fb3a6',name:'Mike'},{skin:'#f1c9a5',hair:'#c0532a',hs:'long',top:'#e3574f',name:'Bianca'},{skin:'#d9a882',hair:'#3a2418',hs:'short',top:'#9a7ad6',name:'Joey'},{skin:'#f3c9a2',hair:'#2a1a10',hs:'bun',top:'#f0954a',name:'Haley'},{skin:'#6b4530',hair:'#2a1a10',hs:'bun',top:'#f6c64a',name:'Sue'},{skin:'#e8b990',hair:'#d8d8e0',hs:'short',top:'#5a8fd6',glasses:true,name:'Abed'}],CHS={0:0};try{const v=+localStorage.getItem('otcn-ch');if(v>=0&&v<6)CHS[0]=v}catch(e){}const avatars={};let ME=0;
+const PCH=[{skin:'#8a5a3c',hair:'#1a1410',hs:'curly',top:'#3fb3a6',name:'Joey'},{skin:'#f1c9a5',hair:'#c0532a',hs:'long',top:'#e3574f',name:'Bianca'},{skin:'#d9a882',hair:'#3a2418',hs:'short',top:'#9a7ad6',name:'Mike'},{skin:'#f3c9a2',hair:'#2a1a10',hs:'bun',top:'#f0954a',name:'Hailey'},{skin:'#efc49a',hair:'#1d1716',hs:'bob',top:'#f6c64a',name:'Sue'},{skin:'#e8b990',hair:'#d8d8e0',hs:'short',top:'#5a8fd6',glasses:true,name:'Abed'}],CHS={0:0};try{const v=+localStorage.getItem('otcn-ch');if(v>=0&&v<6)CHS[0]=v}catch(e){}const avatars={};let ME=0;
 function avatar(id){if(!avatars[id]){avatars[id]=chibi({...PCH[CHS[id]!=null?CHS[id]:id%PCH.length],coat:true});avatars[id].position.set(id*.9,0,1.4)}return avatars[id]}
 let you=avatar(0);
 // the mascot is a man in a capsule suit: cream lower half, mint upper half and hood, his face in the opening
@@ -1397,7 +1400,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 23, 3:40 PM';
+const BUILD='Dec 23, 3:46 PM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
