@@ -297,12 +297,23 @@ const S=new THREE.Scene();S.background=new THREE.Color('#c79a62');
 const cam=new THREE.PerspectiveCamera(32,1,.1,200);
 const ramp=(()=>{const d=new Uint8Array([120,190,255]);const t=new THREE.DataTexture(d,3,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
 const MC={},SC={};
-const M=c=>MC[c]||(MC[c]=new THREE.MeshToonMaterial({color:c,gradientMap:ramp}));
-const MS=c=>SC[c]||(SC[c]=new THREE.MeshStandardMaterial({color:c,roughness:.62,metalness:0}));
+let LOOK=0;const MEDC=new Set(),CLM={},CLS={},LREG=[],LG=new Map(),LGK={};
+const clayBump=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,256,256);let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<260;i++){const x=rnd()*256,y=rnd()*256,a=rnd()*6,rad=8+rnd()*22,l=rnd()>.5;g.strokeStyle=l?'rgba(255,255,255,.10)':'rgba(0,0,0,.10)';g.lineWidth=2+rnd()*3;for(let k=0;k<3;k++){g.beginPath();g.ellipse(x,y,rad*(1-k*.25),rad*.6*(1-k*.25),a,0,5);g.stroke()}}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
+const CLX={'#d9657f':'#efe5d3','#5cc3b4':'#f5eddf','#f4d9c0':'#f6eee0','#e2c28f':'#cfa571','#d4b07a':'#c0955f'};
+const clayCol=c=>{if(!MEDC.size){MEDS.forEach(m=>MEDC.add(m[2]));LIQ.forEach(m=>MEDC.add(m[1]));ITEMS.forEach(m=>MEDC.add(m[1]))}if(CLX[c])return CLX[c];if(MEDC.has(c))return c;const k=new THREE.Color(c),h={};k.getHSL(h,THREE.SRGBColorSpace);if(h.l<.3)return c;if(h.s<.3||(h.h>.03&&h.h<.17)){k.setHSL(.1,.32,.62+.24*h.l,THREE.SRGBColorSpace);return'#'+k.getHexString()}return c};
+const clayM=(c,k)=>{const C=k?CLS:CLM;if(C[c])return C[c];const m=new THREE.MeshStandardMaterial({color:k?c:clayCol(c),roughness:.84,metalness:0,bumpMap:clayBump,bumpScale:1.4});m.userData={lk:k,c};return C[c]=m};
+const M=(c='#ffffff')=>LOOK?clayM(c,0):MC[c]||(MC[c]=Object.assign(new THREE.MeshToonMaterial({color:c,gradientMap:ramp}),{userData:{lk:0,c}}));
+const MS=c=>LOOK?clayM(c,1):SC[c]||(SC[c]=Object.assign(new THREE.MeshStandardMaterial({color:c,roughness:.62,metalness:0}),{userData:{lk:1,c}}));
+function clayJit(g,a){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=Math.sin(x*9.1+y*5.3)*Math.cos(z*7.7+x*3.1);p.setXYZ(i,x+n*a,y+Math.cos(x*6+z*8)*a,z+Math.sin(y*8+x*4)*a)}p.needsUpdate=true;g.computeVertexNormals();return g}
+function clayBox(W,H,d){const r=Math.max(.002,Math.min(W,H,d)*.24),b=Math.min(r*.6,d/2-.001),w=W-2*b,h=H-2*b,s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+ const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,d-2*b),bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:2,curveSegments:4});g.translate(0,0,-(d-2*b)/2);const P=g.attributes.position,U=g.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,(P.getX(i)+w/2)/w,(P.getY(i)+h/2)/h);return g}
+function clayGeo(g){let r=LG.get(g);if(r)return r;if(g.type==='BoxGeometry'){g.computeBoundingBox();const s=g.boundingBox.getSize(new THREE.Vector3),c=g.boundingBox.getCenter(new THREE.Vector3),mn=Math.min(s.x,s.y,s.z);if(mn<.012){LG.set(g,g);return g}const k=[s.x,s.y,s.z,c.x,c.y,c.z].map(v=>v.toFixed(3)).join();r=LGK[k];if(!r){r=clayBox(s.x,s.y,s.z);clayJit(r,Math.min(.02,mn*.09));r.translate(c.x,c.y,c.z);LGK[k]=r}}
+ else if(/^(Sphere|Capsule|Cylinder|Cone|Icosahedron)Geometry$/.test(g.type)){if(!g.boundingSphere)g.computeBoundingSphere();r=clayJit(g.clone(),Math.min(.018,g.boundingSphere.radius*.07))}else r=g;LG.set(g,r);return r}
+function lk(m){const u=m.userData;if(!u.g0)u.g0=m.geometry;m.geometry=LOOK?clayGeo(u.g0):u.g0;const mu=m.material&&m.material.userData;if(mu&&mu.c!==undefined&&mu.lk!==undefined)m.material=(mu.lk?MS:M)(mu.c);if(u.ol)u.ol.visible=!LOOK}
 let SOFT=false;
 const OUT=new THREE.MeshBasicMaterial({color:'#2b1c14',side:THREE.BackSide});
 function mesh(g,c,{out=true,o=.03,cast=true}={}){const m=new THREE.Mesh(g,SOFT?MS(c):M(c));m.castShadow=cast;m.receiveShadow=true;
- if(out&&!SOFT){if(!g.boundingSphere)g.computeBoundingSphere();const l=new THREE.Mesh(g,OUT);l.scale.setScalar(1+o/Math.max(.08,g.boundingSphere.radius));m.add(l)}return m}
+ if(out&&!SOFT){if(!g.boundingSphere)g.computeBoundingSphere();const l=new THREE.Mesh(g,OUT);l.scale.setScalar(1+o/Math.max(.08,g.boundingSphere.radius));m.add(l);m.userData.ol=l}m.userData.lr=1;LREG.push(new WeakRef(m));if(LOOK)lk(m);return m}
 const bx=(w,h,d,c,x,y,z,opt,parent=S)=>{const m=mesh(new THREE.BoxGeometry(w,h,d),c,opt);m.position.set(x,y,z);parent.add(m);return m};
 {const f=new THREE.DirectionalLight('#ffe2c8',.8);f.position.set(6,5,10);S.add(f)}
 S.add(new THREE.HemisphereLight('#fff6e6','#b98352',1.5));
@@ -317,6 +328,10 @@ const wm=new THREE.MeshToonMaterial({map:wallT,gradientMap:ramp});
 {const w=new THREE.Mesh(new THREE.BoxGeometry(16.4,3.2,.3),wm);w.position.set(0,1.6,-6.15);w.receiveShadow=true;S.add(w)}
 bx(16.4,.9,.32,'#b98352',0,.45,-5.98,{out:false});
 for(const sx of[-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(.3,1.6,12.3),wm);w.position.set(sx*8.15,.8,0);w.receiveShadow=true;S.add(w);bx(.32,.6,12.3,'#b98352',sx*8,.3,0,{out:false})}
+const clayFl=(()=>{const t=clayBump.clone();t.repeat.set(7,5);t.needsUpdate=true;return new THREE.MeshStandardMaterial({color:'#d6bf9c',roughness:.9,bumpMap:t,bumpScale:1.2})})(),clayWl=new THREE.MeshStandardMaterial({color:'#f1e8d8',roughness:.9,bumpMap:clayBump,bumpScale:1.2});
+const LOOKQ=new URLSearchParams(location.search).get('look'),lookFor=i=>LOOKQ==='clay'?1:LOOKQ==='std'?0:DAYS[i].name==='W4 Wed'?1:0;
+function setLook(v){for(let i=LREG.length;i--;)if(!LREG[i].deref())LREG.splice(i,1);if(v===LOOK)return;LOOK=v;LREG.forEach(w=>{const m=w.deref();if(m)lk(m)});S.traverse(o=>{if(!o.isMesh)return;if(o.material===wm||o.material===clayWl)o.material=v?clayWl:wm;else if(o===fl){if(!o.userData.m0)o.userData.m0=o.material;o.material=v?clayFl:o.userData.m0}else if(!o.userData.lr){const gp=(o.userData.g0||o.geometry).parameters;if(gp&&gp.width===.262){o.userData.g0=o.userData.g0||o.geometry;o.geometry=v?clayGeo(o.userData.g0):o.userData.g0;o.scale.set(v?1.13:1,1,v?1.1:1)}const mu=o.material&&o.material.userData;if(mu&&mu.c!==undefined&&mu.lk!==undefined)o.material=(mu.lk?MS:M)(mu.c);else{const mm=o.material;if(mm.isMeshBasicMaterial&&mm.map&&!mm.transparent)mm.color.set(v?'#f7efe0':'#ffffff')}}});strip.visible=!v;clayFoot.visible=!!v;S.background.set(v?'#cdb792':'#c79a62')}
+const clayFoot=bx(5.48,.26,.98,'#e8968c',4.6,.13,3.1,{out:false});clayFoot.visible=false;
 // ---------- med bays along the back wall ----------
 const BAYX=i=>-6.95+i*1.08;
 const BAYG=[];
@@ -548,7 +563,7 @@ function place(b,where,slot=-1,holder=-1){b.where=where;b.slot=slot;b.holder=hol
  fillBasket(b)}
 function placeBag(bg,where,slot=-1,holder=-1){bg.where=where;bg.slot=slot;bg.holder=holder;const m=bg.mesh;m.removeFromParent();if(where==='hand'){avatar(holder).add(m);m.position.set(0,.42,.42);m.rotation.set(0,0,0)}else if(where==='cub'){S.add(m);m.position.set(CUBX(slot),.5,-1.3);m.rotation.set(0,0,0)}else if(where==='fridge'){S.add(m);m.position.set(7.45,1.03,FRZ(slot));m.rotation.set(0,-Math.PI/2,0)}}
 const freeBasket=color=>baskets.find(b=>b.color===color&&b.where==='pool'&&!b.off);
-function applyDay(i){DAY=i;D=DAYS[i];if(D.pairs){JR[1]=JDAY[D.jl];JR[0]=JDAY[Math.max(0,D.jl-1)];JRM.userData.s=null;JDM.material=M(JR[1][1])}BAYG.forEach((b,k)=>{const on=D.bays.includes(k);b.sg.visible=on;b.sgb.visible=!!(D.bots&&D.bots.includes(k))});$('dn').textContent=(D.week>1?D.name:D.full).toUpperCase();$('hint').style.visibility=D.hints?'visible':'hidden';binM.visible=D.bin;
+function applyDay(i){DAY=i;D=DAYS[i];setLook(lookFor(i));if(D.pairs){JR[1]=JDAY[D.jl];JR[0]=JDAY[Math.max(0,D.jl-1)];JRM.userData.s=null;JDM.material=M(JR[1][1])}BAYG.forEach((b,k)=>{const on=D.bays.includes(k);b.sg.visible=on;b.sgb.visible=!!(D.bots&&D.bots.includes(k))});$('dn').textContent=(D.week>1?D.name:D.full).toUpperCase();$('hint').style.visibility=D.hints?'visible':'hidden';binM.visible=D.bin;
  BOTM.forEach((g,k)=>{const m=D.bots?D.bots[k]:null;g.visible=m!=null;if(m!=null)g.userData.b.material=M(MEDS[m][2])});ITM.forEach(g=>g.visible=!!D.items)}
 // ================= orders & customers =================
 function spawn(ev){const[,type,pi,ls,cr]=ev,p=PEOPLE[pi];const o={id:++uid,t0:G.t,type,first:p[0],last:p[1],name:p[0]+' '+p[1],ini:p[0][0]+'.'+p[1][0]+'.',lines:ls.map(l=>({m:l.m,f:l.f,n:l.n,sp:l.sp,pg:null,x:false,pk:0,bad:0,lv:0,ok:false,mx:0,by:null,q:[],cur:null,st:[]})),state:'new',look:pi};
@@ -1255,7 +1270,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 22, 8:48 PM';
+const BUILD='Dec 23, 12:57 AM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
@@ -1331,7 +1346,7 @@ function lobby(){card('',`<div class="logo cp"><span class="l2 c1">Chill</span><
  $('bhost').onclick=()=>{ac();nerr('Opening a room…');loadPeer().then(()=>hostStart((code,err)=>{if(!code){nerr('Could not open a room ('+err+')');NET.role='solo';return}showRoom(code);setTimeout(chOpen,80);card('Room '+code,`On the other device, open this page, type <b>${code}</b> and press Join.<br><br>Everyone joins at this same test address (…/next/). Any network works.<br>Players here: <b id="pc">${G.players.length}</b> <button id="bcpu">${cpuLbl()}</button> <button id="bch">Character</button> <button class="shareb">Share room link</button>`,'Pick a day',calendar)})).catch(()=>nerr('Could not load the connection code'))};
  $('bjoin').onclick=()=>{ac();const code=$('jcode').value.trim();if(!BC&&!/^\d{5}$/.test(code)){nerr('Type the 5-digit code');return}nerr('Joining…');loadPeer().then(()=>joinStart(code,(ok,err)=>{if(!ok){nerr(err==='no room'?'Could not find room '+code+'. Check the code with the host and try again.':'Could not join ('+err+')');NET.role='solo';ME=0;return}showRoom(code||BC);card('Joined room '+(code||BC),'Waiting for the host to start','',()=>{})})).catch(()=>nerr('Could not load the connection code'))}}
 applyDay(0);reset();lobby();
-window.__g={setCpu,doAct,act,bts,demoPlan,trayDone,NET,shareURL,pkRow,pkLine,pkDayOK,liqLine,liqHold,LTOL,cpuThink,badRx,stick,answer,stkAns,stkOpts,sweep,flick,trayLine,benchLine,DAYS,step,doUse,doAlt,nearIP,labels,ctxBtn,snapshot,hydrate,orderDone,atSpot,STRIPS,ipOn,get cp(){return cpm},baskets,pick:i=>{$('card').hidden=true;start(i)},doFive,five,get D(){return D},get PROG(){return PROG},calendar,endShift,BAYG,SIZE,G:()=>G,use,alt,start,tp:(x,z)=>{you.position.set(x,0,z);path=[]},IP,get you(){return you},NET,me,get ME(){return ME},findPath,setPath:p=>{path=p},tap,cam};
+window.__g={setLook,R,setCpu,doAct,act,bts,demoPlan,trayDone,NET,shareURL,pkRow,pkLine,pkDayOK,liqLine,liqHold,LTOL,cpuThink,badRx,stick,answer,stkAns,stkOpts,sweep,flick,trayLine,benchLine,DAYS,step,doUse,doAlt,nearIP,labels,ctxBtn,snapshot,hydrate,orderDone,atSpot,STRIPS,ipOn,get cp(){return cpm},baskets,pick:i=>{$('card').hidden=true;start(i)},doFive,five,get D(){return D},get PROG(){return PROG},calendar,endShift,BAYG,SIZE,G:()=>G,use,alt,start,tp:(x,z)=>{you.position.set(x,0,z);path=[]},IP,get you(){return you},NET,me,get ME(){return ME},findPath,setPath:p=>{path=p},tap,cam};
 requestAnimationFrame(frame);
 </script>
 </body>
