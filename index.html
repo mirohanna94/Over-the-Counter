@@ -262,6 +262,8 @@ html,body{background:#e9d6b8}
 #card .calg .cd:not(.nx){padding-left:15px!important}.cd:not(.nx) .ring{left:-7px;top:-9px;width:calc(100% + 14px);height:calc(100% + 18px)}
 @media(max-height:480px){#card .in:has(.sts){width:min(100%,760px);padding:10px 20px 14px}#card .in:has(.sts) h1{font-size:19px}.in:has(.sts) .stars{font-size:34px;line-height:1}.sts{grid-template-columns:1fr 1fr 1fr;gap:4px 7px;margin:6px 0 7px}.sts p{font-size:12px;padding:3px 10px}.sts b{font-size:14px}.pot{font-size:13px;padding:4px 14px 5px}.pot b{font-size:17px}#card .in:has(.sts) .row2 button{margin:7px 5px 3px;padding:7px 16px}}
 @media(max-height:480px) and (max-width:560px){.sts{grid-template-columns:1fr 1fr}}
+.chb{aspect-ratio:1/1.16}.chb img{height:86%;object-fit:contain;object-position:50% 0}.chb em{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-style:normal;font-weight:800;font-size:14px;line-height:1;color:var(--ink)}
+.chb{aspect-ratio:1/1.24}.chb img{height:auto;aspect-ratio:1;position:absolute;left:0;top:1%}.chb em{bottom:7px}
 </style>
 </head>
 <body>
@@ -560,7 +562,7 @@ function animate(c,dt){const u=c.userData;u.t+=dt*(u.speed?11:2.2);const sw=u.sp
  if(u.offer&&!(u.hf>0)){u.arms[1].rotation.x=-2.3+Math.sin(u.t*6)*.12}
  if(u.hf>0){u.hf-=dt;const k=Math.sin(Math.min(1,(.7-u.hf)/.18)*Math.PI/2)*Math.min(1,u.hf/.15);u.arms[1].rotation.x=-2.75*k+u.arms[1].rotation.x*(1-k);u.arms[1].rotation.z=.18-.35*k;u.body.position.y+=.09*k}else u.arms[1].rotation.z=.18}
 const PL=[{skin:'#8a5a3c',hair:'#1a1410',hs:'curly',top:'#3fb3a6'},{skin:'#f1c9a5',hair:'#c0532a',hs:'long',top:'#e3574f'},{skin:'#d9a882',hair:'#3a2418',hs:'short',top:'#9a7ad6'},{skin:'#f3c9a2',hair:'#2a1a10',hs:'bun',top:'#f0954a'}];
-const PCH=[{skin:'#8a5a3c',hair:'#1a1410',hs:'curly',top:'#3fb3a6'},{skin:'#f1c9a5',hair:'#c0532a',hs:'long',top:'#e3574f'},{skin:'#d9a882',hair:'#3a2418',hs:'short',top:'#9a7ad6'},{skin:'#f3c9a2',hair:'#2a1a10',hs:'bun',top:'#f0954a'},{skin:'#6b4530',hair:'#2a1a10',hs:'bun',top:'#f6c64a'},{skin:'#e8b990',hair:'#d8d8e0',hs:'short',top:'#5a8fd6',glasses:true}],CHS={0:0};try{const v=+localStorage.getItem('otcn-ch');if(v>=0&&v<6)CHS[0]=v}catch(e){}const avatars={};let ME=0;
+const PCH=[{skin:'#8a5a3c',hair:'#1a1410',hs:'curly',top:'#3fb3a6',name:'Mike'},{skin:'#f1c9a5',hair:'#c0532a',hs:'long',top:'#e3574f',name:'Bianca'},{skin:'#d9a882',hair:'#3a2418',hs:'short',top:'#9a7ad6',name:'Joey'},{skin:'#f3c9a2',hair:'#2a1a10',hs:'bun',top:'#f0954a',name:'Haley'},{skin:'#6b4530',hair:'#2a1a10',hs:'bun',top:'#f6c64a',name:'Sue'},{skin:'#e8b990',hair:'#d8d8e0',hs:'short',top:'#5a8fd6',glasses:true,name:'Abed'}],CHS={0:0};try{const v=+localStorage.getItem('otcn-ch');if(v>=0&&v<6)CHS[0]=v}catch(e){}const avatars={};let ME=0;
 function avatar(id){if(!avatars[id]){avatars[id]=chibi({...PCH[CHS[id]!=null?CHS[id]:id%PCH.length],coat:true});avatars[id].position.set(id*.9,0,1.4)}return avatars[id]}
 let you=avatar(0);
 // the mascot is a man in a capsule suit: cream lower half, mint upper half and hood, his face in the opening
@@ -599,7 +601,7 @@ let CHP=null,chSeen=0;
 function chPics(){if(CHP)return CHP;CHP=[];try{const c=document.createElement('canvas');c.width=c.height=256;const r=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});r.outputColorSpace=THREE.SRGBColorSpace;
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#fff6e8','#e2b48e',1.5));const d=new THREE.DirectionalLight('#fff1dc',2.2);d.position.set(-3,6,8);sc.add(d);const cam=new THREE.PerspectiveCamera(26,1,.1,50);cam.position.set(0,1.2,4.3);cam.lookAt(0,.86,0);
   for(const look of PCH){const m=chibi({...look,coat:true});m.rotation.y=.35;sc.add(m);r.render(sc,cam);CHP.push(c.toDataURL('image/png'));sc.remove(m)}r.dispose();r.forceContextLoss()}catch(e){}return CHP}
-function chDraw(){const el=$('chsel');if(!el||el.hidden)return;const pics=chPics(),mine=CHS[ME];el.querySelector('.chg').innerHTML=PCH.map((p,i)=>{const own=Object.keys(CHS).find(k=>CHS[k]===i),tk=own!=null&&+own!==ME;return `<button class="chb${i===mine?' me':''}${tk?' tk':''}" data-ch="${i}" ${tk?'disabled':''}><img alt="" src="${pics[i]||''}">${tk?`<span>P${+own+1}</span>`:''}</button>`}).join('')}
+function chDraw(){const el=$('chsel');if(!el||el.hidden)return;const pics=chPics(),mine=CHS[ME];el.querySelector('.chg').innerHTML=PCH.map((p,i)=>{const own=Object.keys(CHS).find(k=>CHS[k]===i),tk=own!=null&&+own!==ME;return `<button class="chb${i===mine?' me':''}${tk?' tk':''}" data-ch="${i}" ${tk?'disabled':''}><img alt="" src="${pics[i]||''}">${tk?`<span>P${+own+1}</span>`:''}${p.name?`<em>${p.name}</em>`:''}</button>`}).join('')}
 function chOpen(){const el=$('chsel');if(!el)return;if(G&&G.running){showToast('Between days only');return}el.hidden=false;chDraw()}
 function chMsg(m){const first=!chSeen;chSeen=1;for(const k in CHS)if(!(k in m))delete CHS[k];for(const k in m)setChar(+k,m[k]|0);if(first){let w=-1;try{const v=localStorage.getItem('otcn-ch');if(v!=null)w=+v}catch(e){}if(w>=0&&w!==CHS[ME]&&!Object.values(CHS).includes(w))NET.send({t:'ch',c:w});chOpen()}chDraw()}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ch],#chok,#bch,#bsolo');if(!t)return;if(t.id==='bsolo'){setTimeout(chOpen,80);return}ac();if(t.id==='bch'){chOpen();return}if(t.id==='chok'){$('chsel').hidden=true;return}
@@ -1386,7 +1388,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 23, 2:06 PM';
+const BUILD='Dec 23, 2:14 PM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
