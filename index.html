@@ -136,6 +136,9 @@ kbd{font-family:inherit;background:#4a3526;color:#fffaf0;border-radius:6px;paddi
 .xx{text-decoration:line-through;opacity:.4}
 .tl{display:block;margin-top:2px;font-weight:600}
 .lb.tk{text-align:left;font-size:15px;padding:6px 10px}
+.calp{position:relative}.cstub{display:block;margin:0 auto -3px!important;padding:3px 16px 5px!important;font:800 11px system-ui!important;letter-spacing:.08em;color:#8a6a4a!important;background:#efe2cc!important;border:0;border-radius:8px 8px 0 0!important;box-shadow:none!important;border-bottom:2px dashed #cdb893!important}
+.ccurl{position:absolute;right:-2px;bottom:-2px;width:46px;height:46px;padding:0!important;margin:0!important;border:0;border-radius:0 0 10px 0!important;background:linear-gradient(135deg,transparent 50%,#d9c39c 50%,#f6ead3 62%,#e6d3ae 100%)!important;box-shadow:-3px -3px 6px #3a241033!important;cursor:pointer;animation:ccurl 1.6s ease-in-out infinite}@keyframes ccurl{50%{filter:brightness(1.13)}}
+.ctorn{position:absolute;inset:0;z-index:3;background:#fffaf0;border-radius:14px;display:flex;align-items:flex-start;justify-content:center;padding-top:14px;font:800 20px system-ui;color:#c9b089;letter-spacing:.06em;transform-origin:8% 0;animation:ctorn .85s cubic-bezier(.5,0,.8,.4) forwards;pointer-events:none;box-shadow:0 6px 14px #3a241040}@keyframes ctorn{0%{transform:none;opacity:1}25%{transform:rotate(-4deg) translateY(4px)}70%{opacity:1}100%{transform:rotate(-22deg) translate(-60px,110vh);opacity:0}}
 .wt{opacity:.28}
 #dcap{position:fixed;top:calc(50px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;max-width:min(70vw,520px);font:600 13px/1.3 system-ui;padding:6px 14px;border-radius:14px;background:#fffaf0d9;color:#2b1c14;text-align:center;pointer-events:none}
 #binst{display:none}body.caninst #binst{display:inline-block}.shareb,#binst{font:700 13px system-ui;border:0;border-radius:10px;padding:6px 12px;background:#fffaf0;color:#4a3526;box-shadow:0 3px 0 #3a241030;cursor:pointer;margin:0 3px}#binst{background:#3fb3a6;color:#fff}
@@ -1021,7 +1024,7 @@ function start(i=DAY){calSel=i;applyDay(i);reset();G.running=true;$('skip').hidd
 function endShift(skipped){if(G.ended)return;G.ended=true;G.running=false;$('skip').hidden=true;G.gold+=G.defer;G.defer=0;$('gold').textContent=G.gold;const s=G.stats,st=skipped?0:G.stars.filter(x=>G.gold>=x).length;
  PROG.stars[DAY]=Math.max(PROG.stars[DAY]||0,st);saveProg();G.starsGot=st;bcast(snapshot());
  card((D.week>1?D.full:'Week 1 · '+D.full)+(skipped?' skipped':' done'),(skipped?'':`<div class="stars">${starStr(st)}</div>Star targets: <span class="bk">B</span>${G.stars.join(' / ')}<br>`)+statsHTML(s,G.gold)+`<div class="row2"><button id="bcal">Pick a day</button> <button id="bretry">Retry</button></div>`,'',()=>{});
- $('bcal').onclick=()=>calendar(DAY);$('bretry').onclick=()=>{$('card').hidden=true;start(DAY)}}
+ $('bcal').onclick=()=>calendar(skipped?DAY:calNext(DAY));$('bretry').onclick=()=>{$('card').hidden=true;start(DAY)}}
 let calSel=0;
 const RING='<svg class="ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M52 7C80 3 97 22 95 50C93 80 73 97 47 95C19 93 3 75 6 47C9 21 28 8 60 10" fill="none" stroke="#e03a2f" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
 const CHECK='<svg class="chk" viewBox="0 0 120 100" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 50C20 58 30 72 38 88C52 54 78 24 112 4" stroke="#2f9e4f" stroke-width="13"/><path d="M15 54C23 62 30 73 37 83" stroke="#63c983" stroke-width="3" opacity=".75"/></g></svg>';
@@ -1078,14 +1081,21 @@ const WK={1:[0,1,2,3,4],2:[10,11,5,12,13],3:[14,15,6,16,17],4:[18,19,7,20,21],5:
 // STAND-IN: Chill Pill's weekend trips. Placeholder doodles, to be replaced with drawn ones.
 const TRIP=['🌴','🏔️','🗼','🎿','🏖️','🎡','🏕️','🗽'];
 function calendar(sel){if(typeof sel==='number'&&sel>=0)calSel=sel;drawCal()}
-function drawCal(ro){const cw=DAYS[calSel].week,NM=['MON','TUE','WED','THU','FRI'],cur=DAYS[calSel];let g='';
- for(const w in WK){const big=+w===cw;WK[w].forEach((i,k)=>{const n=(w-1)*7+k+1,d=i>=0?DAYS[i]:null,st=d?PROG.stars[i]||0:0;
+// The calendar is a tear-off pad: one month to a page, four weeks each, starting in September. Dates run 1 to 28 and start again on the next page.
+const MONTHS=['SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'],calPg=i=>Math.floor((DAYS[i].week-1)/4),calPages=()=>Math.ceil(Math.max(...Object.keys(WK).map(Number))/4);let calLast=null;
+// after the last Friday of a month the pad opens on the next month, so the old page tears away
+const calNext=i=>{const w=DAYS[i].week;if(w%4||WK[w][4]!==i||!WK[w+1])return i;const n=WK[w+1].find(x=>x>=0);return n==null?i:n};
+function drawCal(ro){const cw=DAYS[calSel].week,pg=calPg(calSel),NM=['MON','TUE','WED','THU','FRI'],cur=DAYS[calSel],np=calPages();let g='';
+ for(const w in WK){if(Math.floor((w-1)/4)!==pg)continue;const big=+w===cw,r=(w-1)%4;WK[w].forEach((i,k)=>{const n=r*7+k+1,d=i>=0?DAYS[i]:null,st=d?PROG.stars[i]||0:0;
    if(!d)g+=big?`<div class="cd lock"><em>${NM[k]}</em><b>${n}</b></div>`:`<div class="cd nx"><b>${n}</b></div>`;
    else if(big)g+=`<button class="cd" data-d="${i}" ${ro?'disabled':''}><em>${NM[k]}</em><b>${n}</b><span class="dst">${starStr(st)}</span><small>${Math.floor(d.len/60)}:${String(d.len%60).padStart(2,'0')}</small>${st===3?CHECK:''}${i===calSel?RING:''}</button>`;
    else g+=`<button class="cd nx go" data-d="${i}" ${ro?'disabled':''}><b>${n}</b><span class="dst">${st?'★'.repeat(st):''}</span></button>`});
-  const s=(w-1)*7+6;g+=big?`<div class="cd off"><em>SAT</em><b>${s}</b><small class="trip">✈</small></div><div class="cd off"><em>SUN</em><b>${s+1}</b><small class="trip">${TRIP[w-1]}</small></div>`:`<div class="cd nx off"><b>${s}</b> <span class="trip">✈</span></div><div class="cd nx off"><b>${s+1}</b> <span class="trip">${TRIP[w-1]}</span></div>`}
- card('',`<div class="calp"><div class="calh"><i></i><i></i><i></i><i></i><i></i><i></i><b>WEEK ${cw}</b><button id="bch">Character</button>${ro?'':`<button id="bcpu">${cpuLbl()}</button>`}</div><div class="calg">${g}</div></div>`,ro?'':'Start '+(cur.week>1?cur.full.split(' · ')[1]:cur.full),()=>start(calSel));
- $('card').classList.add('calc');if(ro)return;bcast({t:'cal'});
+  const s=r*7+6;g+=big?`<div class="cd off"><em>SAT</em><b>${s}</b><small class="trip">✈</small></div><div class="cd off"><em>SUN</em><b>${s+1}</b><small class="trip">${TRIP[w-1]}</small></div>`:`<div class="cd nx off"><b>${s}</b> <span class="trip">✈</span></div><div class="cd nx off"><b>${s+1}</b> <span class="trip">${TRIP[w-1]}</span></div>`}
+ const torn=calLast!=null&&pg===calLast+1;calLast=pg;
+ card('',`<div class="calp">${pg>0?`<button class="cstub" id="cback" ${ro?'disabled':''}>\u2039 ${MONTHS[pg-1]}</button>`:''}<div class="calh"><i></i><i></i><i></i><i></i><i></i><i></i><b>${MONTHS[pg]} \u00b7 WEEK ${cw}</b><button id="bch">Character</button>${ro?'':`<button id="bcpu">${cpuLbl()}</button>`}</div><div class="calg">${g}</div>${pg<np-1&&!ro?`<button class="ccurl" id="ctear" aria-label="Tear off ${MONTHS[pg]}"></button>`:''}${torn?`<div class="ctorn"><b>${MONTHS[pg-1]}</b></div>`:''}</div>`,ro?'':'Start '+(cur.week>1?cur.full.split(' · ')[1]:cur.full),()=>start(calSel));
+ $('card').classList.add('calc');if(torn)play('shred1');if(ro)return;bcast({t:'cal'});
+ const first=q=>{for(let w=q*4+1;w<=q*4+4;w++)if(WK[w]){const i=WK[w].find(i=>i>=0);if(i!=null)return i}return calSel};
+ {const t=$('ctear');if(t)t.onclick=()=>{ac();calSel=first(pg+1);drawCal()};const b=$('cback');if(b)b.onclick=()=>{ac();calSel=first(pg-1);drawCal()}}
  document.querySelectorAll('.cd[data-d]').forEach(b=>b.onclick=()=>{ac();const i=+b.dataset.d;if(i===calSel){$('card').hidden=true;start(i)}else{calSel=i;drawCal()}})}
 $('skip').onclick=()=>{if(G.running&&NET.role!=='client')endShift(true)};
 const statsHTML=(s,g)=>{const L=[['Orders handed out',s.done,1],['Wrong bags',s.wrong,1],['Customers who left',s.left,1],['Bad strips or pills caught',s.caught,1],['Bad strips missed',s.missed,1],['Good ones thrown out',s.wasted||0,1],['Wrong counts sent out',s.cnt||0,s.cnt],['Recalled lines sent back',s.struck],['Recalled medicine handed out',s.recalled],['Odd pills in bottles',s.odd],['Cold bags spoiled',s.spoiled],['Shoplifters stopped',s.nabbed],['Shoplifters missed',s.stolen],['Innocent shoppers accused',s.huff],['Forgeries refused',s.refOK],['Real prescriptions refused',s.refBad],['Forgeries filled',s.fakeOut],['Pack slips fixed while filling',s.pkFix],['Pack filling errors fixed at the check',s.pkF],['Sealing jumpers fixed at the check',s.pkJ],['Good pack days redone',s.pkW],['Pack filling errors missed',s.pkFm],['Sealing jumpers missed',s.pkJm],['Liquids overfilled',s.over],['Bad front-shop items caught',s.dudCaught],['Bad front-shop items handed out',s.dud],['Counter requests found',s.req],['Right stickers',s.adv],['Wrong stickers',s.advBad],['Risky pairs sent back',s.pairs],['Safe orders sent back',s.pairBad],['Risky pairs handed out',s.pairOut]];
@@ -1245,7 +1255,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 22, 7:16 PM';
+const BUILD='Dec 22, 8:48 PM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
