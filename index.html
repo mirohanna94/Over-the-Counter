@@ -1593,7 +1593,7 @@ for(const d of DAYS)if(TUNE[d.name])Object.assign(d,TUNE[d.name]);
 for(const d of DAYS)if(d.sweeps&&d.sweeps.includes(3)&&!d.sweeps.includes(5))d.sweeps=[1,2,3,5];
 // a pen box can turn up with a needle missing from week 4 Thursday on
 for(const d of DAYS)if(d.cold!=null&&d.week>=5&&d.needle==null)d.needle=.25;
-const EASE=1;for(const d of DAYS){if(!STICKERS){d.stk=0;d.pAsk=0}d.gap/=EASE;d.pre/=EASE;d.wk/=EASE;if(d.rate)d.rate*=EASE;if(d.warm)d.warm/=EASE;if(d.pAsk)d.pAsk*=EASE}
+for(const d of DAYS){const EASE=d.name==='Mon'?.8:d.name==='Tue'?.7:.6;for(const k of['left','wrong'])if(d[k])d[k]=Math.max(1,Math.round(d[k]*EASE));if(d.stars)d.stars=d.stars.map(v=>Math.round(v*EASE));for(const k of['delay','packDelay'])if(d[k])d[k]*=1.25;if(!STICKERS){d.stk=0;d.pAsk=0}d.gap/=EASE;d.pre/=EASE;d.wk/=EASE;if(d.rate)d.rate*=EASE;if(d.warm)d.warm/=EASE;if(d.pAsk)d.pAsk*=EASE}
 const WK={1:[0,1,2,3,4],2:[10,11,5,12,13],3:[14,15,6,16,17],4:[18,19,7,20,21],5:[22,23,8,24,25],6:[26,27,9,28,29],7:[30,31,32,33,34],8:[35,36,37,38,39]};
 // STAND-IN: Chill Pill's weekend trips. Placeholder doodles, to be replaced with drawn ones.
 const TRIP=['🌴','🏔️','🗼','🎿','🏖️','🎡','🏕️','🗽'];
@@ -1952,7 +1952,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 24, 2:15 PM';
+const BUILD='Dec 24, 2:27 PM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
