@@ -327,7 +327,7 @@ body.zoomed #btns:not(.tray) #bh{visibility:hidden}
 .zbg{width:auto!important;min-width:170px}.zln{white-space:nowrap}
 
 #cam #zonb{display:block!important;margin:14px auto 0;font-size:15px;font-weight:800;border:0;padding:8px 20px;background:#f3e3c4;color:#46301f;border-radius:19px 16px 20px 15px;box-shadow:inset 0 3px 3px #fffdf6cc,0 4px 0 #c4a77b}
-.cpb{font-size:17px;line-height:1.25;max-width:250px}
+.cpb{font-size:17px;line-height:1.25;max-width:290px;text-wrap:balance}
 .cpb{background:#fbf2e0f0}.cpb::after{border-top-color:#f3e6cdf0}
 </style>
 </head>
@@ -793,8 +793,8 @@ const DTR=[[.5,'p'],[.64,'p'],[.78,'p'],[.92,'p'],[1.06,'p'],[1.2,'p'],[1.34,'p'
 const DEMOS={
  // the whole job: fax, basket, shelf, check, label, cubby, counter, Mr. Pippin. Lines are Yousef's, cut into short pieces
  box(a){const m=D.bays[0],NM='Marian Pippin',l={f:'box',m,n:SIZE[m]*2},tk=()=>`<b>${NM}</b><span class="tl">${lchip(l)}</span>`,B=medName(m).replace(/ \d.*$/,''),bagB=()=>`Bag · <b>${NM}</b>`,odd=()=>{const n=STRIPS[SIZE[m]][0],p=Array(n).fill('ok');p[3]='odd';return stripHTML({m,n,pills:p})},c=a.ip('pt',0);
-  a.say(['Oh hello there!','Welcome to Chill Pill’s Pill Factory,','where we chill and fill pills at will.','I’m still prone to spills','so I mostly mill about,','but this pill mill is filled to the gills','with people with the chills','who need your good wills!','So grab a quill,','let me show you how it’s done:']);
-  a.go({x:4.6,z:.6,fx:4.6,fz:3});a.hush();a.go(a.ip('fax',0));a.say(['Prescriptions come out of the fax machine here.']);a.hush();a.go(a.rack);a.say(['They go straight into these baskets.']);a.hush();a.say(['Let’s fill this one together.']);dTake(a,tk);
+  a.say(['Oh hello there! Welcome to Chill Pill’s Pill Factory, where we chill and fill pills at will.','I’m still prone to spills so I mostly mill about,','but this pill mill is filled to the gills with people with the chills who need your good wills!'],null,.036);
+  a.go({x:4.6,z:.6,fx:4.6,fz:3});a.hush();a.say(['So grab a quill, let me show you how it’s done:'],null,.036);a.go(a.ip('fax',0));a.hush();a.say(['Prescriptions come out of the fax machine here.']);a.hush();a.go(a.rack);a.say(['They go straight into these baskets.']);a.hush();a.say(['Let’s fill this one together.']);dTake(a,tk);
   a.go(a.bay(m));a.hush();a.set({bub:tk});a.say([`Doctor says we need 2 boxes of ${B}!`]);dGrab(a,m,tk,[m]);dGrab(a,m,tk,[m,m]);a.hush();
   a.go(a.ip('bench',0));a.set({btn:()=>ICO.basket('#5c8fc9')+BD('↓')});a.act('press',.6);a.set({btn:null,hold:0,where:dBench});a.act('put',.3);dChk(a,m);
   a.set({btn:null,bub:odd});a.act('look',.9);a.say(['I don’t know what that is,',`but it’s NOT ${B}!`],odd);a.hush();a.set({btn:()=>ICO.strip(MEDS[m][2])+BD('✗',RED)});a.say(['Get this strip out of here!'],odd);a.act('press',1);a.set({btn:null,bub:dSt(m)});a.act('fix',.8);a.hush();dChk(a,m);
@@ -829,7 +829,7 @@ const DEMOS={
   a.set({hold:0,bagw:{x:7.45,y:1.03,z:FRZ(0),r:-Math.PI/2},bub:null});a.act('store',.9);a.talk(DTA,2.6);a.go(a.door);a.act('out',.4)}};
 function demoPlan(){if(DMP&&DMP.day===DAY)return DMP;const V=3.4,ph=[],talks=[],st={hold:0,where:'rack',bub:null,cyl:0,tall:0,bagc:0,bagw:null,btn:null,btnAt:null,bx:null,bt:null,prop:null,emp:-1,tag:0,crate:0,th:null,tray:null};let t=0,cur={x:8.7,z:4.6,fx:9.7,fz:4.6};
  const leg=(a,b)=>{const E={x:7.2,z:4.55},out=!free(a.x,a.z),w=findPath(b.x,b.z,out?E:{x:a.x,z:a.z})||[],pts=out?[[a.x,a.z],[E.x,E.z],...w]:[[a.x,a.z],...w];if(!w.length||Math.hypot(w[w.length-1][0]-b.x,w[w.length-1][1]-b.z)>.05)pts.push([b.x,b.z]);const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,cum,L:cum[cum.length-1]}};
- const api={say:(L,show)=>{for(const w of L){const k=talks[talks.length-1],q=Math.max(t,k?k.t1:0);talks.push({t0:q,t1:q+.8+w.length*.05,say:w,show})}},hush:()=>{const l=talks[talks.length-1],w=l?l.t1-t:0;if(w>0)api.act('wait',w,{at:{...cur,fx:cur.x,fz:cur.z+9}})},door:cur,bay:i=>IP.find(p=>p.t==='bay'&&p.i===i),rack:IP.find(p=>p.t==='rack'&&p.i===2),ip:(k,i)=>IP.find(p=>p.t===k&&p.i===i&&!p.back),set:o=>Object.assign(st,o),talk:(say,d,show)=>{const l=talks[talks.length-1];if(l&&l.t1>t)t=l.t1;talks.push({t0:t,t1:t+d,say,show})},act:(k,d,o={})=>{ph.push({k,t0:t,t1:t+d,at:cur,...st,...o});t+=d},go:to=>{const L=leg(cur,to);ph.push({k:'walk',t0:t,t1:t+L.L/V,leg:L,...st});t+=L.L/V;cur=to}};
+ const api={say:(L,show,r=.05)=>{for(const w of L){const k=talks[talks.length-1],q=Math.max(t,k?k.t1:0);talks.push({t0:q,t1:q+.8+w.length*r,say:w,show})}},hush:()=>{const l=talks[talks.length-1],w=l?l.t1-t:0;if(w>0)api.act('wait',w,{at:{...cur,fx:cur.x,fz:cur.z+9}})},door:cur,bay:i=>IP.find(p=>p.t==='bay'&&p.i===i),rack:IP.find(p=>p.t==='rack'&&p.i===2),ip:(k,i)=>IP.find(p=>p.t===k&&p.i===i&&!p.back),set:o=>Object.assign(st,o),talk:(say,d,show)=>{const l=talks[talks.length-1];if(l&&l.t1>t)t=l.t1;talks.push({t0:t,t1:t+d,say,show})},act:(k,d,o={})=>{ph.push({k,t0:t,t1:t+d,at:cur,...st,...o});t+=d},go:to=>{const L=leg(cur,to);ph.push({k:'walk',t0:t,t1:t+L.L/V,leg:L,...st});t+=L.L/V;cur=to}};
  DEMOS[D.demo](api);return DMP={day:DAY,ph,talks,V,end:t}}
 const demoAlong=(P,s)=>{s=Math.max(0,Math.min(P.L,s));let i=1;while(i<P.pts.length-1&&P.cum[i]<s)i++;const a=P.pts[i-1],b=P.pts[i],k=(s-P.cum[i-1])/Math.max(1e-6,P.cum[i]-P.cum[i-1]);return{x:a[0]+(b[0]-a[0])*k,z:a[1]+(b[1]-a[1])*k,ry:Math.atan2(b[0]-a[0],b[1]-a[1])}};
 // hold: 0 nothing, 1 the basket, 2 the bag. where: the basket is on the rack, in his hands, on a station (a spot), or gone.
@@ -1777,7 +1777,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 24, 10:33 AM';
+const BUILD='Dec 24, 10:48 AM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
