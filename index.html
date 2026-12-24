@@ -1230,7 +1230,7 @@ function labels(){frameNo++;const near=nearIP(),mp=me(),h=mp?mp.hands:null;
  for(const pl of G.players){const av=avatar(pl.id).position,mine=pl.id===ME,nr=mine?near:nearIP(av),h=pl.hands,KK=mine?K:()=>'',K2=(k,t)=>mine&&!TOUCH?`<span><kbd>${k}</kbd> ${t}</span>`:'',nt=pl.noteT>0?pl.note:'';let html='',trl=null;
   if(isB(h)){const b=h.b,o=b.order;if(o){html=mine?'':`<b>${o.ini}</b> `+o.lines.filter(l=>!l.x).map(l=>`<i class="${l.f==='bot'?'bt':'mb'}" style="--c:${l.f==='liq'?LIQ[l.m][1]:l.f==='item'?ITEMS[l.m][1]:l.f==='pack'?'#fffdf7':MEDS[l.m][2]}"></i>`).join('');const inb=[...new Set(b.boxes)].map(m=>`<i class="mb" style="--c:${MEDS[m][2]}"></i><b>${b.boxes.filter(x=>x===m).length*SIZE[m]}</b> `).join('')+b.bots.map(m=>`<i class="bt" style="--c:${MEDS[m][2]}"></i>`).join('')+b.items.map(v=>`<i class="mb" style="--c:${ITEMS[v%10][1]}"></i>${v>=10?'✓':''}`).join('');
     if(D.hints){const n=b.boxes.reduce((a,m)=>a+SIZE[m],0)+o.lines.reduce((a,l)=>a+l.pk+l.q.length*10+(l.cur?l.cur.n:0),0);html+=`<br>in basket <b>${n}</b>`}
-    if(inb)html+='<br>'+inb;if(nt)html+=`<div class="keys">${nt}</div>`;if(mine&&nr&&nr.t==='bay')html+=`<div class="keys">${K('E','+ box')}${b.boxes.length?K('Q','− box'):''}</div>`}}
+    if(inb)html+='<br>'+inb;if(nt)html+=`<div class="keys">${nt}</div>`;}}
   else if(h&&h.type==='bag'&&h.bag&&h.bag.o)html=`${h.bag.spoiled?'✗ Spoiled · ':h.bag.cold?'❄ ':''}Bag · <b>${h.bag.o.name}</b> ${(h.bag.stk||[]).map(k=>STK[k]).join('')}`;
   else if(isArm(h))html=[...new Set(h.ms)].map(m=>{const n=h.ms.filter(x=>x===m).length;return isBot(m)?`<i class="bt" style="--c:${MEDS[m][2]}"></i> `:`<i class="mb" style="--c:${MEDS[m][2]}"></i><b>${n*SIZE[m]}</b> `}).join('');
   else if(h&&h.type==='tag')html=`Reorder · ${medChip(h.m)}`;
@@ -1609,7 +1609,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 23, 10:15 PM';
+const BUILD='Dec 23, 10:25 PM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
