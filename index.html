@@ -280,6 +280,8 @@ html,body{background:#e9d6b8}
 /* journal */
 .lb.jrn{padding:8px 14px 11px;background:#fbf2e0ea}.jh{font-weight:900;font-size:14px;letter-spacing:.03em;color:#c2443a;margin:0 0 5px}.jp{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:5px;font-size:17px}.jp .md{padding:3px 11px;font-size:16px}
 .bst{opacity:.7;font-size:11px}
+.rx{animation:rxw 1.1s ease-in-out infinite;transform-origin:50% 100%}@keyframes rxw{0%,55%,100%{transform:none}62%{transform:rotate(-14deg) scale(1.25)}72%{transform:rotate(12deg) scale(1.25)}82%{transform:rotate(-8deg) scale(1.15)}92%{transform:rotate(5deg)}}
+.chc{max-height:calc(100dvh - 24px);overflow:auto}
 </style>
 </head>
 <body>
@@ -457,7 +459,9 @@ function custMood(c,dt){const u=c.mesh.userData,W=u.mo||(u.mo={y:0,h:0,k:0,x:0,t
  const look=wait&&W.on&&!seen,e=Math.min(1,dt*7);W.y+=((look?W.s*[1.3,1.75,2.3][m]:0)-W.y)*e;W.h+=((look?W.s*[1.1,.95,.6][m]:0)-W.h)*e;W.k+=((m===2&&(wait||c.state==='leave')?1:0)-W.k)*e;W.x+=((look?-.3:0)-W.x)*e;
  u.body.rotation.y=W.y;u.head.rotation.y=W.h;u.head.rotation.x=W.x;u.body.rotation.x=c.state==='leave'&&m===2?.13:0;
  for(const i of[0,1]){const s=i?1:-1,a=u.arms[i].rotation;a.x=a.x*(1-W.k)-(i?1.02:1.2)*W.k;a.z=s*.18*(1-W.k)-s*.98*W.k}
- if(wait&&m){const q=Math.max(0,Math.sin(W.c*(m===2?15:10)))*(m===2||Math.sin(W.c*1.3)>-.2?1:0);u.legs[1].rotation.x=-.5*q;if(m===2){u.body.position.y+=.018*q;u.head.rotation.z+=Math.sin(W.c*5)*.03}}}
+ if(wait&&m){const q=Math.max(0,Math.sin(W.c*(m===2?15:10)))*(m===2||Math.sin(W.c*1.3)>-.2?1:0);u.legs[1].rotation.x=-.5*q;if(m===2){u.body.position.y+=.018*q;u.head.rotation.z+=Math.sin(W.c*5)*.03}}
+ const rx=wait&&!!c.rx;if(rx&&!u.rxp){u.rxp=new THREE.Mesh(new THREE.BoxGeometry(.3,.36,.02),new THREE.MeshStandardMaterial({color:'#fffdf7',roughness:.9}));u.rxp.position.set(0,-.5,.02);const k=new THREE.Mesh(new THREE.BoxGeometry(.16,.05,.022),new THREE.MeshStandardMaterial({color:'#e3574f'}));k.position.y=.08;u.rxp.add(k);u.arms[1].add(u.rxp)}
+ if(u.rxp)u.rxp.visible=rx;if(rx){const a=u.arms[1].rotation;a.x=-2.7+Math.sin(W.c*7)*.1;a.z=.22+Math.sin(W.c*7)*.12}}
 // ---------- med bays along the back wall ----------
 const BAYX=i=>-6.95+i*1.08;
 const BAYG=[];
@@ -728,7 +732,7 @@ function cpStep(dt){const ds=$('dskip'),dc=$('dcap'),don=!!(G.demo&&G.running);i
 const pal=chibi({skin:'#e0b08a',hair:'#c8c8d0',hs:'short',top:'#4a7a6a',coat:true,glasses:true});pal.position.set(7.35,0,2.5);
 // ================= baskets & bags =================
 function makeBasket(color){const g=new THREE.Group(),c=color==='red'?'#e3574f':'#5c8fc9';
- bx(.62,.05,.46,c,0,0,0,{o:.02},g);for(const s of[-1,1]){bx(.04,.22,.46,c,s*.31,.11,0,{o:.02},g);bx(.62,.22,.04,c,0,.11,s*.23,{o:.02},g)}
+ const w='#fffdf7';bx(.62,.05,.46,w,0,0,0,{o:.02},g);for(const s of[-1,1]){bx(.04,.2,.46,w,s*.31,.1,0,{o:.02},g);bx(.62,.2,.04,w,0,.1,s*.23,{o:.02},g);bx(.07,.05,.5,c,s*.31,.22,0,{o:.02},g);bx(.66,.05,.07,c,0,.22,s*.23,{o:.02},g)}
  const paper=bx(.02,.3,.24,'#fffdf7',-.24,.26,0,{o:.012},g);paper.rotation.z=.2;g.userData.paper=paper;const inner=new THREE.Group();g.add(inner);g.userData.inner=inner;return g}
 function fillBasket(b){const g=b.mesh.userData.inner,o=b.order,fl=o&&(o.lines.find(l=>!l.x)||o.lines[0]),pc=fl?lcol(fl):'#fffdf7';if(b.mesh.userData.pc!==pc){b.mesh.userData.pc=pc;b.mesh.userData.paper.material=M(pc)}
  // what is inside, standing up like it does on the shelf: a box per box, a bottle per bottle
@@ -747,7 +751,7 @@ function stepBaskets(dt){dt=Math.min(dt,.05);if(dt<=0)return;for(const M of[...b
   for(let n=0;n<3;n++)for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.abs(a.y-b.y)>.2)continue;let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);const R=a.r+b.r;if(d>=R)continue;if(d<.001){dx=.01;d=.01}const nx=dx/d,nz=dz/d,o=(R-d)/2;a.x-=nx*o;a.z-=nz*o;b.x+=nx*o;b.z+=nz*o;const v=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz;if(v<0){const w=-v*.75;a.vx-=nx*w;a.vz-=nz*w;b.vx+=nx*w;b.vz+=nz*w;a.va+=w*2;b.va-=w*2}}
   for(const q of L){q.sq*=Math.exp(-9*dt);q.tx+=(Math.max(-.28,Math.min(.28,q.vz*.35))-q.tx)*Math.min(1,dt*10);q.tz+=(Math.max(-.28,Math.min(.28,-q.vx*.35))-q.tz)*Math.min(1,dt*10);q.x=Math.max(-.15,Math.min(.21,q.x));q.z=Math.max(-.115,Math.min(.115,q.z));q.m.position.set(q.x,q.y,q.z);q.m.rotation.set(q.tx,q.a,q.tz);q.m.scale.set(1+q.sq*.14,1-q.sq*.2,1+q.sq*.14)}}}
 const nbx=l=>NET.role==='client'?(l.nb||0):new Set((l.cur?[l.cur]:[]).concat(l.q).map(s=>s.box)).size;
-function makeBag(cold){const g=new THREE.Group();bx(.4,.46,.26,'#e2c28f',0,.23,0,{o:.02},g);bx(.42,.1,.28,'#d4b07a',0,.46,0,{out:false},g);bx(.22,.14,.02,'#fffdf7',0,.25,.14,{out:false},g);if(cold){bx(.16,.16,.02,'#5f9fe0',.1,.38,.145,{out:false},g);bx(.16,.16,.02,'#5f9fe0',.1,.38,-.145,{out:false},g)}return g}
+function makeBag(cold){const g=new THREE.Group();bx(.4,.46,.26,'#4fae9f',0,.23,0,{o:.02},g);bx(.42,.1,.28,'#3d968a',0,.46,0,{out:false},g);bx(.22,.14,.02,'#fffdf7',0,.25,.14,{out:false},g);if(cold){bx(.16,.16,.02,'#5f9fe0',.1,.38,.145,{out:false},g);bx(.16,.16,.02,'#5f9fe0',.1,.38,-.145,{out:false},g)}return g}
 function spoilLook(bag){if(bag.sl)return;bag.sl=1;bx(.44,.2,.3,'#7d8a5a',0,.1,0,{out:false},bag.mesh);bx(.3,.3,.02,'#3f454d',0,.25,.15,{out:false},bag.mesh)}
 // ================= state =================
 let G,uid=0;const baskets=[];
@@ -835,10 +839,12 @@ const workable=o=>o.lines.filter(l=>l.f==='box'&&!l.x&&l.pk<l.n&&l.cur);
 function benchLine(b,pl){const w=workable(b.order),ps=atSpot('bench',b.slot);if(!ps.includes(pl))return null;const ids=ps.map(q=>q.id);for(const l of b.order.lines)if(l.by!=null&&!ids.includes(l.by))l.by=null;
  let l=w.find(l=>l.by===pl.id);if(!l){l=w.find(l=>l.by==null);if(l)l.by=pl.id}return l||null}
 function trayLine(b){const T=G.tray,L=b.order.lines.filter(l=>l.f==='bot'&&!l.x&&b.bots.includes(l.m));let l=L.find(l=>l.m===T.m&&!l.cd);if(!l){l=L.find(l=>!l.cd)||null;T.m=l?l.m:null}return l}
-function openBoxes(b){const o=b.order;if(!o)return;for(const m of b.boxes){const id=++boxUid,ln=o.lines.find(l=>l.f==='box'&&l.m===m&&!l.x)||o.lines.find(l=>l.f==='box'&&!l.x);if(!ln)continue;for(const n of STRIPS[SIZE[m]])ln.q.push(strip_(m,n,id))}b.boxes=[];for(const l of o.lines)if(l.f==='box'&&!l.cur)l.cur=l.q.shift()||null}
+function openBoxes(b){const o=b.order;if(!o)return;for(const m of b.boxes){const id=++boxUid,ln=o.lines.find(l=>l.f==='box'&&l.m===m&&!l.x)||o.lines.find(l=>l.f==='box'&&!l.x&&l.pk<l.n&&!l.cur&&!l.q.length)||o.lines.find(l=>l.f==='box'&&!l.x);if(!ln)continue;for(const n of STRIPS[SIZE[m]])ln.q.push(strip_(m,n,id))}b.boxes=[];for(const l of o.lines)if(l.f==='box'&&!l.cur)l.cur=l.q.shift()||null}
 // putting things in a basket: everything the ticket asks for goes in with one press. If nothing in the armful is on the ticket, the top one goes in, right or wrong.
 function addTo(b,h){if(isArm(h)){const o=b.order,on=m=>o.lines.some(l=>!l.x&&isMed(l)&&l.m===m),fit=m=>isBot(m)?!b.bots.includes(m):b.boxes.length<(D.cap||4);let any=false;const put=k=>{const m=h.ms[k];if(!fit(m))return false;h.ms.splice(k,1);(isBot(m)?b.bots:b.boxes).push(m);return any=true};
-  if(o&&h.ms.some(on)){for(let k=0;k<h.ms.length;)if(!on(h.ms[k])||!put(k))k++}else put(h.ms.length-1);if(!any)return false}
+  if(o&&h.ms.some(on)){for(let k=0;k<h.ms.length;)if(!on(h.ms[k])||!put(k))k++;const pl=G.players.find(q=>q.id===ACT);if(any&&pl&&h.ms.length)pl.dT={b,t:performance.now()}}
+  else{const pl=G.players.find(q=>q.id===ACT);if(pl&&pl.dT&&pl.dT.b===b&&performance.now()-pl.dT.t<900)return false;const top=h.m;
+   if(o&&(isBot(top)?!o.lines.some(l=>l.f==='bot'&&!l.x&&!l.cd&&!b.bots.includes(l.m)):o.lines.filter(l=>l.f==='box'&&!l.x&&l.pk<l.n&&!l.cur&&!l.q.length).length<=b.boxes.length))return false;put(h.ms.length-1)}if(!any)return false}
  else if(h.type==='item')b.items.push(h.m+(h.k?10:0));else return false;if(b.where==='bench')openBoxes(b);fillBasket(b);return true}
 function emptyBasket(b){Object.assign(b,{order:null,boxes:[],bots:[],items:[],stk:[]});place(b,'pool')}
 function voidOrder(o){o.state='void';const c=G.cust.find(c=>c.o===o&&c.state!=='leave');if(c)leave(c)}
@@ -908,7 +914,7 @@ function flick(pl){const T=G.tray,b=T.b;if(!G.running||pl.lock>0||!b||pl.hands||
 const nearC=pl=>{const n=nearIP(avatar(pl.id).position);return!!n&&n.t==='cyl'};
 const nearT=pl=>{const n=nearIP(avatar(pl.id).position);return!!n&&n.t==='tray'};
 // a basket whose customer has left: one press sends the boxes back to stock and frees the basket
-const deadAt=(p,h)=>isB(h)?(isDead(h.b)?h.b:null):h||!p?null:[p.t==='bench'?G.bench[p.i]:p.t==='tray'?G.tray.b:p.t==='cyl'?G.cyl.b:p.t==='pk'?G.pk.b:null].find(isDead)||null;
+const deadAt=(p,h)=>isB(h)?(isDead(h.b)?h.b:null):(h&&!isArm(h))||!p?null:[p.t==='bench'?G.bench[p.i]:p.t==='tray'?G.tray.b:p.t==='cyl'?G.cyl.b:p.t==='pk'?G.pk.b:null].find(isDead)||null;
 function bts(b,pl){if(D.stock&&G.stock)for(const m of b.boxes)if(m<12)G.stock[m]=Math.min(6,G.stock[m]+1);for(let i=0;i<2;i++)if(G.bench[i]===b)G.bench[i]=null;for(let i=0;i<G.rack.length;i++)if(G.rack[i]===b)G.rack[i]=null;
  if(G.tray.b===b){G.tray.b=null;G.tray.pile=[];G.tray.m=null}if(G.cyl.b===b){G.cyl.b=null;G.cyl.on=0}if(G.pk.b===b)G.pk.b=null;for(const q of G.players)if(isB(q.hands)&&q.hands.b===b)q.hands=null;emptyBasket(b);pl.lock=.6;note(pl,'ok','back to stock');fxAll('unbox')}
 function doUse(p,pl){if(!G.running||pl.lock>0||G.pre>0)return;ACT=pl.id;const h=pl.hands;{const db=deadAt(p,h);if(db){bts(db,pl);return}}
@@ -943,7 +949,7 @@ function doUse(p,pl){if(!G.running||pl.lock>0||G.pre>0)return;ACT=pl.id;const h=
  if(p.t==='bench'){const cur=G.bench[p.i];
   if(isB(h)&&pkLine(h.b)&&!h.b.order.lines.some(l=>l.f==='box'&&!l.x)){toast('Packs are made at the pack table');fx('no');return}
   if(isB(h)){if(cur){toast('That spot is taken');return}const b=h.b;G.bench[p.i]=b;pl.hands=null;place(b,'bench',p.i);openBoxes(b);fillBasket(b);fx('put');return}
-  if(h){if(cur&&addTo(cur,h)){pl.hands=left(h);fx('put');return}toast(cur?'Hands full':'Bring a basket here');return}
+  if(h){if(cur&&addTo(cur,h)){pl.hands=left(h);fx('put');return}toast(cur?'Not for this basket':'Bring a basket here');return}
   if(!cur){toast('Bring a basket here');return}const b=cur,o=b.order;
   if(orderDone(b)){labelBag(b,pl,()=>{G.bench[p.i]=null});return}
   const l=benchLine(b,pl);
@@ -953,19 +959,19 @@ function doUse(p,pl){if(!G.running||pl.lock>0||G.pre>0)return;ACT=pl.id;const h=
  if(p.t==='pk'){const b=G.pk.b;
   if(isB(h)){if(b){toast('The pack table is taken');return}const l=pkLine(h.b);if(l&&!l.pg){l.pg={c:Array.from({length:21},()=>[]),ms:[...new Set(l.sp.flat())],si:0,ph:0,cd:0,last:null,fe:null}}G.pk.b=h.b;pl.hands=null;place(h.b,'pk',0);fx('put');return}
   if(isArm(h)&&b){const l=pkLine(b),g=l&&l.pg,W=g&&g.ph===0?g.ms:[];if(!h.ms.some(m=>W.includes(m))){toast('Not on this pack');fx('no');return}let n=0;for(let k=0;k<h.ms.length;){const m=h.ms[k];if(W.includes(m)&&!pkHas(b,m)){h.ms.splice(k,1);(isBot(m)?b.bots:b.boxes).push(m);n++}else k++}if(!n){toast('Already here');fx('no');return}fillBasket(b);pl.hands=left(h);fx('put');return}
-  if(h){toast(b?'Hands full':'Bring a basket here');return}if(!b){toast('Bring a basket here');return}const l=pkLine(b);
+  if(h){toast(b?'Not for this basket':'Bring a basket here');return}if(!b){toast('Bring a basket here');return}const l=pkLine(b);
   if(l&&l.pg){pkUse(pl,l);return}if(!l&&orderDone(b)){labelBag(b,pl,()=>{G.pk.b=null});return}
   G.pk.b=null;pl.hands={type:'basket',b};place(b,'hand',-1,pl.id);fx('pick');return}
  if(p.t==='cyl'){const b=G.cyl.b;
   if(isB(h)){if(b){toast('Someone is pouring');return}G.cyl.b=h.b;pl.hands=null;place(h.b,'cyl',0);fx('put');return}
-  if(h){if(b&&addTo(b,h)){pl.hands=left(h);fx('put');return}toast(b?'Hands full':'Bring a basket here');return}
+  if(h){if(b&&addTo(b,h)){pl.hands=left(h);fx('put');return}toast(b?'Not for this basket':'Bring a basket here');return}
   if(!b){toast('Bring a basket here');return}const l=liqLine(b);
   if(l&&l.lv>.02){if(l.lv<l.n-LTOL){toast('Below the line');fx('no');return}l.ok=true;fx('ok');fillBasket(b);return}
   if(!l&&orderDone(b)){labelBag(b,pl,()=>{G.cyl.b=null});return}
   G.cyl.b=null;pl.hands={type:'basket',b};place(b,'hand',-1,pl.id);fx('pick');return}
  if(p.t==='tray'){const T=G.tray,cur=T.b;
   if(isB(h)){if(cur){toast('The tray is taken');return}T.b=h.b;T.pile=[];T.m=null;pl.hands=null;place(h.b,'tray',0);fx('put');return}
-  if(h){if(cur&&addTo(cur,h)){pl.hands=left(h);fx('put');return}toast(cur?'Hands full':'Bring a basket here');return}
+  if(h){if(cur&&addTo(cur,h)){pl.hands=left(h);fx('put');return}toast(cur?'Not for this basket':'Bring a basket here');return}
   if(!cur){toast('Bring a basket here');return}sweep(pl,1);return}
  if(p.t==='bin'){if(!D.bin)return;if(h&&h.type==='journal'){if(h.m===1){toast('That is the new issue');return}pl.hands=null;pl.lock=1;fxAll('shred1');return}
   if(isB(h)&&D.clin&&h.b.order){const b=h.b,o=b.order,fake=badRx(o),bt=beat(o)||early(o);pl.hands=null;emptyBasket(b);voidOrder(o);pl.lock=1;fxAll('shred1');if(bt){}else if(fake){G.stats.refOK=(G.stats.refOK||0)+1;G.defer+=5}else{G.stats.refBad=(G.stats.refBad||0)+1;G.defer-=15}return}
@@ -1126,7 +1132,7 @@ function packHTML(l){const g=l.pg;let h='<div class="pkg"><span></span><span></s
  for(let r=0;r<3;r++){h+=`<span>${icoS(PKR[r])}</span><span class="pc tg">${l.sp[r].map(pdot).join('')}</span>`;for(let d=0;d<7;d++)h+=`<span class="pc ${g.ph?(d===g.cd?'hi':'dm'):''}">${g.c[r*7+d].map(pdot).join('')}</span>`}return h+'</div>'}
 const lchip=l=>l.f==='pack'?'<b>Pack</b> '+[0,1,2].filter(r=>l.sp[r].length).map(r=>`<span class="pkr">${icoS(PKR[r],14)}${l.sp[r].map(pdot).join('')}</span>`).join(''):l.f==='liq'?`<span class="md" style="--c:${LIQ[l.m][1]};color:#fff">${LIQ[l.m][0]}</span> 💧 <b>${FRAC(l.n)}</b>`:l.f==='item'?`<span class="md" style="--c:${ITEMS[l.m][1]}">${ITEMS[l.m][0]}</span>`:medChip(l.m)+(l.f==='bot'?`<i class="bt" style="--c:${MEDS[l.m][2]}"></i>`:'')+(D.cold===l.m?' ❄':'')+` <b>${l.n}</b>`;
 const sgn=(o,big)=>o.cl!=null?`<span class="cs${big?' cb':''}">${lgo(o.cl)}</span>`:'';
-const isDead=b=>!!(b&&b.order&&b.order.state==='lost'),iniP=b=>isDead(b)?`<s>${b.order.ini} ${prog(b)}</s>`:`${b.order.ini} ${prog(b)}`;
+const isDead=b=>!!(b&&b.order&&['lost','void','done'].includes(b.order.state)),iniP=b=>isDead(b)?`<s>${b.order.ini} ${prog(b)}</s>`:`${b.order.ini} ${prog(b)}`;
 const ticket=o=>o.state==='lost'?`<s class="dd">${ticket_(o)}</s>`:ticket_(o),ticket_=o=>`${sgn(o)}<b>${o.name}</b>`+o.lines.map(l=>`<span class="tl${l.x?' xx':''}">${lchip(l)}</span>`).join('');
 const prog=b=>b.order.lines.filter(l=>!l.x).map(l=>l.f==='item'?(hasItem(b,l.m)?'✓':'·'):l.f==='liq'?(l.ok?'💧✓':'💧'):l.f==='pack'?(l.ok?'▦✓':'▦'):`${l.pk}/${l.n}`).join(' ');
 function cylHTML(l){const H=104,y=v=>112-v*H/1.15,c=l.mx?'#7a5a3a':LIQ[l.m][1],t=v=>`<path d="M46 ${y(v)}h12" stroke="#9fb4c2" stroke-width="2"/>`;
@@ -1189,7 +1195,7 @@ function labels(){frameNo++;const near=nearIP(),mp=me(),h=mp?mp.hands:null;
  {const b=G.tray.b;if(b&&b.order&&!atSpot('tray',0).length)lab('ty',-4.4,1.75,2.6,`${b.order.ini} ${prog(b)}`,'ini')}
  G.cub.forEach((bag,i)=>{if(!bag||!bag.o)return;const close=near&&near.t==='cub'&&near.i===i;lab('k'+i,CUBX(i),1.35,-1.3,(bag.spoiled?'✗ ':bag.cold?'❄ ':'')+(close?bag.o.name:bag.o.ini)+' '+(bag.stk||[]).map(k=>STK[k]).join(''),bag.spoiled?'warn':close?'big':'ini')});
  G.fridge.forEach((bag,i)=>{if(!bag||!bag.o)return;const close=near&&near.t==='fridge'&&near.i===i;lab('fr'+i,7.45,1.85,FRZ(i),'❄ '+(close?bag.o.name:bag.o.ini),close?'big':'ini')});
- if(D.bots)D.bots.forEach((m,i)=>lab('bo'+i,-7.45,2,BOTZ(i),`<i class="bt" style="--c:${MEDS[m][2]}"></i>${MEDS[m][0]} <b>${MEDS[m][1]}</b>${stkAns(m)>=0?' '+STK[stkAns(m)]:''}`,'ini'));
+ if(D.bots)D.bots.forEach((m,i)=>lab('bo'+i,-7.45,2,BOTZ(i),`<i class="bt" style="--c:${MEDS[m][2]}"></i>${MEDS[m][1]}${stkAns(m)>=0?' '+STK[stkAns(m)]:''}`,'ini'));
  if(D.items)ITEMS.forEach((it,k)=>lab('it'+k,ITEMX(k),1.55,5.6,`<span class="md" style="--c:${it[1]}">${it[0]}</span>`,'ini'));
  if(D.pairs){const j=JR[G.jr.stand],cl=near&&near.t==='jr';lab('jr',-1.2,cl?2.0:1.75,-2.9,`<b style="font-size:22px;color:${j[1]};-webkit-text-stroke:1px #2b1c14">${j[0]}</b>`+(cl?jrHTML(G.jr.stand?D.pairs:D.pairsOld):''),cl?'bub jrn':'ini')}
  if(G.faxMsgT>0)lab('fxm',6.4,2.2,-5.2,STANDIN.newclinic,'bub cpb');
@@ -1464,10 +1470,12 @@ function visuals(dt){const nb=new Set;if(D.stock&&G.running)for(const q of G.pla
 const CAMS=[{p:[0,15.9,13.3],l:[0,0,.25],f:32,follow:0},{p:[0,11.5,9.4],l:[0,0,-.9],f:36,follow:1}];let cm=innerHeight<520||innerWidth<700?1:0;
 const camBtns=[...document.querySelectorAll('#cam button[data-c]')];const setCam=i=>{cm=i;camBtns.forEach(b=>b.classList.toggle('on',+b.dataset.c===i))};camBtns.forEach(b=>b.onclick=()=>setCam(+b.dataset.c));
 {const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen,fs=$('fs');if(req&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!navigator.standalone){fs.hidden=false;fs.onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=req.call(el);if(r&&r.catch)r.catch(()=>{});try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}}}}setCam(cm);
-function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();addEventListener('orientationchange',()=>{setTimeout(size,250);setTimeout(size,700)});
+const unshift=()=>{const a=document.activeElement;if((scrollY||scrollX)&&!(a&&a.tagName==='INPUT'))scrollTo(0,0)};document.addEventListener('focusout',()=>setTimeout(unshift,80));
+setInterval(()=>{unshift();const c=R.domElement;if(c.clientWidth!==innerWidth||c.clientHeight!==innerHeight)size()},400);
 const look=new THREE.Vector3(),cp=new THREE.Vector3();cam.position.set(...CAMS[cm].p);
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(G&&G.running&&!$('chsel').hidden)$('chsel').hidden=true;
  movePlayer(dt);if(NET.role==='client')clientStep(dt);else{step(dt);if(G.running)stepFive(dt)}netTick(dt);shredAnim();visuals(dt);if(hf&&(hf.t-=dt)<=0)hf=null;
  for(const pl of G.players){const a=avatar(pl.id);a.userData.carry=!!pl.hands;propSync(a,pl.hands);a.userData.sit=pl.sit===true||pl.sit>0;a.userData.offer=pl.off===true||pl.offerT>0;if(pl.id!==ME&&pl.tx!==undefined){a.position.x+=(pl.tx-a.position.x)*Math.min(1,dt*12);a.position.z+=(pl.tz-a.position.z)*Math.min(1,dt*12);a.rotation.y=pl.r||0;a.userData.speed=pl.sp?1:0}animate(a,dt)}animate(pal,dt);
  const k=CAMS[cm],f=innerWidth<innerHeight?1.5:1,dmc=G&&G.demo&&G.running&&cpm.visible,cf=dmc?cpm.position:you.position,tx=k.follow?Math.max(-5,Math.min(5,cf.x)):0,tz=k.follow?Math.max(-3.5,Math.min(3,cf.z))-(dmc?G.demoCam||1.2:0):0;
@@ -1569,7 +1577,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 23, 7:59 PM';
+const BUILD='Dec 23, 8:36 PM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
@@ -1631,7 +1639,7 @@ function hydrate(s){if(s.day!==DAY)applyDay(s.day);G.len=s.len;G.running=s.run;G
  const bs={};G.brow=s.brow.map(d=>{bs[d.id]=1;let b=BROW[d.id];if(!b){b=BROW[d.id]={id:d.id,mesh:chibi(LOOKS[d.look])};b.mesh.position.set(d.x,0,d.z)}return Object.assign(b,{tx:d.x,tz:d.z,r:d.r,sp:d.sp,st:d.st,sus:0,took:d.g,nab:d.n,run:d.rn})});
  for(const id in BROW)if(!bs[id]){S.remove(BROW[id].mesh);delete BROW[id]}
  const ps={};G.players=s.players.map(d=>{ps[d.id]=1;const a=avatar(d.id);if(!a.parent)S.add(a);const hb=d.hands&&d.hands.type==='bag'?BAGS[d.hands.bag]:null,hd=d.hands;return{id:d.id,tx:d.x,tz:d.z,r:d.r,sp:d.sp,cpu:!!d.cpu,lock:d.lock,sit:!!d.sit,off:!!d.off,note:d.note,noteT:d.note?1:0,hands:hd?(hd.type==='basket'?{type:'basket',b:baskets[hd.b]}:hd.type==='bag'?(hb?{type:'bag',bag:hb}:null):hd.ms?arm(hd.ms.slice()):hd):null}});
- for(const id in avatars)if(!ps[id]&&+id!==ME)S.remove(avatars[id]);
+ for(const id in avatars)if(!ps[id]&&+id!==ME)S.remove(avatars[id]);if(ME>0&&!ps[ME]){NET.ni=(NET.ni||0)+1;if(NET.ni>12){NET.ni=0;NET.send({t:'join'})}}else NET.ni=0;
  replayU(s);
  if(s.end&&!G.ended){G.ended=true;card(D.full+' done',`<div class="stars">${starStr(s.stars||0)}</div>`+statsHTML(s.stats,s.gold)+'<br><br>Waiting for the host','',()=>{})}
  if(s.run){G.ended=false;if(!$('card').hidden)$('card').hidden=true}}
