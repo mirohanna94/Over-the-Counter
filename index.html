@@ -284,6 +284,8 @@ html,body{background:#e9d6b8}
 .chc{max-height:calc(100dvh - 24px);overflow:auto}
 .fullb{display:inline-block;background:#e3574f;color:#fff;border-radius:8px;padding:1px 8px;font-weight:900;animation:rxw .8s ease-in-out infinite}
 .byp{margin:8px auto 0;border-collapse:collapse;font-size:14px}.byp th{font-weight:800;padding:2px 10px}.byp td{padding:2px 10px;text-align:center;border-top:2px solid #e6d3b0}.byp td:first-child{text-align:left}
+#away{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:11;background:#fbf2e0;color:#46301f;font-weight:900;font-size:22px;padding:14px 26px;border-radius:26px 20px 27px 19px/20px 27px 19px 25px;box-shadow:inset 0 3px 3px #fffdf6cc,0 5px 0 #c9ae84,0 12px 20px #1a0d0566}
+#btns button.tut{outline:5px solid #f0c257;outline-offset:3px;animation:tutp .8s ease-in-out infinite;opacity:1!important;visibility:visible!important}#btns button.tutdn{transform:translateY(4px) scale(1.08,.9);animation:none}@keyframes tutp{50%{outline-offset:9px;outline-color:#f0c25780}}
 </style>
 </head>
 <body>
@@ -291,7 +293,7 @@ html,body{background:#e9d6b8}
 <div id="lab"></div>
 <div id="hint" class="soft"></div>
 <div id="toast" class="soft" hidden></div>
-<div id="chsel" hidden><div class="chc"><h2>Pick your pharmacist</h2><div class="chg"></div><button id="chok">Done</button></div></div><div id="cam"><button data-c="0">Whole shop</button><button data-c="1">Follow</button><button id="btap">Tap to walk</button><button id="bm" class="on" aria-label="Music">♪</button><button id="bs" class="on" aria-label="Sounds">🔊</button><button id="fs" hidden>Full screen</button><button id="skip" hidden>Skip day</button><button id="dskip" hidden>Skip ▸▸</button><div id="dcap" hidden></div></div>
+<div id="chsel" hidden><div class="chc"><h2>Pick your pharmacist</h2><div class="chg"></div><button id="chok">Done</button></div></div><div id="cam"><button data-c="0">Whole shop</button><button data-c="1">Follow</button><button id="btap">Tap to walk</button><button id="bm" class="on" aria-label="Music">♪</button><button id="bs" class="on" aria-label="Sounds">🔊</button><button id="fs" hidden>Full screen</button><div id="away" hidden>Host is having lunch</div><button id="skip" hidden>Skip day</button><button id="dskip" hidden>Skip ▸▸</button><div id="dcap" hidden></div></div>
 <div id="btns"><button id="ba" aria-label="Reorder or stop"></button><button id="bh" aria-label="High five"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><g fill="#f1c9a5" stroke="#5a3a26" stroke-opacity=".45" stroke-width="1.6" stroke-linejoin="round"><rect x="13" y="6" width="6" height="22" rx="3"/><rect x="19" y="3" width="6" height="24" rx="3"/><rect x="25" y="5" width="6" height="22" rx="3"/><rect x="31" y="10" width="6" height="18" rx="3"/><path d="M13 24h24v8a12 12 0 0 1-24 0z"/><path d="M13 30l-6-6a3 3 0 0 1 5-4l4 4"/></g></svg></button><button id="bz" aria-label="Undo"></button><button id="b5" aria-label="Sweep five"></button><button id="b3" aria-label="Sweep three"></button><button id="bx" aria-label="Not OK">✗</button><button id="bu" aria-label="Use"></button></div>
 <div id="joy" hidden><i></i></div>
 <div id="card"><div class="in soft"><h1 id="ct"></h1><div id="cb"></div><button id="cgo"></button></div></div>
@@ -333,7 +335,7 @@ function drawLogo(g,c,x,y,s){g.save();g.translate(x-s/2,y-s/2);g.scale(s/24,s/24
 // ===== STAND-IN TEXT: every line in this list is a placeholder. Delete all of it and replace with written dialogue. =====
 const STANDIN={
  dmNeedle:'[It happens sometimes. Be careful.]',
- cp2m:'[Chill Pill: shelves run out now. Pull the tag, fax it, shelve the delivery from the back door. A recall is coming today. The boss will cover that shelf.]',
+ cp2m:'[Chill Pill: shelves run out now. Pull the tag, fax it, shelve the delivery from the back door.]',
  cp2:'[Chill Pill: some medicines come in bottles now. Count them on the tray.]',
  cp3:'[Chill Pill: a patient can need two medicines now. You can carry boxes in your hands. The tray can sweep three.]',
  cp4:'[Chill Pill: there is an injection now. It lives in the fridge, and its bag goes back in the fridge.]',
@@ -352,8 +354,8 @@ DAYS.push(
 DAYS.push({...WX,week:6,name:'W6 Wed',stk:3,pAsk:.4,full:'Week 6 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.75,sweeps:[1,2,3,5],bare:true,gap:19,pre:74,wk:120,jl:2,cold:12,warm:22,items:true,pItem:.25,thief:[[100,1]],clin:true,fkFrom:20,appr:[0,1,2,3],pairs:[[1,5],[3,14]],pairsOld:[[2,6]]});
 const JDAY=[['M','#e3574f'],['T','#8fc3ee'],['W','#f6c64a'],['TH','#b9a2e6'],['F','#5cbf7a']],JR=[JDAY[1],JDAY[2]]; // [yesterday's issue, today's issue]
 {const W2={...WX,week:2,multi:0,sweeps:[1,2],pBot:0,bots:null,bays:[0,1,2,3,4,5,6,7,8,9,10,11]},B4={bots:[13,14,15,16]};
-DAYS.push({...W2,name:'W2 Mon',full:'Week 2 · Monday',len:150,gap:12,pre:55,wk:95,cp:'cp2m',recallAt:[[45,3]],tarp:true,stock:[6,5,6,4,6,5,6,6,4,6,5,6]},
- {...W2,name:'W2 Tue',full:'Week 2 · Tuesday',len:165,gap:11.5,pre:55,wk:95,recallAt:[[40,5]],stock:[4,3,5,6,3,2,4,5,3,4,2,4]},
+DAYS.push({...W2,name:'W2 Mon',full:'Week 2 · Monday',len:150,gap:12,pre:55,wk:95,cp:'cp2m',recallAt:[],stock:[6,5,6,4,6,5,6,6,4,6,5,6]},
+ {...W2,name:'W2 Tue',full:'Week 2 · Tuesday',len:165,gap:11.5,pre:55,wk:95,recallAt:[[40,5]],tarp:true,stock:[4,3,5,6,3,2,4,5,3,4,2,4]},
  {...W2,...B4,name:'W2 Thu',full:'Week 2 · Thursday',len:195,gap:11,pre:52,wk:90,pBot:.35,recallAt:[[50,0]],stock:[3,2,4,3,2,4,3,2,6,6,6,6]},
  {...W2,...B4,name:'W2 Fri',full:'Week 2 · Friday',len:210,gap:9.5,pre:48,wk:85,pBot:.4,rate:.38,recallAt:[[30,2],[115,6]],stock:[2,3,2,2,3,1,2,3,6,6,6,6]})}
 for(const d of DAYS)d.bare=true;
@@ -694,6 +696,8 @@ const DEMOS={
  thief(a){const st=(p,to,o)=>({th:{p,to,took:1,st:'out',...o}});a.set({where:'gone',th:{p:[-2.6,4.75],to:[-2.6,4.75],took:0,st:'look'}});a.go({x:4.4,z:4.6,fx:3,fz:4.6});a.act('look',.7);a.set(st([-2.6,4.75],[-2.6,4.75],{st:'look'}));a.act('grab',.8);a.set(st([-2.6,4.75],[.2,4.7]));a.talk(DHOW('a shoplifter'),2.8);a.act('see',2.7);a.set(st([.2,4.7],[2.5,4.65],{}));a.go({x:3.3,z:4.6,fx:2.5,fz:4.6});a.act('see2',.6);a.set({...st([2.5,4.65],[2.5,4.65]),btn:()=>ICO.stop()});a.act('press',.8);a.set({btn:null,th:{p:[2.5,4.65],to:[2.5,4.65],took:0,nab:1,st:'look'}});a.act('nab',1);a.set({th:{p:[2.5,4.65],to:[8.7,5.3],took:0,nab:1,st:'run'}});a.act('wait',2);a.set({th:null});dEnd(a)},
  // a logo that is on neither mat: straight into the shredder
  fake(a){const m=D.bays[0],tk=()=>`${sgn({cl:5},1)}<b>C.P.</b><span class="tl">${lchip({f:'box',m,n:SIZE[m]})}</span>`;dTake(a,tk,DHOW('a fake prescription'));a.go({x:4.6,z:-2.45,fx:4.6,fz:-3.4});a.hush();a.set({bub:()=>`${sgn({cl:5},1)}<b class="no">?</b> <span class="tl">${G.appr.map(c=>sgn({cl:c},1)).join('')}</span>`});a.act('look',2.4);a.set({bub:tk});a.go(a.ip('bin',0));a.set({btn:()=>ICO.rx()+BD('\u2717',RED)});a.act('press',.8);a.set({btn:null,hold:0,where:'gone',bub:null});a.act('shred',1.3);dEnd(a)},
+ // a recalled medicine: the notice says do not fill, so the prescription goes back by fax
+ rec(a){const m=5,tk=()=>dTk({f:'box',m,n:SIZE[m]});dTake(a,tk,DHOW('a recall'));a.go({x:NMAT.x,z:NMAT.z+.75,fx:NMAT.x,fz:NMAT.z});a.hush();a.set({bub:()=>`<b class="no">DO NOT FILL</b><br>${medChip(m)}`});a.act('look',2.6);a.set({bub:tk});a.go(a.ip('fax',0));a.set({btn:()=>ICO.fax()+BD('\u2192')});a.act('press',.8);a.set({btn:null,hold:0,where:'gone',bub:null});a.act('order',1.2);dEnd(a)},
  pair(a){const[x,y]=D.pairs[0],f=m=>D.bots.includes(m)?'bot':'box',tk=()=>'<b>C.P.</b>'+[x,y].map(m=>`<span class="tl">${lchip({f:f(m),m,n:SIZE[m]||6})}</span>`).join('');a.go(a.ip('jr',0));a.talk('Hey guys, here\u2019s a journal, make sure you read this, there\u2019s some info in here or whatever',4.4);a.act('wait',4.2);dTake(a,tk);a.go(a.ip('jr',0));a.set({bub:()=>jrHTML(D.pairs)});a.act('look',2.4);a.set({bub:tk});a.go(a.ip('fax',0));a.set({btn:()=>ICO.fax()+BD('\u2192')});a.act('press',.8);a.set({btn:null,hold:0,where:'gone',bub:null});a.act('order',1.2);dEnd(a)},
  pack(a){const m=D.bays[4],sp=[[m],[],[m]],E=()=>Array.from({length:21},()=>[]),row=(c,r,x)=>{for(let d=0;d<7;d++)c[r*7+d]=d===x?[]:[m];return c},l=(c,o={})=>({f:'pack',sp,pg:{c,ph:0,cd:0,ms:[m],si:0,...o}}),tk=()=>dTk(l(E())),sh=(c,o)=>()=>packHTML(l(c,o));
   dTake(a,tk,DHOW('a weekly pack'));dGrab(a,m,tk,[m]);a.go(a.ip('pk',0));let c=E();a.set({hold:0,where:{x:-.12,y:1.01,z:2.6,r:Math.PI/2},tall:1,bub:sh(c)});a.act('put',.9);a.set({btn:()=>ICO.sunup()});a.act('press',.7);c=row(E(),0,-1);a.set({btn:null,bub:sh(c)});a.act('row',.8);a.set({btn:()=>ICO.moon()});a.act('press',.7);c=row(row(E(),0,-1),2,4);a.set({btn:null,bub:sh(c)});a.act('row',1.4);a.set({btn:()=>ICO.moon()});a.act('press',.7);c=row(row(E(),0,-1),2,-1);a.set({btn:null,bub:sh(c)});a.act('fix',.8);
@@ -977,6 +981,8 @@ function doUse(p,pl){if(G.running&&p&&p.t==='bin'&&pl.sit>0&&G.shredT>0){G.shred
   if(h){if(cur&&addTo(cur,h)){pl.hands=left(h);fx('put');return}toast(cur?'Not for this basket':'Bring a basket here');return}
   if(!cur){toast('Bring a basket here');return}sweep(pl,1);return}
  if(p.t==='bin'){if(!D.bin)return;if(h&&h.type==='journal'){if(h.m===1){toast('That is the new issue');return}pl.hands=null;pl.lock=1;fxAll('shred1');return}
+  if(isB(h)&&h.b.order&&h.b.order.lines.some(l=>!l.x&&G.recall.includes(l.m))){toast('Recalled · take it to the fax');fx('no');return}
+  if(isB(h)&&!(D.clin&&h.b.order)){toast('Not for the shredder');fx('no');return}
   if(isB(h)&&D.clin&&h.b.order){const b=h.b,o=b.order,fake=badRx(o),bt=beat(o)||early(o);pl.hands=null;emptyBasket(b);voidOrder(o);pl.lock=1;fxAll('shred1');if(bt){}else if(fake){G.stats.refOK=(G.stats.refOK||0)+1;G.defer+=5}else{G.stats.refBad=(G.stats.refBad||0)+1;G.defer-=15}return}
   if(h){toast('Hands full');return}if(!G.bin){toast('Shred bin is empty');return}if(G.shredT>0){toast('Already shredding');return}const d=.75*G.bin+.5;pl.lock=d;pl.sit=d;G.shredT=d;G.shredDur=d;G.shredN=G.bin;return}
  if(p.t==='fridge'&&D.cold!=null){const m=D.cold;
@@ -1305,6 +1311,7 @@ function ctxBtn(){const mp=me(),p=G.running&&mp&&mp.lock<=0&&!(G.pre>0)?nearIP()
  if(p&&p.t==='bay'&&h&&D.stock&&D.bays.includes(p.i)&&!G.onOrder[p.i]&&G.stock[p.i]<6&&!G.tarp.includes(p.i)){ab=ICO.tag(MEDS[p.i][2])+BD('\u2191','#e08a1a');pz=G.stock[p.i]<=2}
  if(D.thief&&G.running){const a=you.position;if(G.brow.some(b=>!b.run&&Math.hypot(b.mesh.position.x-a.x,b.mesh.position.z-a.z)<1.3))ab=ICO.stop()}
  if(mp&&deadAt(p,h)){u=ICO.bts();x=z=b3=b5=fl='';ask=lqm=pkm=false}
+ {let tb='',dn=false;if(G.demo&&G.running){const d=demoAt(G.demo.t);u=x=z=b3=b5=fl='';ask=lqm=pkm=false;ab='';if(d.btn){const ic=d.btn();if(/✗|−/.test(ic)){x=ic;tb='bx'}else{u=ic;tb='bu'}dn=d.k==='press'&&d.u>d.du*.55}}for(const id of['bu','bx']){$(id).classList.toggle('tut',tb===id);$(id).classList.toggle('tutdn',tb===id&&dn)}}
  if(mp&&(mp.sit===true||mp.sit>0)&&G.shredT>0){u=ICO.stop();x=z=b3=b5=fl='';ask=lqm=pkm=false}
  const tm=lqm||!!(tl&&tl.pk<=tl.n);$('btns').classList.toggle('tray',tm);$('btns').classList.toggle('pack',pkm);$('btns').classList.toggle('ask',ask);$('ba').classList.toggle('pulse',pz);if(ab!==abT){abT=ab;$('ba').innerHTML=svgI(ab);$('ba').classList.toggle('on',!!ab)}
  const hk=fl?'f'+tl.m:h?h.type==='basket'?h.b.color:h.type:'';if(hk!==hfT){hfT=hk;$('bh').innerHTML=fl?svgI(fl):hk?svgI((hk==='red'||hk==='blue'?ICO.basket(hk==='red'?'#e3574f':'#5c8fc9'):hk==='bag'?ICO.bag():ICO.box('#c9a06a'))+BD('→')):HAND;$('bh').setAttribute('aria-label',fl?'Flick':hk?'Hand over':'High five')}
@@ -1395,7 +1402,7 @@ const TUNE={Wed:{gap:11},Thu:{gap:10.5},Fri:{gap:10.5},
  'W7 Fri':{gap:17},'W7 Mon':{gap:14,pLiq:.7,demo:'liq'},'W7 Tue':{gap:13,pLiq:.75},'W7 Wed':{gap:13,pLiq:.8},'W7 Thu':{gap:14.5,pLiq:.8},
  'W8 Mon':{gap:13,pkMax:4,pkEnd:85,packDelay:75},'W8 Tue':{gap:15,pkMax:3,pkEnd:95,packDelay:90},'W8 Wed':{gap:15,pkMax:3,pkEnd:95,packDelay:90},'W8 Thu':{gap:15,pkMax:3,pkEnd:95,packDelay:90},'W8 Fri':{pkMax:3,pkEnd:100}};
 for(const d of DAYS)if(TUNE[d.name])Object.assign(d,TUNE[d.name]);
-{const T={'W2 Mon':'ord','W2 Wed':'bot','W3 Mon':'two','W4 Wed':'thief','W5 Mon':'fake','W6 Mon':'pair','W8 Mon':'pack'};for(const d of DAYS)if(T[d.name])d.demo=T[d.name]}
+{const T={'W2 Mon':'ord','W2 Tue':'rec','W2 Wed':'bot','W3 Mon':'two','W4 Wed':'thief','W5 Mon':'fake','W6 Mon':'pair','W8 Mon':'pack'};for(const d of DAYS)if(T[d.name])d.demo=T[d.name]}
 // sweep sizes come in two steps: 1 and 2 at first, then 3 and 5 together
 for(const d of DAYS)if(d.sweeps&&d.sweeps.includes(3)&&!d.sweeps.includes(5))d.sweeps=[1,2,3,5];
 // a pen box can turn up with a needle missing from week 4 Thursday on
@@ -1481,7 +1488,7 @@ const unshift=()=>{const a=document.activeElement;if((scrollY||scrollX)&&!(a&&a.
 setInterval(()=>{unshift();const c=R.domElement;if(c.clientWidth!==innerWidth||c.clientHeight!==innerHeight)size()},400);
 const look=new THREE.Vector3(),cp=new THREE.Vector3();cam.position.set(...CAMS[cm].p);
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;pal.visible=false;if(G&&G.running&&!$('chsel').hidden)$('chsel').hidden=true;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;{const aw=NET.role==='client'&&ME>0&&SNAPT>0&&now-SNAPT>3000,e=$('away');if(e.hidden===aw)e.hidden=!aw}pal.visible=false;if(G&&G.running&&!$('chsel').hidden)$('chsel').hidden=true;
  movePlayer(dt);if(NET.role==='client')clientStep(dt);else{step(dt);if(G.running)stepFive(dt)}netTick(dt);shredAnim();visuals(dt);if(hf&&(hf.t-=dt)<=0)hf=null;
  for(const pl of G.players){const a=avatar(pl.id);a.userData.carry=!!pl.hands;propSync(a,pl.hands);a.userData.sit=pl.sit===true||pl.sit>0;a.userData.offer=pl.off===true||pl.offerT>0;if(pl.id!==ME&&pl.tx!==undefined){a.position.x+=(pl.tx-a.position.x)*Math.min(1,dt*12);a.position.z+=(pl.tz-a.position.z)*Math.min(1,dt*12);a.rotation.y=pl.r||0;a.userData.speed=pl.sp?1:0}animate(a,dt)}animate(pal,dt);
  const k=CAMS[cm],f=innerWidth<innerHeight?1.5:1,dmc=G&&G.demo&&G.running&&cpm.visible,cf=dmc?cpm.position:you.position,tx=k.follow?Math.max(-5,Math.min(5,cf.x)):0,tz=k.follow?Math.max(-3.5,Math.min(3,cf.z))-(dmc?G.demoCam||1.2:0):0;
@@ -1583,7 +1590,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 23, 8:39 PM';
+const BUILD='Dec 23, 8:44 PM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
@@ -1604,7 +1611,7 @@ function hostStart(cb,tries=0){NET.role='host';
   c.on('message',(tp,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}const k=m&&m.k;if(typeof k!=='string')return;
    if(m.t==='join'){if(ids[k]==null){if(G.players.length>=4){if(!cpuN())return;setCpu(cpuN()-1)}const id=addPlayer();ids[k]=id;NET.conns[id]={send:o=>{if(c.connected)c.publish(T+'/c/'+k,JSON.stringify(o))}}}seen[k]=performance.now();NET.conns[ids[k]].send({t:'hi',id:ids[k]});return}
    if(ids[k]==null)return;seen[k]=performance.now();if(m.t==='bye'){dropPlayer(ids[k]);delete ids[k];return}onHostMsg(ids[k],m)});
-  setInterval(()=>{const now=performance.now();for(const k in ids)if(now-seen[k]>15000){dropPlayer(ids[k]);delete ids[k]}},3000)};
+  let hb=performance.now();setInterval(()=>{const now=performance.now();if(now-hb>6000)for(const k in seen)seen[k]=now;hb=now;for(const k in ids)if(now-seen[k]>45000){dropPlayer(ids[k]);delete ids[k]}},3000)};
  tryB(0)}
 const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.emqx.io:8084/mqtt'],MQO=()=>({clean:true,keepalive:20,reconnectPeriod:1500,connectTimeout:6500,clientId:'otc'+Math.random().toString(36).slice(2,12)});
 function joinStart(code,cb){NET.role='client';ME=-1;
@@ -1632,7 +1639,7 @@ function snapshot(){const T=G.tray,live=new Set;for(const b of baskets)if(b.orde
  brow:G.brow.map(b=>({id:b.id,x:+b.mesh.position.x.toFixed(2),z:+b.mesh.position.z.toFixed(2),r:+b.mesh.rotation.y.toFixed(2),sp:b.mesh.userData.speed,st:b.st,sus:0,g:b.took?1:0,n:b.nab?1:0,rn:b.run?1:0,look:b.look})),
  players:G.players.map(p=>{const a=avatar(p.id);return{id:p.id,x:+a.position.x.toFixed(2),z:+a.position.z.toFixed(2),r:+a.rotation.y.toFixed(2),sp:a.userData.speed,lock:p.lock,tn:p.tn||0,un:p.un||0,cpu:p.cpu?1:0,sit:p.sit>0,off:p.offerT>0,note:p.noteT>0?p.note:'',hands:sHand(p.hands)}})}}
 const ORD={},BAGS={},CUST={},BROW={},sig={};
-function hydrate(s){if(s.day!==DAY)applyDay(s.day);G.len=s.len;G.running=s.run;G.t=s.time;G.pre=s.pre;G.demo=s.dm>=0?{k:D.demo,t:G.demo&&Math.abs(G.demo.t-s.dm)<.5?G.demo.t:s.dm}:null;G.bin=s.bin;G.faxPile={length:s.fax};G.stats=s.stats;G.shredT=s.shred;if(G.gold!==s.gold){G.gold=s.gold;$('gold').textContent=s.gold}
+let SNAPT=0;function hydrate(s){SNAPT=performance.now();if(s.day!==DAY)applyDay(s.day);G.len=s.len;G.running=s.run;G.t=s.time;G.pre=s.pre;G.demo=s.dm>=0?{k:D.demo,t:G.demo&&Math.abs(G.demo.t-s.dm)<.5?G.demo.t:s.dm}:null;G.bin=s.bin;G.faxPile={length:s.fax};G.stats=s.stats;G.shredT=s.shred;if(G.gold!==s.gold){G.gold=s.gold;$('gold').textContent=s.gold}
  G.stock=s.stk;G.onOrder=s.oo;G.crates=s.cr;G.recall=s.rc;G.stolen=s.so;G.faultyOn=s.fo;G.jr=s.jr;G.tarp=s.tp;G.appr=s.ap;G.faxMsgT=s.fm;pal.position.x=s.pal[0];pal.position.z=s.pal[1];pal.rotation.y=s.pal[2];pal.userData.speed=s.pal[3];G.boardT=s.brd;G.cyl={b:s.cy.b>=0?baskets[s.cy.b]:null,on:s.cy.on};G.pk={b:s.pkb>=0?baskets[s.pkb]:null};const pl0=G.tray.pile.length,ac0=G.tray.acc||0;G.tray={b:s.tray.b>=0?baskets[s.tray.b]:null,pile:s.tray.p,m:s.tray.m,acc:ac0,seq:s.tray.sq,sd:s.tray.sd};
  G.orders=s.orders.map(o=>{const t=Object.assign(ORD[o.id]||(ORD[o.id]={}),o,{name:o.first+' '+o.last,ini:o.first[0]+'.'+o.last[0]+'.'});for(const l of t.lines){l.q=Array(l.qn).fill(0);(l.nx||[]).forEach((x,i)=>{l.q[i]=x});l.st=Array(l.ns).fill(0)}return t});
  G.rack=Array(5).fill(null);G.bench=[null,null];G.cub=Array(6).fill(null);G.fridge=[null,null];
