@@ -336,6 +336,7 @@ body.zoomed #btns:not(.tray) #bh{visibility:hidden}
 
 #cam #zonb,#cam #lowb{display:block!important;margin:14px auto 0;font-size:15px;font-weight:800;border:0;padding:8px 20px;background:#f3e3c4;color:#46301f;border-radius:19px 16px 20px 15px;box-shadow:inset 0 3px 3px #fffdf6cc,0 4px 0 #c4a77b}
 .cpb{font-size:17px;line-height:1.25;max-width:290px;text-wrap:balance}
+.lb.mate{background:#fbf2e073;box-shadow:inset 0 2px 2px #fffdf666,0 2px 0 #c9ae8433;z-index:2;transform-origin:50% 100%}.lb.bub.mate::after{border-top-color:#fbf2e073}.mwrk{margin-top:5px}.lb.mate .ptg{font-size:15px;border-radius:12px;padding:2px 11px}.lb.tgo{background:none;box-shadow:none;padding:0}.ptg{display:inline-block;background:var(--c);color:#fff;text-shadow:0 1px 2px #0009;font-size:11px;font-weight:800;border-radius:9px;padding:1px 8px;box-shadow:inset 0 1px 1px #ffffff66,0 1px 2px #0004}
 .lb.bub.cpb{background:#fbf2e0f0}.lb.bub.cpb::after{border-top-color:#f3e6cdf0}
 body.zoomed #bsk{z-index:6}@media (orientation:portrait) and (max-width:700px){body.zoomed #bsk{left:16px;right:auto;top:auto;bottom:235px}body.zpt #bsk{bottom:180px}}
 body.zclay:not(.zpt) #zp{background:var(--pan) 0 0/100% 100% no-repeat;box-shadow:none;border-radius:42px;filter:drop-shadow(0 9px 0 #00000026) drop-shadow(0 16px 16px #1a0d0559)}
@@ -496,6 +497,8 @@ const ITCHK=['SHAKE','SQUEEZE','FLIP','TILT'];const NREAL=5,INK='#27364f',lgo=c=
 function drawLogo(g,c,x,y,s){g.save();g.translate(x-s/2,y-s/2);g.scale(s/24,s/24);g.lineWidth=2.7;g.lineCap='round';g.lineJoin='round';g.strokeStyle=INK;g.stroke(new Path2D(CLIN[c]));g.restore()}
 // ===== STAND-IN TEXT: every line in this list is a placeholder. Delete all of it and replace with written dialogue. =====
 const STANDIN={
+ dmPack1:'[Some of these patients are getting confused with all their different pills.]',
+ dmPack2:'[So let’s pack a whole week for them! Mornings up top, nights at the bottom.]',
  dmJar0:'[We’ve got plenty of these, so don’t worry about ordering any. For now…]',
  dmLiq:'[Liquids get typed in too. Pick how full the bottle should be.]',
  dmOtc1:'[Some orders want something from the front shelves too.]',
@@ -510,7 +513,7 @@ const STANDIN={
  cp6:'[Chill Pill: here is a journal. Read it.]',
  cp8:'[Chill Pill: weekly packs now. Three rows: morning, midday, night. Drop each medicine in its rows, seal it, then check every day.]',
  cp7:'[Chill Pill: liquids now. Hold the pump, stop at the line. Too much? Send it or start over.]',
- newclinic:'[Fax from a new clinic: sorry, we only just opened. We heard our last prescription was turned away. Please add us to your list.]',
+
  cp5:'[Chill Pill: the tray can sweep five now.]'};
 // ===== end of stand-in text =====
 const WX={cap:6,defects:['crack','empty'],rate:.33,walk:3,bin:true,hints:false,twins:false,delay:40,blue:3,red:2,left:15,wrong:20,odd:.1,deliv:10,counts:[4,5,6,7,8,9,10,12],stock:[4,3,5,2,4,2,4,3,3,6,6,3]};
@@ -518,8 +521,8 @@ DAYS.push(
  {...WX,week:2,name:'W2 Wed',full:'Week 2 · Wednesday',len:180,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14],pBot:.3,multi:0,sweeps:[1,2],gap:12,pre:55,wk:95,cp:'cp2',recallAt:[[38,1]]},
  {...WX,week:3,name:'W3 Wed',stk:1,pAsk:.3,full:'Week 3 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.3,multi:.6,sweeps:[1,2,3],bare:true,gap:16,pre:65,wk:110,recallAt:[[50,4]]},
  {...WX,week:4,name:'W4 Wed',stk:3,pAsk:.4,full:'Week 4 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.45,sweeps:[1,2,3],bare:true,gap:17,pre:70,wk:115,cold:12,warm:22,items:true,pItem:.35,thief:[[20,0],[55,1],[95,1],[130,0],[165,1]]},
- {...WX,week:5,name:'W5 Wed',stk:3,pAsk:.4,full:'Week 5 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.45,sweeps:[1,2,3,5],bare:true,gap:18,pre:72,wk:118,newClinic:[70,3],cold:12,warm:22,items:true,pItem:.4,thief:[[75,1],[150,0]],clin:true,fkFrom:25,faulty:[[45,0]],dud:.3,recallAt:[[95,3]]});
-DAYS.push({...WX,week:6,name:'W6 Wed',stk:3,pAsk:.4,full:'Week 6 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.75,sweeps:[1,2,3,5],bare:true,gap:19,pre:74,wk:120,jl:2,cold:12,warm:22,items:true,pItem:.25,thief:[[100,1]],clin:true,fkFrom:20,appr:[0,1,2,3],pairs:[[1,5],[3,14]],pairsOld:[[2,6]]});
+ {...WX,week:5,name:'W5 Wed',stk:3,pAsk:.4,full:'Week 5 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.45,sweeps:[1,2,3,5],bare:true,gap:18,pre:72,wk:118,cold:12,warm:22,items:true,pItem:.4,thief:[[75,1],[150,0]],clin:true,fkFrom:25,faulty:[[45,0]],dud:.3,recallAt:[[95,3]]});
+DAYS.push({...WX,week:6,name:'W6 Wed',stk:3,pAsk:.4,full:'Week 6 · Wednesday',len:210,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,multi:.75,sweeps:[1,2,3,5],bare:true,gap:19,pre:74,wk:120,jl:2,cold:12,warm:22,items:true,pItem:.25,thief:[[100,1]],clin:true,fkFrom:20,pairs:[[1,5],[3,14]],pairsOld:[[2,6]]});
 const JDAY=[['M','#e3574f'],['T','#8fc3ee'],['W','#f6c64a'],['TH','#b9a2e6'],['F','#5cbf7a']],JR=[JDAY[1],JDAY[2]]; // [yesterday's issue, today's issue]
 {const W2={...WX,week:2,multi:0,sweeps:[1,2],pBot:0,bots:null,bays:[0,1,2,3,4,5,6,7,8,9,10,11]},B4={bots:[13,14,15,16]};
 DAYS.push({...W2,name:'W2 Mon',full:'Week 2 · Monday',len:150,gap:12,pre:55,wk:95,cp:'cp2m',recallAt:[],stock:[6,5,6,4,6,5,6,6,4,6,5,6]},
@@ -542,7 +545,9 @@ function makeSched(d,di,n){const f=1+.55*Math.max(0,n-2),r=rng(100+di*17),TW={0:
  return out}
 const medName=m=>m===12?MEDS[m][0]:MEDS[m][0]+' '+MEDS[m][1]+' mg';
 const medChip=m=>`<span class="md" style="--c:${MEDS[m][2]}"><i class="sy" style="--s:${symURL(m,'#2a1a0c')}"></i>${medName(m)}</span>`;
-function packLine(d,r){const pool=d.bays.filter(m=>m!==d.cold).concat(d.pkBot?d.bots:[]),ms=[];while(ms.length<d.pkMeds){const m=pool[Math.floor(r()*pool.length)];if(!ms.includes(m))ms.push(m)}
+function packLine(d,r){const no=(d.recallAt||[]).map(e=>e[1]),ps=(d.pairs||[]).concat(d.pairsOld||[]),pool=d.bays.filter(m=>m!==d.cold).concat(d.pkBot?d.bots:[]).filter(m=>!no.includes(m)),ms=[];for(let q=0;ms.length<d.pkMeds&&q<80;q++){const m=pool[Math.floor(r()*pool.length)];if(!ms.some(x=>fam(x)===fam(m))&&!pairIn(ms.concat(m),ps))ms.push(m)}
+ // the first packs are only morning and night: one medicine in both, or one in each
+ if(d.pkRows){const R=d.pkRows,sp=[[],[],[]];if(ms.length===1)for(const x of R)sp[x].push(ms[0]);else ms.forEach((m,i)=>sp[R[i%R.length]].push(m));return{m:ms[0],f:'pack',n:1,sp}}
  const sp=[[],[],[]],free=[0,1,2];for(const m of ms){const n=r()<(d.pkTwo||0)?2:1,rows=[];for(let j=0;j<n;j++){const src=(d.pkShare?[0,1,2]:free).filter(x=>!rows.includes(x));if(!src.length)break;const x=src[Math.floor(r()*src.length)];rows.push(x);if(!d.pkShare)free.splice(free.indexOf(x),1)}
   if(!rows.length)rows.push(Math.floor(r()*3));for(const x of rows)sp[x].push(m)}return{m:ms[0],f:'pack',n:1,sp}}
 function makeSched2(d,di,n){const f=1+.55*Math.max(0,n-2),r=rng(500+di*31),pick=a=>a[Math.floor(r()*a.length)];let people=[...PEOPLE.keys()].filter(i=>i!==1&&i!==6||CAST[i]);
@@ -551,12 +556,12 @@ function makeSched2(d,di,n){const f=1+.55*Math.max(0,n-2),r=rng(500+di*31),pick=
  const box=()=>{const m=pick(bays),mq=Math.min(d.multi?2:3,SIZE[m]>=28?1:SIZE[m]>=20?2:3);return{m,f:'box',n:(1+Math.floor(r()*mq))*SIZE[m]}},bot=()=>({m:pick(d.bots),f:'bot',n:pick(d.counts)});
  const step=d.gap/f,preEnd=d.len-d.delay-14,end=d.len-26,out=[],fkd={};let t=3,k=0,np=0;
  while(t<=end){let type=k%d.walk===d.walk-1?'walk':'pre';if(type==='pre'&&t>preEnd)type='walk';let lines=[];
-  if(d.cold!=null&&k%(d.coldN||5)===2){lines=[{m:d.cold,f:'box',n:SIZE[d.cold]}];if(d.coldMix)lines.push(box())}
+  if(d.cold!=null&&k%(d.coldN||5)===(d.coldAt??2)){lines=[{m:d.cold,f:'box',n:SIZE[d.cold]}];if(d.coldMix)lines.push(box())}
   else{const x=r(),nl=x<(d.multi3||0)?3:x<d.multi?2:1;for(let i=0;i<nl;i++){let l,g=0;do{l=r()<d.pBot&&(nl===1||d.mix!==false)?bot():box()}while(lines.some(x=>x.m===l.m)&&++g<6);lines.push(l)}
    if(d.items&&r()<d.pItem)lines.push({m:d.faulty&&r()<.6?pick(d.faulty)[1]:Math.floor(r()*4),f:'item',n:1})}
   if(d.pairs){const mk=q=>{const L=sibs(q,d.bays.concat(d.bots)),m=L[Math.floor(r()*L.length)];return d.bots.includes(m)?{m,f:'bot',n:pick(d.counts)}:{m,f:'box',n:SIZE[m]}};if(k%3===1){lines=d.pairs[(k/3|0)%d.pairs.length].map(mk);if(r()<(d.multi3||0)){const all=d.pairs.flat().map(fam),ok=x=>!all.includes(fam(x))&&x!==d.cold,m=d.bays.find((x,i)=>i>=k%5&&ok(x))??d.bays.find(ok);lines.push({m,f:'box',n:SIZE[m]})}}else if(k===3&&d.pairsOld)lines=d.pairsOld[0].map(mk)}
   if(d.liq&&r()<d.pLiq){const L={m:pick(d.liq),f:'liq',n:pick(d.fills)};if(d.liqSolo)lines=[L];else if(lines.length<3)lines.push(L)}
-  if(d.packs&&(d.pkN===1||k%d.pkN===1)&&t<d.len-(d.pkEnd||110)&&np<(d.pkMax||9)+Math.max(0,n-2)){lines=[packLine(d,r)];type='pre';np++}
+  if(d.packs&&(d.pkKs.includes(k)||n>2&&k===Math.max(...d.pkKs)+3)&&t<d.len-(d.pkEnd||110)&&np<(d.pkMax||9)+Math.max(0,n-2)){lines=[packLine(d,r)];type='pre';np++}
   let fk=0;const isP=(d.pairs&&(k%3===1||(k===3&&d.pairsOld)))||(lines[0]&&lines[0].f==='pack');if(!isP&&d.clin&&(!d.fkT||d.fkT.includes(type))&&t>(d.stolenAt?d.stolenAt[0][0]:d.fkFrom)+4){if(!fkd[type]){fkd[type]=1;fk=1}else if(r()<(d.pFk||(d.pairs?.04:.12)))fk=1}
   out.push([+t.toFixed(1),type,people[k%people.length],lines,fk]);t+=step*(1+.3*(lines.length-1)+(lines[0]&&lines[0].f==='pack'?.8:0))*(type==='walk'&&t>preEnd?1.6:1);k++}
  return out}
@@ -858,8 +863,8 @@ function drawBoard(){const k=JSON.stringify([G.recall,G.stolen,G.faultyOn,DAY]);
    g.fillStyle='#0000002b';g.beginPath();g.roundRect(x-w/2,cy-44,w,92,30);g.fill();g.fillStyle=e[1];g.beginPath();g.roundRect(x-w/2,cy-48,w,90,30);g.fill();
    let px=62;do{g.font='900 '+px+F;px-=3}while(g.measureText(e[0]).width>w-34&&px>20);g.fillStyle='#2b1a0e';g.fillText(e[0],x,cy)}}});
  const pw=two?5:3.5,ph=pw*H/W;boardT.needsUpdate=true;Object.assign(NMESH.userData,{w:pw,h:ph});NMESH.position.z=NMAT.z=-2.1-ph/2;if(pop)NMESH.userData.p=1}
-function stepNotice(dt){PRJ.visible=NMESH.visible||(D.week>=2&&D.demo!=='rec');if(!NMESH.visible){PBM.visible=false;return}const u=NMESH.userData;u.p=Math.max(0,(u.p||0)-dt*.4);NMESH.scale.set(u.w,u.h,1);
- const on=u.p>0,fl=on?(u.p>.6?(Math.sin(performance.now()/38)>-.2&&Math.random()>.25?1:.15):1):1;NMESH.material.opacity=fl;PBM.visible=on;if(on){const a=new THREE.Vector3(PRJ.position.x,3.9,-5.6),c=new THREE.Vector3(NMESH.position.x,.02,NMESH.position.z),d=c.clone().sub(a),L=d.length();PBM.position.copy(a).addScaledVector(d,.5);PBM.scale.set(Math.max(u.w,u.h)*.62,L,Math.max(u.w,u.h)*.62);PBM.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),d.normalize());PBM.material.opacity=.2*fl*Math.min(1,u.p*3)}}
+function stepNotice(dt){PRJ.visible=!!D.prj||(D.name==='W6 Wed'&&NMESH.visible);if(!NMESH.visible){PBM.visible=false;return}const u=NMESH.userData;u.p=Math.max(0,(u.p||0)-dt*.4);NMESH.scale.set(u.w,u.h,1);
+ const on=u.p>0&&PRJ.visible,fl=on?(u.p>.6?(Math.sin(performance.now()/38)>-.2&&Math.random()>.25?1:.15):1):1;NMESH.material.opacity=fl;PBM.visible=on;if(on){const a=new THREE.Vector3(PRJ.position.x,3.9,-5.6),c=new THREE.Vector3(NMESH.position.x,.02,NMESH.position.z),d=c.clone().sub(a),L=d.length();PBM.position.copy(a).addScaledVector(d,.5);PBM.scale.set(Math.max(u.w,u.h)*.62,L,Math.max(u.w,u.h)*.62);PBM.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),d.normalize());PBM.material.opacity=.2*fl*Math.min(1,u.p*3)}}
 const boardHTML=()=>G.recall.map(m=>`<span class="tl">DO NOT FILL ${medChip(m)}</span>`).join('')+G.stolen.map(c=>`<span class="tl">STOLEN PADS <span class="cs cb">${lgo(c)}</span></span>`).join('')+G.faultyOn.map(i=>`<span class="tl">BAD BATCH · ${ITCHK[i]} <span class="md" style="--c:${ITEMS[i][1]}">${ITEMS[i][0]}</span></span>`).join('');
 for(const s of[-1,1])for(const t of[-1,1])cyl(.13,.17,.86,'#a8744a',-4.4+s*.76,.43,2.6+t*.28);rs(1.96,.22,.88,.2,TRM.tray,-4.4,.78,2.6);rs(2.1,.09,1,.26,'#5cc3b4',-4.4,.935,2.6);
 rs(.86,.09,.66,.2,'#8fbfd6',-4.12,1.02,2.6);rs(.68,.03,.48,.14,'#d3eaf3',-4.12,1.065,2.6);rs(.26,.07,.2,.08,'#8fbfd6',-3.68,1.02,2.6);
@@ -1056,7 +1061,7 @@ const DEMOS={
   dType(a,dOrd([l]),['f'+famOf(m),'m'+m,'+','+','go']);a.set({bub:tk});a.act('look',1.6);a.set({bub:null});dEnd(a)},
  pair(a){const[x,y]=D.pairs[0],f=m=>D.bots.includes(m)?'bot':'box',tk=()=>'<b>C.P.</b>'+[x,y].map(m=>`<span class="tl">${lchip({f:f(m),m,n:SIZE[m]||6})}</span>`).join('');a.go(a.ip('jr',0));a.talk('Hey guys, here\u2019s a journal, make sure you read this, there\u2019s some info in here or whatever',4.4);a.act('wait',4.2);dTake(a,tk);a.go(a.ip('jr',0));a.set({bub:()=>jrHTML(D.pairs)});a.act('look',2.4);a.set({bub:tk});a.go(a.ip('fax',0));a.set({btn:()=>ICO.fax()+BD('\u2192')});a.act('press',.8);a.set({btn:null,hold:0,where:'gone',bub:null});a.act('order',1.2);dEnd(a)},
  pack(a){const m=D.bays[4],sp=[[m],[],[m]],E=()=>Array.from({length:21},()=>[]),row=(c,r,x)=>{for(let d=0;d<7;d++)c[r*7+d]=d===x?[]:[m];return c},l=(c,o={})=>({f:'pack',m,n:1,x:false,sp,pg:{c,ph:0,cd:0,ms:[m],si:0,...o}}),tk=()=>dTk(l(E())),b={id:'dm',order:{id:'dm'},boxes:[m],bots:[]},sh=(c,o)=>a.set({scr:{k:'pk',l:l(c,o),b}});
-  dTake(a,tk,DHOW('a weekly pack'));dGrab(a,m,tk,[m]);a.go(a.ip('pk',0));let c=E();a.set({hold:0,where:{x:-.12,y:1.01,z:2.6,r:Math.PI/2},tall:1,bub:null});sh(c);a.act('put',.9);a.act('press',.6,{e:'r:0'});c=row(E(),0,-1);sh(c);a.act('row',.8);a.act('press',.6,{e:'r:2'});c=row(row(E(),0,-1),2,4);sh(c);a.act('row',1.4);a.act('press',.6,{e:'r:2'});c=row(row(E(),0,-1),2,-1);sh(c);a.act('fix',.8);
+  dTake(a,tk);a.say([STANDIN.dmPack1,STANDIN.dmPack2]);dGrab(a,m,tk,[m]);a.go(a.ip('pk',0));let c=E();a.set({hold:0,where:{x:-.12,y:1.01,z:2.6,r:Math.PI/2},tall:1,bub:null});sh(c);a.act('put',.9);a.act('press',.6,{e:'r:0'});c=row(E(),0,-1);sh(c);a.act('row',.8);a.act('press',.6,{e:'r:2'});c=row(row(E(),0,-1),2,4);sh(c);a.act('row',1.4);a.act('press',.6,{e:'r:2'});c=row(row(E(),0,-1),2,-1);sh(c);a.act('fix',.8);
   a.set({btn:()=>ICO.pack()+BD('\u2713')});a.act('press',.7);a.set({btn:null});for(let d=0;d<7;d++){sh(c,{ph:1,cd:d});if(d<2){a.set({btn:()=>ICO.pack()+BD('\u2713')});a.act('press',.6);a.set({btn:null})}else a.act('ok',.34)}a.set({tall:0});dBag(a,dOrd([l(c)]));dEnd(a)},
  // a liquid: typed in, then poured by hand up to the line
  liq(a){const v=D.liq[0],l={f:'liq',m:v,n:.5,mx:0},o=dOrd([l]),tk=()=>dTk(l);a.go(a.rack);dType(a,o,['f'+(-1-v),'v2','go'],[STANDIN.dmLiq]);dTake(a,tk,DHOW('a liquid'));a.go(a.ip('cyl',0));
@@ -1158,8 +1163,7 @@ function applyDay(i){DAY=i;D=DAYS[i];setLook(lookFor(i));if(D.pairs){JR[1]=JDAY[
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(.6,.75),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));sg.position.set(-.24,1.02,-.4);const br=bx(.5,.045,.045,'#8a5a32',0,.4,-.01,{out:false},sg);g.userData.sy=sg;g.add(sg)}}});ITM.forEach(g=>g.visible=!!D.items)}
 // ================= orders & customers =================
 function spawn(ev){const[,type,pi,ls,cr]=ev,p=PEOPLE[pi];const o={id:++uid,t0:G.t,type,first:p[0],last:p[1],name:p[0]+' '+p[1],ini:p[0][0]+'.'+p[1][0]+'.',lines:ls.map(l=>({m:l.m,f:l.f,n:l.n,sp:l.sp,pg:null,x:false,pk:0,bad:0,lv:0,ok:false,mx:0,by:null,q:[],cur:null,st:[]})),state:'new',look:pi};
- {const ok=G.appr.filter(c=>!G.stolen.includes(c));o.cl=ok[(pi+o.id)%ok.length];if(D.clin&&cr)o.cl=G.stolen.length&&(D.fkS||o.id%2)?G.stolen[0]:NREAL+o.id%4;
-  if(D.newClinic&&!G.beatGiven&&type==='pre'&&G.t>=D.newClinic[0]){G.beatGiven=1;o.cl=D.newClinic[1];o.beat=true}}
+ {const ok=G.appr.filter(c=>!G.stolen.includes(c));o.cl=ok[(pi+o.id)%ok.length];if(D.clin&&cr)o.cl=G.stolen.length&&(D.fkS||o.id%2)?G.stolen[0]:NREAL+o.id%4;}
  G.orders.push(o);
  if(enRaw(o))o.raw=1;if(ev[5])o.imp=ev[5];
  if(type==='pre'){G.faxPile.push(o);o.due=G.t+(o.lines.some(l=>l.f==='pack')?D.packDelay:D.delay);fxAll('fax');faxT=1.2}else addCustomer(o,D.wk)}
@@ -1544,7 +1548,7 @@ function movePlayer(dt){const g=pad();let ix=(keys.d||keys.arrowright?1:0)-(keys
 const LB={},labEl=$('lab'),v3=new THREE.Vector3();let frameNo=0;
 function lab(key,x,y,z,html,cls=''){let e=LB[key];if(!e){e=LB[key]={el:document.createElement('div'),h:null,c:null};labEl.appendChild(e.el)}
  if(e.h!==html){e.el.innerHTML=html;e.h=html}if(e.c!==cls){e.el.className='lb '+cls;e.c=cls}
- v3.set(x,y,z).project(cam);let sx=(v3.x*.5+.5)*innerWidth,sy=(-v3.y*.5+.5)*innerHeight;if(cls.startsWith('bub')){const w=e.el.offsetWidth/2+6,hh=e.el.offsetHeight+10;sx=Math.max(w,Math.min(innerWidth-w,sx));sy=Math.max(hh,sy)}e.el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%)`;e.used=frameNo}
+ v3.set(x,y,z).project(cam);let sx=(v3.x*.5+.5)*innerWidth,sy=(-v3.y*.5+.5)*innerHeight;if(cls.startsWith('bub')){const w=e.el.offsetWidth/2+6,hh=e.el.offsetHeight+10;sx=Math.max(w,Math.min(innerWidth-w,sx));sy=Math.max(hh,sy)}e.el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%)${cls.endsWith(' mate')?cls.includes('trb')?' scale(.56)':' scale(.72)':''}`;e.used=frameNo}
 const K=(k,t)=>TOUCH?`<span class="${t==='✓'?'ok':'no'}">${t}</span>`:`<span><kbd>${k}</kbd> <span class="${t==='✓'?'ok':t==='✗'?'no':''}">${t}</span></span>`;
 function stripHTML(s){const c=MEDS[s.m][2],cols=s.n===14?7:5,fm=s.m===D.cold?'':FORM(s.m);if(fm)return `<div class="st" style="border:6px solid ${c};grid-template-columns:repeat(${cols},auto)">${s.pills.map(p=>{const od=p==='odd'||s.whole;return`<i class="pfm p${fm}${p==='empty'?' em':''}"${p==='empty'?'':` style="background-image:${scMed(od?ODD(s.m):c,od?(s.m+5)%12:s.m,p==='crack'?1:0,0,fm)}"`}></i>`}).join('')}</div>`;return `<div class="st${s.m===D.cold?" pens":""}" style="border:6px solid ${c};grid-template-columns:repeat(${cols},auto)">${s.pills.map(p=>`<i class="pl ${s.m===D.cold?(p==='nn'?'pen nn':'pen'):p==='crack'?'ck':p==='empty'?'em':''}" style="--p:${p==='odd'||s.whole?ODD(s.m):c};--s:${symURL(p==='odd'||s.whole?(s.m+5)%12:s.m,'rgba(40,20,0,.42)')}"></i>`).join('')}</div>`}
 const icoS=(k,s=16)=>`<svg viewBox="0 0 48 48" width="${s}" height="${s}" style="display:block">${ICO[k]()}</svg>`,PKR=['sunup','sun','moon'],pdot=m=>`<i class="pd" style="background:${MEDS[m][2]}"></i>`;
@@ -1621,7 +1625,6 @@ function labels(){frameNo++;const near=nearIP(),mp=me(),h=mp?mp.hands:null;
  if(0)D.bots.forEach((m,i)=>lab('bo'+i,-7.45,2,BOTZ(i),`<i class="bt" style="--c:${MEDS[m][2]}"></i>${MEDS[m][1]}${stkAns(m)>=0?' '+STK[stkAns(m)]:''}`,'ini'));
  
  if(D.pairs){const j=JR[G.jr.stand],cl=near&&near.t==='jr';lab('jr',-1.2,cl?2.0:1.75,-2.9,`<b style="font-size:22px;color:${j[1]};-webkit-text-stroke:1px #2b1c14">${j[0]}</b>`+(cl?jrHTML(G.jr.stand?D.pairs:D.pairsOld):''),cl?'bub jrn':'ini')}
- if(G.faxMsgT>0)lab('fxm',6.4,2.2,-5.2,STANDIN.newclinic,'bub cpb');
  if(G.boardT>0&&NMESH.visible)lab('brd',NMAT.x,.75,NMAT.z-.3,'!','warn');
  if(G.demo&&G.running&&cpm.visible){const d=demoAt(G.demo.t),html=d.scr?'':d.say?d.say+dNum(d)+dTap()+(d.show?'<br>'+d.show(d):''):d.bub?d.bub(d):'';const bt=d.btn&&!d.scr?`<span class="dbt${d.k==='press'&&d.u>d.du*.55?' dn':''}">${svgI(d.btn())}</span>`:'';if(html||bt){lab('cp',cpm.position.x,2.35,cpm.position.z,html+bt,(d.say?'bub cpb':d.tray?'bub trb':'bub'));if(d.tray&&!d.say&&!d.scr){const y=d.tray(d.u);mountTray(LB.cp.el,'cp','demo',y.l,y,y.pour)}}else if(TRE.cp)delete TRE.cp}
  if(G.pre>0&&D.cp&&cpm.visible&&!G.demo)lab('cp',cpm.position.x,2.3,cpm.position.z,STANDIN[D.cp],'bub cpb');
@@ -1656,11 +1659,12 @@ function labels(){frameNo++;const near=nearIP(),mp=me(),h=mp?mp.hands:null;
   if(mine&&nr&&nr.t==='item'&&D.items&&ITEMS[nr.i])html=`<div class="bayl"><span class="md" style="--c:${ITEMS[nr.i][1]}">${ITEMS[nr.i][0]}</span></div>`+html;
   if(nr&&nr.t==='fridge'&&D.cold!=null)html=`<div class="bayl">${medChip(D.cold)} ❄ box of <b>${SIZE[D.cold]}</b> pens</div>`+html;
   if(nr&&nr.t==='bot')html=`<div class="bayl">${medChip(D.bots[nr.i])}<i class="bt" style="--c:${MEDS[D.bots[nr.i]][2]}"></i></div>`+html;
-  if(!mine&&!h&&nr&&near&&mp&&!mp.hands){const wk=n=>n.t==='bench'?G.bench[n.i]:n.t==='tray'?G.tray.b:n.t==='cyl'?G.cyl.b:n.t==='pk'?G.pk.b:null,wb=wk(nr);if(wb&&wb.order&&wk(near)){lab('me'+pl.id,av.x,2,av.z,`${wb.order.ini} ${prog(wb)}`,'ini');continue}}
+  if(!mine){const C=PCH[CHS[pl.id]!=null?CHS[pl.id]:pl.id%PCH.length],tg=`<b class="ptg" style="--c:${C.top}">${C.name}</b>`,wb=h||!nr?null:nr.t==='bench'?G.bench[nr.i]:nr.t==='tray'?G.tray.b:nr.t==='cyl'?G.cyl.b:nr.t==='pk'?G.pk.b:null;
+   if(!wb||!wb.order||!html||(avatar(pl.id).userData.speed||0)>.2){lab('me'+pl.id,av.x,2,av.z,tg,'tgo');continue}html=tg+`<div class="mwrk">${html}</div>`}
   if(mine&&ZM){if(trl&&ZM==='tray'){const b=G.tray.b;mountTray($('zs'),pl.id,b.id+':'+b.order.id+':'+trl.m,trl,trl.cd?{pile:[]}:G.tray,PO.on);if(TRE[pl.id])TRE[pl.id].oid=b.order.id}continue}
-  if(ZON&&!h&&nr&&(nr.t==='cyl'&&liqLine(G.cyl.b)||nr.t==='pk'&&pkLine(G.pk.b)&&pkLine(G.pk.b).pg&&(pkLine(G.pk.b).pg.ph||pkCur(G.pk.b,pkLine(G.pk.b))>=0))){lab('me'+pl.id,av.x,2,av.z,iniP(G[nr.t].b),'ini');continue}
-  if(ZON&&!h&&nr&&(nr.t==='bench'&&G.bench[nr.i]&&G.bench[nr.i].order&&benchLine(G.bench[nr.i],pl)||trl)){const b=nr.t==='bench'?G.bench[nr.i]:G.tray.b;html=iniP(b);trl=null;lab('me'+pl.id,av.x,2,av.z,html,'ini');continue}
-  if(html){lab('me'+pl.id,av.x,2.05,av.z,html,trl?'bub trb':(isB(h)||isArm(h))?'ini':'bub');if(trl){const b=G.tray.b;mountTray(LB['me'+pl.id].el,pl.id,b.id+':'+b.order.id+':'+trl.m,trl,trl.cd?{pile:[]}:G.tray,mine?PO.on:!!pl.pour);TRE[pl.id].oid=b.order.id}}else if(!mine)lab('me'+pl.id,av.x,2,av.z,pl.cpu?'CPU':'P'+(pl.id+1),'ini')}
+  if(ZON&&mine&&!h&&nr&&(nr.t==='cyl'&&liqLine(G.cyl.b)||nr.t==='pk'&&pkLine(G.pk.b)&&pkLine(G.pk.b).pg&&(pkLine(G.pk.b).pg.ph||pkCur(G.pk.b,pkLine(G.pk.b))>=0))){lab('me'+pl.id,av.x,2,av.z,iniP(G[nr.t].b),'ini');continue}
+  if(ZON&&mine&&!h&&nr&&(nr.t==='bench'&&G.bench[nr.i]&&G.bench[nr.i].order&&benchLine(G.bench[nr.i],pl)||trl)){const b=nr.t==='bench'?G.bench[nr.i]:G.tray.b;html=iniP(b);trl=null;lab('me'+pl.id,av.x,2,av.z,html,'ini');continue}
+  if(html){lab('me'+pl.id,av.x,2.05,av.z,html,(trl?'bub trb':(isB(h)||isArm(h))?'ini':'bub')+(mine?'':' mate'));if(trl){const b=G.tray.b;mountTray(LB['me'+pl.id].el,pl.id,b.id+':'+b.order.id+':'+trl.m,trl,trl.cd?{pile:[]}:G.tray,mine?PO.on:!!pl.pour);TRE[pl.id].oid=b.order.id}}else if(!mine)lab('me'+pl.id,av.x,2,av.z,pl.cpu?'CPU':'P'+(pl.id+1),'ini')}
  const g=D.hints&&!G.demo?guide():{t:''};if(g.p&&(!near||near.t!==g.p.t||near.i!==g.p.i))lab('arrow',g.p.fx,g.p.t==='bay'?2.9:2.2,g.p.fz>3?3.1:g.p.fz,'▼','arrow');
  if(g.t!==hintT){hintT=g.t;$('hint').textContent=g.t}
  for(const k in LB)if(LB[k].used!==frameNo){LB[k].el.remove();delete LB[k]}}
@@ -1804,25 +1808,19 @@ DAYS.push({...W4,name:'W4 Mon',full:'Week 4 · Monday',len:195,multi:.35,coldN:3
 const W5={...W4,week:5,sweeps:[1,2,3,5],items:true,clin:true,dud:.3};
 DAYS.push({...W5,name:'W5 Mon',full:'Week 5 · Monday',len:205,multi:.45,pItem:.3,gap:17,pre:72,wk:118,cp:'cp5',fkFrom:20,fkT:['walk'],thief:[[120,1]]},
  {...W5,name:'W5 Tue',full:'Week 5 · Tuesday',len:210,multi:.45,pItem:.3,gap:17,pre:72,wk:118,fkFrom:15,thief:[[90,0],[150,1]]},
- {...W5,name:'W5 Thu',full:'Week 5 · Thursday',len:210,multi:.5,pItem:.4,pReq:.3,gap:17.5,pre:70,wk:115,appr:[0,1,2,3],fkFrom:15,faulty:[[0,0]],thief:[[60,1],[140,1]]},
- {...W5,name:'W5 Fri',full:'Week 5 · Friday',len:225,multi:.6,multi3:.25,coldMix:true,pItem:.45,pReq:.3,gap:15.5,pre:64,wk:108,rate:.38,appr:[0,1,2,3],fkFrom:20,faulty:[[0,0],[60,1]],recallAt:[[110,6]],stock:[2,3,2,3,2,2,3,2,2,3,2,2],thief:[[30,1],[100,0],[160,1]]})}
-{const W6={...WX,week:6,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,sweeps:[1,2,3,5],bare:true,cold:12,warm:22,items:true,clin:true,fkFrom:25,appr:[0,1,2,3],recallAt:[]};
+ {...W5,name:'W5 Thu',full:'Week 5 · Thursday',len:210,multi:.5,pItem:.4,pReq:.3,gap:17.5,pre:70,wk:115,fkFrom:15,faulty:[[0,0]],thief:[[60,1],[140,1]]},
+ {...W5,name:'W5 Fri',full:'Week 5 · Friday',len:225,multi:.6,multi3:.25,coldMix:true,pItem:.45,pReq:.3,gap:15.5,pre:64,wk:108,rate:.38,fkFrom:20,faulty:[[0,0],[60,1]],recallAt:[[110,6]],stock:[2,3,2,3,2,2,3,2,2,3,2,2],thief:[[30,1],[100,0],[160,1]]})}
+{const W6={...WX,week:6,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.25,sweeps:[1,2,3,5],bare:true,cold:12,warm:22,items:true,clin:true,fkFrom:25,recallAt:[]};
 DAYS.push({...W6,name:'W6 Mon',full:'Week 6 · Monday',len:205,multi:.55,pItem:.2,gap:18.5,pre:74,wk:120,cp:'cp6',jl:0,pairs:[[0,10]]},
  {...W6,name:'W6 Tue',full:'Week 6 · Tuesday',len:210,multi:.6,pItem:.25,gap:18.5,pre:74,wk:120,jl:1,pairs:[[2,6]],pairsOld:[[0,10]],thief:[[130,1]]},
  {...W6,name:'W6 Thu',full:'Week 6 · Thursday',len:215,multi:.7,pItem:.25,gap:17,pre:70,wk:115,jl:3,pairs:[[0,6],[9,15]],pairsOld:[[1,5],[3,14]],recallAt:[[90,4]],thief:[[60,0],[140,1]]},
  {...W6,name:'W6 Fri',full:'Week 6 · Friday',len:230,multi:.75,multi3:.4,coldMix:true,pItem:.3,pReq:.25,gap:16,pre:66,wk:110,rate:.38,jl:4,pairs:[[4,10],[2,13]],pairsOld:[[0,6],[9,15]],faulty:[[50,0]],dud:.3,stock:[2,3,2,3,2,2,3,2,2,3,2,2],thief:[[40,1],[110,0],[170,1]]})}
-{const W7={...WX,week:7,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.22,sweeps:[1,2,3,5],bare:true,cold:12,warm:22,items:true,clin:true,fkFrom:40,appr:[0,1,2,3],recallAt:[]};
+{const W7={...WX,week:7,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.22,sweeps:[1,2,3,5],bare:true,cold:12,warm:22,items:true,clin:true,fkFrom:40,recallAt:[]};
 DAYS.push({...W7,name:'W7 Mon',full:'Week 7 · Monday',len:205,multi:.4,pItem:.15,gap:17,pre:72,wk:118,cp:'cp7',liq:[0],fills:[1],pLiq:.5,liqSolo:true},
  {...W7,name:'W7 Tue',full:'Week 7 · Tuesday',len:210,multi:.35,pItem:.2,gap:17.5,pre:74,wk:120,liq:[0],fills:[1,.5],pLiq:.6,thief:[[120,1]]},
  {...W7,name:'W7 Wed',full:'Week 7 · Wednesday',len:210,multi:.5,pItem:.2,gap:17.5,pre:74,wk:120,liq:[0],fills:[1,.5,.5],pLiq:.65,recallAt:[[70,2]],thief:[[50,0],[150,1]]},
  {...W7,name:'W7 Thu',full:'Week 7 · Thursday',len:215,multi:.45,pItem:.2,gap:17.5,pre:73,wk:118,liq:[0,1,2],fills:[1,.5,1/3],pLiq:.7,thief:[[100,1]]},
  {...W7,name:'W7 Fri',full:'Week 7 · Friday',len:230,multi:.6,multi3:.15,coldMix:true,pItem:.35,pReq:.2,gap:16,pre:68,wk:112,rate:.38,liq:[0,1,2],fills:[1,.5,1/3],pLiq:.75,recallAt:[[110,8]],faulty:[[45,3]],dud:.3,stock:[2,3,2,3,2,2,3,2,2,3,2,2],thief:[[35,1],[105,0],[165,1]]})}
-{const W8={...WX,week:8,bays:[0,1,2,3,4,5,6,7,8,9,10,11],bots:[13,14,15,16],pBot:.22,sweeps:[1,2,3,5],bare:true,cold:12,warm:22,items:true,clin:true,fkFrom:40,appr:[0,1,2,3],recallAt:[],liq:[0,1,2],fills:[1,.5,1/3],pLiq:.22,packs:true,pkN:2,packDelay:100};
-DAYS.push({...W8,name:'W8 Mon',full:'Week 8 · Monday',len:215,multi:.35,pItem:.15,gap:18,pre:74,wk:120,cp:'cp8',pkMeds:1,pkTwo:.4,pkMiss:.3},
- {...W8,name:'W8 Tue',full:'Week 8 · Tuesday',len:215,multi:.35,pItem:.2,gap:18,pre:74,wk:120,pkMeds:2,pkTwo:.2,pkMiss:.22,pkDbl:.15,thief:[[120,1]]},
- {...W8,name:'W8 Wed',full:'Week 8 · Wednesday',len:220,multi:.45,pItem:.2,gap:18,pre:74,wk:120,pkMeds:2,pkTwo:.4,pkShare:true,pkBot:true,pkMiss:.2,pkDbl:.15,recallAt:[[80,5]],thief:[[60,0],[150,1]]},
- {...W8,name:'W8 Thu',full:'Week 8 · Thursday',len:220,multi:.45,pItem:.2,gap:18,pre:73,wk:118,pkMeds:3,pkTwo:.3,pkShare:true,pkBot:true,pkMiss:.18,pkDbl:.14,pkJump:.5,thief:[[100,1]]},
- {...W8,name:'W8 Fri',full:'Week 8 · Friday',len:235,multi:.55,multi3:.15,coldMix:true,pItem:.3,pReq:.2,gap:16.5,pre:68,wk:112,rate:.38,pkMeds:3,pkTwo:.3,pkShare:true,pkBot:true,pkMiss:.18,pkDbl:.14,pkJump:.4,recallAt:[[120,3]],faulty:[[50,0]],dud:.3,stock:[2,3,2,3,2,2,3,2,2,3,2,2],thief:[[35,1],[110,0],[170,1]]})}
 // overall difficulty: 1 = original numbers. 0.86 = about 14% easier (slower orders, longer patience, fewer faults)
 const STICKERS=false; // counselling stickers are built but set aside; true brings them back
 // pace and feature mix per day, set from CPU play-throughs on 22 December: gentler early Fridays, busier later weekdays, and each week leaning on its new feature
@@ -1832,16 +1830,27 @@ const TUNE={Wed:{gap:11},Thu:{gap:10.5},Fri:{gap:10.5},
  'W4 Mon':{gap:15,demo:'cold'},'W4 Tue':{gap:15,pItem:.7},'W4 Wed':{gap:15.5},'W4 Thu':{gap:15.5,pReq:.6,needle:.3},'W4 Fri':{gap:19.5,multi3:.15,needle:.3},
  'W5 Mon':{gap:14.5,pFk:.3},'W5 Tue':{gap:14.5,pFk:.3},'W5 Wed':{gap:15,pFk:.3},'W5 Thu':{gap:15,pFk:.35},'W5 Fri':{pFk:.25},
  'W6 Mon':{gap:15.5},'W6 Tue':{gap:15.5},'W6 Wed':{gap:16},'W6 Thu':{gap:15.5},
- 'W7 Fri':{gap:17},'W7 Mon':{gap:14,pLiq:.7,demo:'liq'},'W7 Tue':{gap:13,pLiq:.75},'W7 Wed':{gap:13,pLiq:.8},'W7 Thu':{gap:14.5,pLiq:.8},
- 'W8 Mon':{gap:13,pkMax:4,pkEnd:85,packDelay:75},'W8 Tue':{gap:15,pkMax:3,pkEnd:95,packDelay:90},'W8 Wed':{gap:15,pkMax:3,pkEnd:95,packDelay:90},'W8 Thu':{gap:15,pkMax:3,pkEnd:95,packDelay:90},'W8 Fri':{pkMax:3,pkEnd:100}};
+ 'W7 Fri':{gap:17},'W7 Mon':{gap:14,pLiq:.7,demo:'liq'},'W7 Tue':{gap:13,pLiq:.75},'W7 Wed':{gap:13,pLiq:.8},'W7 Thu':{gap:14.5,pLiq:.8}};
 for(const d of DAYS)if(TUNE[d.name])Object.assign(d,TUNE[d.name]);
-{const T={'W2 Mon':'ord','W2 Tue':'rec','W2 Wed':'bot','W3 Mon':'two','W4 Wed':'thief','W5 Mon':'fake','W6 Mon':'pair','W8 Mon':'pack'};for(const d of DAYS)if(T[d.name])d.demo=T[d.name]}
+{const T={'W2 Mon':'ord','W2 Wed':'bot','W3 Mon':'two','W7 Wed':'thief','W5 Mon':'fake','W6 Mon':'pair','W3 Thu':'pack','W6 Wed':'rec'};for(const d of DAYS)if(T[d.name])d.demo=T[d.name]}
+// weekly packs: from week 3 Thursday, one or two a day (three by the end), a little harder each week. pkKs = which orders of the day are packs
+{const a={packs:true,packDelay:80,pkEnd:95},P={
+ 'W3 Thu':{gap:15,pkMeds:1,pkRows:[0,2],pkMiss:.3,pkKs:[1,3]},'W3 Fri':{gap:15.5,pkMeds:1,pkRows:[0,2],pkMiss:.3,pkKs:[1,3]},
+ 'W4 Mon':{pkMeds:1,pkRows:[0,2],pkMiss:.25,pkKs:[1]},'W4 Tue':{pkMeds:2,pkRows:[0,2],pkMiss:.25,pkKs:[1]},'W4 Wed':{pkMeds:2,pkRows:[0,2],pkMiss:.25,pkKs:[1]},'W4 Thu':{pkMeds:2,pkRows:[0,2],pkMiss:.25,pkKs:[1,3]},'W4 Fri':{pkMeds:2,pkTwo:.2,pkMiss:.25,pkKs:[1,3]},
+ 'W5 Mon':{pkMeds:2,pkTwo:.2,pkMiss:.22,pkKs:[1,3]},'W5 Tue':{pkMeds:2,pkTwo:.3,pkMiss:.22,pkDbl:.1,pkKs:[1,3]},'W5 Wed':{pkMeds:2,pkTwo:.4,pkMiss:.22,pkDbl:.12,pkKs:[1,3]},'W5 Thu':{pkMeds:2,pkTwo:.4,pkShare:true,pkMiss:.2,pkDbl:.15,pkKs:[1,3]},'W5 Fri':{pkMeds:2,pkTwo:.4,pkShare:true,pkMiss:.2,pkDbl:.15,pkKs:[1,3]},
+ 'W6 Mon':{pkMeds:2,pkTwo:.3,pkShare:true,pkMiss:.2,pkDbl:.15,pkKs:[2],coldAt:0},'W6 Tue':{pkMeds:2,pkTwo:.4,pkShare:true,pkBot:true,pkMiss:.2,pkDbl:.15,pkKs:[2],coldAt:0},'W6 Wed':{pkMeds:2,pkTwo:.4,pkShare:true,pkBot:true,pkMiss:.2,pkDbl:.15,pkKs:[2],coldAt:0},'W6 Thu':{pkMeds:2,pkTwo:.5,pkShare:true,pkBot:true,pkMiss:.2,pkDbl:.15,pkKs:[2],coldAt:0},'W6 Fri':{gap:17.5,pkMeds:2,pkTwo:.3,pkShare:true,pkBot:true,pkMiss:.2,pkDbl:.15,pkKs:[2],coldAt:0},
+ 'W7 Mon':{pkMeds:2,pkTwo:.4,pkShare:true,pkBot:true,pkMiss:.18,pkDbl:.14,pkKs:[1,3]},'W7 Tue':{pkMeds:3,pkTwo:.2,pkShare:true,pkBot:true,pkMiss:.18,pkDbl:.14,pkKs:[1,3]},'W7 Wed':{pkMeds:3,pkTwo:.3,pkShare:true,pkBot:true,pkMiss:.18,pkDbl:.14,pkKs:[1,3,4]},'W7 Thu':{pkMeds:3,pkTwo:.3,pkShare:true,pkBot:true,pkMiss:.18,pkDbl:.14,pkJump:.4,pkKs:[1,3,4]},'W7 Fri':{pkMeds:3,pkTwo:.3,pkShare:true,pkBot:true,pkMiss:.18,pkDbl:.14,pkJump:.4,pkKs:[1,3,4]}};
+for(const d of DAYS){if(P[d.name])Object.assign(d,a,P[d.name],{pkMax:P[d.name].pkKs.length});
+ // recalls wait until week 6: Wednesday the boss covers the shelf, from Thursday nobody does
+ if(d.week<6){d.recallAt=[];d.tarp=false}if(d.name==='W6 Wed')Object.assign(d,{recallAt:[[45,7]],tarp:true});if(d.name==='W6 Fri')d.recallAt=[[110,8]];d.prj=d.week>6||['W6 Thu','W6 Fri'].includes(d.name)}}
+// shoplifters start in week 7 Wednesday, with their lesson
+for(const d of DAYS){if(d.week<7||d.name==='W7 Mon'||d.name==='W7 Tue')delete d.thief;if(d.name==='W7 Wed')d.thief=[[25,1],[70,0],[110,1],[155,1]];if(d.name==='W7 Thu')d.thief=[[45,0],[100,1],[160,1]]}
 // sweep sizes come in two steps: 1 and 2 at first, then 3 and 5 together
 for(const d of DAYS)if(d.sweeps&&d.sweeps.includes(3)&&!d.sweeps.includes(5))d.sweeps=[1,2,3,5];
 // a pen box can turn up with a needle missing from week 4 Thursday on
 for(const d of DAYS)if(d.cold!=null&&d.week>=5&&d.needle==null)d.needle=.25;
 for(const d of DAYS){const EASE=d.name==='Mon'?.8:d.name==='Tue'?.7:.6;for(const k of['left','wrong'])if(d[k])d[k]=Math.max(1,Math.round(d[k]*EASE));if(d.stars)d.stars=d.stars.map(v=>Math.round(v*EASE));for(const k of['delay','packDelay'])if(d[k])d[k]*=1.25;if(!STICKERS){d.stk=0;d.pAsk=0}d.gap/=EASE;d.pre/=EASE;d.wk/=EASE;if(d.rate)d.rate*=EASE;if(d.warm)d.warm/=EASE;if(d.pAsk)d.pAsk*=EASE}
-const WK={1:[0,1,2,3,4],2:[10,11,5,12,13],3:[14,15,6,16,17],4:[18,19,7,20,21],5:[22,23,8,24,25],6:[26,27,9,28,29],7:[30,31,32,33,34],8:[35,36,37,38,39]};
+const WK={1:[0,1,2,3,4],2:[10,11,5,12,13],3:[14,15,6,16,17],4:[18,19,7,20,21],5:[22,23,8,24,25],6:[26,27,9,28,29],7:[30,31,32,33,34]};
 // STAND-IN: Chill Pill's weekend trips. Placeholder doodles, to be replaced with drawn ones.
 const TRIP=['🌴','🏔️','🗼','🎿','🏖️','🎡','🏕️','🗽'];
 function calendar(sel){if(typeof sel==='number'&&sel>=0)calSel=sel;drawCal()}
@@ -2440,7 +2449,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 25, 6:42 PM';
+const BUILD='Dec 25, 6:55 PM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
@@ -2515,7 +2524,7 @@ const showRoom=code=>{$('room').hidden=false;$('room').innerHTML='ROOM<b>'+code+
 let MASU='';
 // ================= tutorials: every lesson on its own, from the front page =================
 // n: what players see. d: the day it belongs to. off: not shown before any shift yet, only here
-const TUTS=[['box','The whole job','Mon'],['walk','Walk-ins','Tue',1],['ord','Empty shelves','W2 Mon'],['rec','Recalls','W2 Tue'],['bot','Counting pills','W2 Wed'],['ent','Typing orders','W2 Thu'],['two','Two medicines','W3 Mon'],['cold','The fridge','W4 Mon'],['otc','Front shelf items','W4 Tue'],['thief','Shoplifters','W4 Wed'],['fake','Fake prescriptions','W5 Mon'],['who','Strangers','W5 Wed',1],['pair','The journal','W6 Mon'],['liq','Liquids','W7 Mon'],['pack','Weekly packs','W8 Mon']].map(([k,n,d,off])=>({k,n,d,off}));
+const TUTS=[['box','The whole job','Mon'],['walk','Walk-ins','Tue',1],['ord','Empty shelves','W2 Mon'],['bot','Counting pills','W2 Wed'],['ent','Typing orders','W2 Thu'],['two','Two medicines','W3 Mon'],['pack','Weekly packs','W3 Thu'],['cold','The fridge','W4 Mon'],['otc','Front shelf items','W4 Tue'],['fake','Fake prescriptions','W5 Mon'],['who','Strangers','W5 Wed',1],['pair','The journal','W6 Mon'],['rec','Recalls','W6 Wed'],['liq','Liquids','W7 Mon'],['thief','Shoplifters','W7 Wed']].map(([k,n,d,off])=>({k,n,d,off}));
 const tutDay=t=>Math.max(0,DAYS.findIndex(d=>d.name===t.d)),tutWk=t=>/^W/.test(t.d)?'Week '+t.d.slice(1):'Week 1 '+t.d;
 let LINES={},TUE=false;try{LINES=JSON.parse(localStorage.getItem('cp-lines')||'{}')||{}}catch(e){}
 const lineSave=()=>{for(const k in LINES)if(!Object.keys(LINES[k]).length)delete LINES[k];try{localStorage.setItem('cp-lines',JSON.stringify(LINES))}catch(e){}};
