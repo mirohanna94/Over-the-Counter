@@ -1240,7 +1240,7 @@ function doUse(p,pl){if(G.running&&p&&p.t==='bin'&&pl.sit>0&&G.shredT>0){G.shred
    if(!o.lines.some(l=>!l.x)){pl.hands=null;emptyBasket(b);voidOrder(o)}else fillBasket(b);return}
   toast('Nothing to fax');return}
  if(p.t==='door'){if(h&&h.type==='bag'&&h.bag.spoiled){h.bag.mesh.removeFromParent();h.bag.where='gone';pl.hands=null;fx('put');return}
-  if(h){toast('Hands full');return}if(G.jr.door){G.jr.door=false;pl.hands={type:'journal',m:1};fx('pick');return}if(!G.crates.length){toast('Nothing delivered');return}pl.hands={type:'crate',m:G.crates.shift()};fx('pick');return}
+  if(h){toast('Hands full');return}if(G.jr.door){G.jr.door=false;pl.hands={type:'journal',m:1};fx('page');return}if(!G.crates.length){toast('Nothing delivered');return}pl.hands={type:'crate',m:G.crates.shift()};fx('pick');return}
  if(p.t==='bot'){const m=D.bots[p.i];if(isB(h)){if(h.b.bots.includes(m)){toast('Already in the basket');return}h.b.bots.push(m);fx('box',1);fillBasket(h.b);return}
   if(!h&&D.bare){pl.hands=arm([m]);fx('box',1);return}if(isArm(h)){if(h.ms.includes(m)){toast('Already got one');fx('no');return}if(h.k>=3){toast('Hands full');return}h.ms.push(m);fx('box',h.k);return}toast(h?'Hands full':'Take a basket first');return}
  if(p.t==='item'){const k=p.i,chk=G.faultyOn.includes(k);
@@ -1660,7 +1660,7 @@ let tt;function toast(s){if(MUTE)return;if(NET.role==='host'&&ACT!=null&&ACT!==M
 function showToast(s){const t=$('toast');t.textContent=s;t.hidden=false;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.hidden=true,300)},2000)}
 // ================= sound =================
 let AC,sfxOn=true,musOn=true,MG,SG;
-function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();SG=AC.createGain();SG.gain.value=.9;SG.connect(AC.destination);MG=AC.createGain();MG.gain.value=.5;MG.connect(AC.destination)}if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();SG=AC.createGain();SG.gain.value=.9;SG.connect(AC.destination);MG=AC.createGain();MG.gain.value=.5;MG.connect(AC.destination);decodeRec()}if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
 function tone(f,d,{type='sine',v=.12,at=0,to=0}={}){const a=ac();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(SG);o.start(t);o.stop(t+d+.05)}
 function nz(d,f,v=.25,at=0,q=1){const a=ac();if(!a)return;const t=a.currentTime+at,b=a.createBuffer(1,Math.ceil(a.sampleRate*d),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const src=a.createBufferSource();src.buffer=b;const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q;const g=a.createGain();g.gain.value=v;src.connect(fl).connect(g).connect(SG);src.start(t)}
 const SFX={snap(){nz(.03,3200,.4,0,2);tone(620,.06,{to:1500,v:.14,type:'triangle'});tone(210,.09,{to:90,v:.18,at:.02,type:'triangle'})},slap(){nz(.035,2600,.5,0,1);nz(.1,240,.6,.002,1);tone(170,.11,{to:62,v:.26,type:'triangle'});tone(380,.075,{to:1150,v:.17,at:.045});tone(1500,.05,{v:.05,at:.1})},pick(){tone(420,.09,{to:660})},put(){tone(320,.08,{type:'triangle',to:200});nz(.06,500,.2)},box(n=1){tone(523*Math.pow(2,(n-1)*2/12),.07,{type:'triangle',v:.14})},unbox(){tone(440,.07,{type:'triangle',to:300})},
@@ -1671,7 +1671,15 @@ const SFX={snap(){nz(.03,3200,.4,0,2);tone(620,.06,{to:1500,v:.14,type:'triangle
   re(k){if(k===1){for(let i=0;i<4;i++)tone(700-i*70,.22,{to:420-i*50,v:.07,at:.5+i*.24})}else if(k===2||k===10){tone(420,.22,{to:1100,v:.09,at:.72});nz(.08,700,.18,1.45)}else if(k===3){tone(300,.12,{v:.09,at:.15});tone(230,.2,{v:.09,at:.34})}else if(k===4){for(let i=0;i<4;i++)nz(.04,3400,.16,.3+i*.12)}else if(k===5){tone(520,.12,{v:.08,at:.25});tone(660,.22,{to:820,v:.08,at:.4})}else if(k===7){for(let i=0;i<4;i++)tone(900,.07,{to:420,v:.07,at:.15+i*.2})}else if(k===8){tone(210,.6,{to:120,v:.09,at:.2})}else if(k===9){for(let i=0;i<8;i++)tone(500+i*55,.06,{v:.07,at:.25+i*.13})}},
  rack(){tone(900,.05,{to:480,v:.14});nz(.04,1200,.12)},cash(){nz(.04,3000,.15);tone(1568,.25,{v:.09,at:.03});tone(2093,.4,{v:.09,at:.11})},wrong(){tone(165,.28,{type:'sawtooth',v:.07});tone(123,.3,{type:'sawtooth',v:.07,at:.12})},
  shred1(){nz(.62,1400,.24,0,1.2);nz(.6,3800,.1,.02,2);tone(105,.62,{type:'sawtooth',v:.05});tone(212,.6,{type:'square',v:.014});tone(98,.2,{type:'sawtooth',v:.04,at:.5,to:70})},five(){nz(.05,2600,.65,0,.8);nz(.09,900,.3,0,.7);tone(190,.13,{type:'triangle',v:.26,to:85});tone(1568,.2,{v:.07,at:.03});tone(2093,.26,{v:.06,at:.08})},offer(){tone(520,.1,{to:880,v:.06})},leave(){[392,330,262].forEach((f,i)=>tone(f,.22,{type:'triangle',v:.1,at:i*.16}))},warn(){tone(1000,.03,{type:'square',v:.035});tone(760,.03,{type:'square',v:.035,at:.16})},slam(){nz(.18,240,.7,0,.7);tone(110,.22,{type:'triangle',v:.3,to:55});nz(.1,1800,.2,.05,2)},tick(){tone(1500+Math.random()*500,.03,{v:.05})},shake(){for(let i=0;i<5;i++)nz(.05,2200,.2,i*.09,3)},join(){[523,659,784].forEach((f,i)=>tone(f,.12,{v:.09,at:i*.08}))}};
-function play(n,a){if(!sfxOn||!SFX[n])return;try{SFX[n](a)}catch(e){}}
+SFX.drip=SFX.key=SFX.tick;SFX.page=SFX.pick;
+// recorded sounds (all CC0, see snd/CREDITS.txt) for the physical moments. RECORDED=false brings back the code-made ones.
+// n = how many takes, g = loudness, both = play the code-made sound as well. Anything not loaded falls back to SFX.
+const RECORDED=true;
+const REC={pick:{n:3,g:.22},put:{n:3,g:.17},unbox:{n:3,g:.22},box:{n:3,g:.2,both:1},tick:{n:5,g:.11},cash:{n:1,g:.2,both:1},rack:{n:1,g:.2},page:{n:2,g:.3},shred1:{n:2,g:.11},fax:{n:2,g:.06},five:{n:2,g:.5},slap:{n:2,g:.36},drip:{n:4,g:.13}};
+if(RECORDED)for(const k in REC){REC[k].raw=[];REC[k].buf=[];for(let i=1;i<=REC[k].n;i++)fetch('snd/'+k+i+'.wav').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){REC[k].raw.push(b);if(AC)decodeRec()}}).catch(()=>{})}
+function decodeRec(){for(const k in REC){const R=REC[k];while(R.raw&&R.raw.length)AC.decodeAudioData(R.raw.pop(),b=>R.buf.push(b),()=>{})}}
+function playRec(R,n,x){const a=ac();let i=Math.floor(Math.random()*R.buf.length);if(R.buf.length>1&&i===R.last)i=(i+1)%R.buf.length;R.last=i;const s=a.createBufferSource(),g=a.createGain();s.buffer=R.buf[i];s.playbackRate.value=(.95+Math.random()*.1)*(n==='drip'?.8+.6*(+x||0):1); /* glugs rise as the bottle fills */g.gain.value=R.g;s.connect(g).connect(SG);s.start()}
+function play(n,a){if(!sfxOn||!SFX[n])return;try{const R=REC[n];if(R&&R.buf&&R.buf.length){playRec(R,n,a);if(!R.both)return}SFX[n](a)}catch(e){}}
 function fx(n,a){if(MUTE)return;if(NET.role==='host'&&ACT!=null&&ACT!==ME&&NET.conns[ACT]){NET.conns[ACT].send({t:'fx',n,a});return}play(n,a)}
 function fxAll(n,a){play(n,a);bcast({t:'fx',n,a})}
 const RIFF={0:[48,64,67,71],3:[72],4:[64,67],7:[69],8:[45,60,64,67],11:[72],12:[60,64],15:[67],16:[50,60,65,69],19:[72],20:[65,69],23:[67],24:[43,59,62,65],27:[71],28:[62,65],30:[67],31:[69]};
@@ -1810,7 +1818,7 @@ function step(dt){if(!G.running||G.paused)return;if(G.demo){demoGate(dt);$('tm')
  for(const r of G.back)if(!r.done&&G.t>=r.t){r.done=1;const o=r.o;if(r.swap){const pr=pairOf(o),l=o.lines.find(l=>l.m===pr[1]),rest=o.lines.filter(x=>x!==l&&isMed(x)).map(x=>x.m),ok=ps=>D.bays.filter(x=>x!==D.cold&&fam(x)!==fam(l.m)&&!rest.some(y=>fam(y)===fam(x))&&!pairIn(rest.concat(x),ps)),L=ok(D.pairs.concat(D.pairsOld||[])),K=L.length?L:ok(D.pairs),m=K[o.id%K.length];if(m!=null)Object.assign(l,{m,f:'box',n:SIZE[m]});o.thanks=true}o.tl=null;o.eb=null;o.raw=enRaw(o)?1:0;
   for(const l of o.lines)Object.assign(l,{pg:null,mf:0,mj:0,pk:0,bad:0,lv:0,ok:false,mx:0,by:null,q:[],cur:null,st:[]});o.state='new';G.faxPile.push(o);const c=G.cust.find(c=>c.o===o);if(c)c.pat=c.max;faxT=1.2;fxAll('fax')}
  {const T=G.tray,b=T.b,l=b&&b.order?trayLine(b):null;if(l&&T.pile.length<18&&G.players.some(q=>q.pour&&!q.hands&&!(q.lock>0)&&nearT(q))){T.acc+=dt*8;while(T.acc>=1){T.acc--;newPill(T);play('tick')}}else T.acc=0}
- {const l=liqLine(G.cyl.b);G.cyl.on=0;if(l){const q=G.players.find(q=>q.lq&&!q.hands&&!(q.lock>0)&&nearC(q));if(q&&D.liq&&D.liq[q.lq-1]!=null){const v=D.liq[q.lq-1];if(v!==l.m)l.mx=1;l.lv=Math.min(1.14,l.lv+LRATE*dt);G.cyl.on=v+1;G.cyl.tk=(G.cyl.tk||0)+dt;if(G.cyl.tk>.16){G.cyl.tk=0;fxAll('tick')}}}}
+ {const l=liqLine(G.cyl.b);G.cyl.on=0;if(l){const q=G.players.find(q=>q.lq&&!q.hands&&!(q.lock>0)&&nearC(q));if(q&&D.liq&&D.liq[q.lq-1]!=null){const v=D.liq[q.lq-1];if(v!==l.m)l.mx=1;l.lv=Math.min(1.14,l.lv+LRATE*dt);G.cyl.on=v+1;G.cyl.tk=(G.cyl.tk||0)+dt;if(G.cyl.tk>.19){G.cyl.tk=0;fxAll('drip',l.lv)}}}}
  if(D.cold!=null)for(const bag of G.cub)if(bag&&bag.cold&&!bag.spoiled){bag.warm+=dt;if(bag.warm>D.warm){bag.spoiled=true;spoilLook(bag);G.stats.spoiled=(G.stats.spoiled||0)+1;addGold(-8,'A cold bag spoiled');if(bag.o.state==='bagged')remake(bag.o)}}
  for(const q of G.players)if(q.cpu)cpuStep(q,dt);
  if(G.brow.length)stepBrow(dt);
@@ -2046,7 +2054,7 @@ function enHit(a){const E=EN;if(!E||E.done||G.paused)return;
  else if(a==='+'){if(E.q<(E.m!=null&&isBot(E.m)?99:6)){E.q++;play('box',Math.min(6,E.q))}else play('no')}
  else if(a==='-'){if(E.q>0){E.q--;play('unbox')}}
  else if(a==='k<'){E.q=E.q/10|0;play('unbox')}
- else if(c==='k'){if(E.q<10){E.q=E.q*10+n;play('tick')}else play('no')}
+ else if(c==='k'){if(E.q<10){E.q=E.q*10+n;play('key')}else play('no')}
  else if(a==='go'){if(enTot()<=0){play('no');return}E.v.push([E.m,enTot()]);E.fam=E.m=null;E.q=0;const L=E.o.lines.filter(enOK);
   if(E.v.length>=L.length){E.done=performance.now();const b=baskets.find(b=>b.order===E.o);if(b){if(NET.role==='client'){play('fax');NET.send({t:'ent',b:b.id,o:E.id,v:E.v})}else{const m=me();if(m){doEnter(b,E.id,E.v,m);ACT=null}}}}else play('ok')}
  enDraw()}
