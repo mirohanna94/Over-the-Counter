@@ -1966,7 +1966,7 @@ for(const d of DAYS)if(TUNE[d.name])Object.assign(d,TUNE[d.name]);
  'W7 Mon':{pkMeds:2,pkTwo:.4,pkShare:true,pkBot:true,pkMiss:.18,pkDbl:.14,pkKs:[1,3]},'W7 Tue':{pkMeds:3,pkTwo:.2,pkShare:true,pkBot:true,pkMiss:.18,pkDbl:.14,pkKs:[1,3]},'W7 Wed':{pkMeds:3,pkTwo:.3,pkShare:true,pkBot:true,pkMiss:.18,pkDbl:.14,pkKs:[1,3,4]},'W7 Thu':{pkMeds:3,pkTwo:.3,pkShare:true,pkBot:true,pkMiss:.18,pkDbl:.14,pkJump:.4,pkKs:[1,3,4]},'W7 Fri':{pkMeds:3,pkTwo:.3,pkShare:true,pkBot:true,pkMiss:.18,pkDbl:.14,pkJump:.4,pkKs:[1,3,4]}};
 for(const d of DAYS){if(P[d.name])Object.assign(d,a,P[d.name],{pkMax:P[d.name].pkKs.length});
  // recalls wait until week 6: Wednesday the boss covers the shelf, from Thursday nobody does
- if(d.week<6){d.recallAt=[];d.tarp=false}if(d.name==='W6 Wed')Object.assign(d,{recallAt:[[45,7]],tarp:true});if(d.name==='W6 Fri')d.recallAt=[[110,8]];d.prj=d.week>6||['W6 Thu','W6 Fri'].includes(d.name)}}
+ if(d.week<6){d.recallAt=[];d.tarp=false}if(d.name==='W6 Wed')Object.assign(d,{recallAt:[[45,7]]});if(d.name==='W6 Fri')d.recallAt=[[110,8]];d.prj=d.week>6||['W6 Thu','W6 Fri'].includes(d.name)}}
 // shoplifters start in week 7 Wednesday, with their lesson
 for(const d of DAYS){if(d.week<7||d.name==='W7 Mon'||d.name==='W7 Tue')delete d.thief;if(d.name==='W7 Wed')d.thief=[[25,1],[70,0],[110,1],[155,1]];if(d.name==='W7 Thu')d.thief=[[45,0],[100,1],[160,1]]}
 for(const d of DAYS)if(d.week===2&&d.name!=='W2 Mon'||d.name==='W2 Tue')d.bare=true;
@@ -2589,7 +2589,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 25, 9:59 PM';
+const BUILD='Dec 25, 10:02 PM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
