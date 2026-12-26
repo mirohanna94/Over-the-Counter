@@ -1044,7 +1044,7 @@ const DEMOS={
   a.go({x:4.6,z:.6,fx:4.6,fz:3});a.hush();a.say(['So grab a quill, let me show you how it’s done:'],null,.036);a.go(a.ip('fax',0));a.hush();a.say(['Prescriptions come out of the fax machine here.']);a.hush();a.say(['They go straight into these baskets.']);a.go(a.rack);a.hush();a.say(['Let’s fill this one together.']);dTake(a,tk);
   a.hush();a.set({bub:tk});a.say([`Doctor says we need 2 boxes of ${medName(m)}!`]);a.go(a.bay(m));dGrab(a,m,tk,[m]);dGrab(a,m,tk,[m,m]);a.hush();
   a.go(a.ip('bench',0));a.set({btn:()=>ICO.basket('#5c8fc9')+BD('↓')});a.act('press',.6);a.set({btn:null,hold:0,where:dBench});a.act('put',.3);dShow(a,m,T,0,dS(m));a.act('look',.8);a.say([`Yup, those all look like ${B} tablets to me…`]);a.hush();dOK(a,m);
-  dShow(a,m,T,dPer(m),dS(m,'odd'),'ok');a.act('look',.9);a.say(['I don’t know what that is,',`but it’s NOT ${B}!`]);a.hush();a.set({btn:()=>ICO.strip(MEDS[m][2])+BD('✗',RED)});a.say(['Get this strip out of here!']);a.act('press',1);dShow(a,m,T,dPer(m),dS(m),'no');a.act('fix',.8);a.hush();
+  dShow(a,m,T,dPer(m),dS(m,'odd'),'ok');a.act('look',.9);a.say(['I don’t know what that is,',`but it’s NOT ${B}!`]);a.hush();a.set({btn:()=>ICO.strip(MEDS[m][2])+BD('✗',RED)});a.say(['Get this pill out of here!']);a.act('press',1);dShow(a,m,T,dPer(m),dS(m),'no');a.act('fix',.8);a.hush();a.say(['Much better!']);a.hush();
   // one damaged strip of each kind on today's shelf, then back to the job
   {const W=['but one of them may be damaged.','Take a look at these strips with damaged pills,','and make sure you catch them while you’re checking!'],K=[m,D.bays.find(x=>FORM(x)==='cap'),D.bays.find(x=>FORM(x)==='gel')].map(x=>x==null?m:x);
    a.say(['Sometimes, all the pills are the right medication-']);a.hush();K.forEach((x,i)=>{dShow(a,x,null,0,dS(x,'crack'),'ok');a.act('look',.35);a.say([W[i]]);a.hush();a.act('look',.7)});dShow(a,m,T,dPer(m),dS(m),'ok');a.act('look',.8)}
@@ -2485,7 +2485,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 25, 8:05 PM';
+const BUILD='Dec 25, 8:34 PM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
