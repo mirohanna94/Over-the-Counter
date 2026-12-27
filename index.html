@@ -912,7 +912,16 @@ rs(5.4,1,.88,.24,'#d9657f',4.6,.5,3.1);rs(5.48,.26,.97,.28,TRM.till,4.6,.13,3.1)
 for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.6),new THREE.MeshBasicMaterial({color:'#fff6e8'}));m.rotation.x=-Math.PI/2;m.position.set(PTX(i),1.105,3.1);S.add(m)}
 
 // shop strip shelves, door, plants
-function lowShelf(x){const g=new THREE.Group();g.position.set(x,0,5.6);g.rotation.y=Math.PI;S.add(g);for(const s of[-1,1])bx(.1,.85,.7,'#8a5a32',s*1.5,.425,0,{},g);bx(3,.07,.7,'#a8744a',0,.08,0,{out:false},g);const pc=['#f6c64a','#8fc3ee','#9fd6a6','#ee8fb0','#b9a2e6','#f0954a','#fffdf7'];for(let i=0;i<10;i++)bx(.22,.24+(i%3)*.05,.32,pc[(i+Math.round(x))%7],-1.3+i*.29,.26,.04,{o:.015},g)}
+const IG={},cyg=(a,b,h,n=14)=>IG[[a,b,h,n]]||(IG[[a,b,h,n]]=new THREE.CylinderGeometry(a,b,h,n));
+// k: 0 fizzy tube, 1 pump bottle, 2 box of plasters, 3 syrup with its cup. Stands on y=0
+function itObj(k){const g=new THREE.Group(),c=ITEMS[k][1],W='#fbf1dc',O={o:.01},cy=(a,b,h,q,y,x=0,z=0)=>{const m=mesh(cyg(a,b,h),q,O);m.position.set(x,y,z);g.add(m);return m};
+ if(k===0){cy(.085,.085,.25,c,.125);cy(.1,.1,.075,W,.285);for(const z of[-1,1]){const d=cy(.045,.045,.02,W,.15,0,z*.083);d.rotation.x=Math.PI/2}}
+ else if(k===1){cy(.068,.108,.2,c,.1);cy(.045,.05,.04,W,.215);cy(.016,.016,.05,W,.255);bx(.13,.036,.055,W,-.03,.292,0,O,g);for(const z of[-1,1]){const d=cy(.034,.034,.02,W,.1,0,z*.086);d.rotation.x=Math.PI/2+z*.2}}
+ else if(k===2){bx(.21,.17,.14,c,0,.085,0,O,g);bx(.22,.04,.15,'#d3ecd0',0,.16,0,O,g);[['#e0a376',-.062,.16],['#f0c49c',0,0],['#d18f62',.062,-.16]].forEach(([q,x,r])=>{const m=bx(.05,.13,.026,q,x,.225,0,O,g);m.rotation.z=r})}
+ else{cy(.1,.1,.17,c,.085);cy(.045,.1,.05,c,.195);cy(.068,.05,.09,W,.262);for(const z of[-1,1])bx(.1,.07,.012,W,0,.085,z*.098,O,g)}
+ return g}
+function lowShelf(x){const g=new THREE.Group();g.position.set(x,0,5.6);g.rotation.y=Math.PI;S.add(g);for(const s of[-1,1])bx(.1,.85,.7,'#8a5a32',s*1.5,.425,0,{},g);bx(3,.07,.7,'#a8744a',0,.08,0,{out:false},g);// the street side: each half is stocked with what stands on the tray above it
+ for(let i=0;i<8;i++){const k=(x<-3?0:2)+(i<4?0:1),q=itObj(k);q.scale.setScalar(1.3);q.position.set(1.27-i*.363,.115,.04+(i%2)*.07);q.rotation.y=Math.PI+((i%3)-1)*.14;g.add(q)}}
 lowShelf(-5.6);lowShelf(-1.6);
 bx(.12,2.2,1.4,'#7a5030',7.95,1.1,4.6);bx(.14,1,.9,'#d6eef6',7.93,1.4,4.6,{out:false});
 function plant(x,z){const g=new THREE.Group();g.position.set(x,0,z);S.add(g);const pot=mesh(lumps('pot',.012,()=>[lathe([[.001,.02],[.2,.02],[.25,.2],[.29,.42],[.31,.46],[.3,.53],[.22,.53],[.001,.5]],1)]),TRM.pot,{out:false});g.add(pot);
@@ -997,7 +1006,7 @@ bx(.035,.7,1.5,'#d9eef8',7.88,.87,1.2,{out:false});
  pn(.02,.7,1.48,7.1,.87,1.2);pn(.72,.7,.02,7.5,.87,1.985);pn(.72,.7,.02,7.5,.87,.415);pn(.72,.02,1.48,7.5,1.27,1.2);
  for(const[z,w]of[[.72,.13],[.92,.05],[1.6,.09]]){const s=new THREE.Shape();s.moveTo(-w,-.3);s.lineTo(0,-.3);s.lineTo(w+.12,.3);s.lineTo(.12,.3);const m=new THREE.Mesh(new THREE.ShapeGeometry(s),sh);m.rotation.y=-Math.PI/2;m.position.set(7.085,.87,z);m.renderOrder=4;S.add(m)}}
 SN('fridge');
-const ITEMX=k=>[-6.6,-4.6,-2.6,-.6][k],ITM=ITEMS.map((it,k)=>{const g=new THREE.Group();g.position.set(ITEMX(k),.86,5.55);S.add(g);for(let i=0;i<3;i++)bx(.2,.34,.2,it[1],-.24+i*.24,.17,0,{o:.012},g);bx(.8,.05,.5,'#fffdf7',0,0,0,{out:false},g);return g});
+const ITEMX=k=>[-6.6,-4.6,-2.6,-.6][k],ITM=ITEMS.map((it,k)=>{const g=new THREE.Group();g.position.set(ITEMX(k),.86,5.55);S.add(g);for(let i=0;i<3;i++){const q=itObj(k);q.scale.setScalar(1.16);q.position.set(-.25+i*.25,.025,(i%2)*.05-.02);q.rotation.y=(i-1)*.16;g.add(q)}bx(.8,.05,.5,'#fffdf7',0,0,0,{out:false},g);return g});
 SN.n=S.children.length;
 const JST=bx(.5,1,.4,'#8a5a32',-1.2,.5,-2.9),JRM=bx(.46,.07,.36,'#fff',0,.56,0,{o:.012},JST);JRM.rotation.x=.35;
 SN('jr');
@@ -1011,6 +1020,7 @@ function propFor(h){if(h.type==='dbox'){const g=new THREE.Group();if(h.dm){mkCra
    else{const m=bx(.17,.28,.2,MEDS[q][2],x,y+.15,0,{o:.012},k);m.rotation.y=(i-1)*.1;m.add(symPlane(q,.15,0,0,.106));m.add(symPlane(q,.15,0,0,-.106,Math.PI));m.add((o=>{o.rotation.x=-Math.PI/2;return o})(symPlane(q,.14,0,.146,0)))}})}
  else if(h.type==='tag'){const t=tagCard(c);t.position.y=.55;g.add(t)}
  else if(h.type==='crate'){{const t=tagCard(c,.8);t.position.set(.16,.44,.36);t.rotation.z=.07;g.add(t)}bx(.6,.42,.5,'#c9a06a',0,.21,.08,{},g);bx(.62,.14,.52,c,0,.26,.08,{out:false},g)}
+ else if(h.type==='item'){const q=itObj(h.m);q.scale.setScalar(1.15);g.add(q)}
  else bx(.2,.34,.2,c,0,.17,0,{o:.012},g);return g}
 function propSync(a,h){const k=h&&h.type!=='basket'&&h.type!=='bag'?h.type+(h.ms?h.ms.join('.'):h.m)+(h.type==='journal'?JR[h.m][0]:'')+'|'+(h.k||0):'';if(a.userData.pk===k)return;a.userData.pk=k;if(a.userData.prop)a.remove(a.userData.prop);a.userData.prop=null;if(k){const g=propFor(h);g.position.set(0,.5,.44);a.add(g);a.userData.prop=g}}
 
@@ -1239,10 +1249,10 @@ function makeBasket(color){const g=new THREE.Group(),rim=[],c=color==='red'?'#e3
  const paper=bx(.02,.3,.24,'#fffdf7',-.24,.26,0,{o:.012},g);paper.rotation.z=.2;g.userData.paper=paper;const inner=new THREE.Group();g.add(inner);g.userData.inner=inner;return g}
 function fillBasket(b){{const r=b.mesh.userData.rim,c=r&&(b.order&&b.order.type==='dlv'?DLC:r[1]);if(r&&r[2]!==c){r[2]=c;for(const m of r[0])m.material=M(c)}}const g=b.mesh.userData.inner,o=b.order&&!b.order.raw?b.order:null,fl=o&&(o.lines.find(l=>!l.x)||o.lines[0]),pc=fl?lcol(fl):'#fffdf7';if(b.mesh.userData.pc!==pc){b.mesh.userData.pc=pc;b.mesh.userData.paper.material=M(pc)}
  // what is inside, standing up like it does on the shelf: a box per box, a bottle per bottle
- const it=b.boxes.map(m=>['b',MEDS[m][2]]);if(o)for(const l of o.lines)if(l.f==='box'&&!l.x)for(let k=nbx(l);k--;)it.push(['b',MEDS[l.m][2]]);for(const m of b.bots)it.push(['c',MEDS[m][2]]);for(const v of b.items)it.push(['b',ITEMS[v%10][1]]);
+ const it=b.boxes.map(m=>['b',MEDS[m][2]]);if(o)for(const l of o.lines)if(l.f==='box'&&!l.x)for(let k=nbx(l);k--;)it.push(['b',MEDS[l.m][2]]);for(const m of b.bots)it.push(['c',MEDS[m][2]]);for(const v of b.items)it.push(['i',v%10]);
  const want=it.slice(0,6).map(v=>v.join());if(o&&o.lines.some(l=>l.pk>0||l.ok))want.push('p,#fffdf7');
- const have=g.userData.it||(g.userData.it=[]),pool=have.slice(),next=[];for(const k of want){const j=pool.findIndex(q=>q.k===k);if(j>=0)next.push(pool.splice(j,1)[0]);else{const[t,c]=k.split(','),R=Math.random,q={k,r:.09,h:t==='b'?.17:t==='c'?.14:.36,x:(R()-.5)*.24+.03,z:(R()-.5)*.16,y:.62+next.length*.1,vx:(R()-.5)*.5,vz:(R()-.5)*.5,vy:0,a:R()*.8-.4,va:(R()-.5)*3,tx:0,tz:0,sq:0};let m;
-   if(t==='b'){m=bx(.17,.27,.17,c,0,0,0,{o:.012},g);const mi=MEDS.findIndex(x=>x[2]===c);if(mi>=0){m.add(symPlane(mi,.15,0,0,.091));m.add(symPlane(mi,.15,0,0,-.091,Math.PI));m.add((o=>{o.rotation.x=-Math.PI/2;return o})(symPlane(mi,.13,0,.141,0)))}}else if(t==='c'){m=mesh(new THREE.CylinderGeometry(.075,.08,.22,14),c,{o:.012});g.add(m);{const mi=MEDS.findIndex(x=>x[2]===c);if(mi>=0){m.add(symPlane(mi,.11,0,-.01,.084));m.add(symPlane(mi,.11,0,-.01,-.084,Math.PI))}}const w=mesh(new THREE.CylinderGeometry(.055,.055,.07,14),'#fffdf7',{o:.012});w.position.y=.14;m.add(w)}else m=bx(.24,.09,.17,c,0,0,0,{o:.012},g);
+ const have=g.userData.it||(g.userData.it=[]),pool=have.slice(),next=[];for(const k of want){const j=pool.findIndex(q=>q.k===k);if(j>=0)next.push(pool.splice(j,1)[0]);else{const[t,c]=k.split(','),R=Math.random,q={k,r:.09,h:t==='b'||t==='i'?.17:t==='c'?.14:.36,x:(R()-.5)*.24+.03,z:(R()-.5)*.16,y:.62+next.length*.1,vx:(R()-.5)*.5,vz:(R()-.5)*.5,vy:0,a:R()*.8-.4,va:(R()-.5)*3,tx:0,tz:0,sq:0};let m;
+   if(t==='b'){m=bx(.17,.27,.17,c,0,0,0,{o:.012},g);const mi=MEDS.findIndex(x=>x[2]===c);if(mi>=0){m.add(symPlane(mi,.15,0,0,.091));m.add(symPlane(mi,.15,0,0,-.091,Math.PI));m.add((o=>{o.rotation.x=-Math.PI/2;return o})(symPlane(mi,.13,0,.141,0)))}}else if(t==='i'){m=new THREE.Group();const o=itObj(+c);o.position.y=-.14;o.scale.setScalar(.95);m.add(o);g.add(m)}else if(t==='c'){m=mesh(new THREE.CylinderGeometry(.075,.08,.22,14),c,{o:.012});g.add(m);{const mi=MEDS.findIndex(x=>x[2]===c);if(mi>=0){m.add(symPlane(mi,.11,0,-.01,.084));m.add(symPlane(mi,.11,0,-.01,-.084,Math.PI))}}const w=mesh(new THREE.CylinderGeometry(.055,.055,.07,14),'#fffdf7',{o:.012});w.position.y=.14;m.add(w)}else m=bx(.24,.09,.17,c,0,0,0,{o:.012},g);
    m.position.set(q.x,q.y,q.z);q.m=m;next.push(q)}}
  for(const q of pool)g.remove(q.m);g.userData.it=next;g.userData.wake=1.5}
 const BKV=new THREE.Vector3;
@@ -2718,7 +2728,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 27, 8:44 AM';
+const BUILD='Dec 27, 8:53 AM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
