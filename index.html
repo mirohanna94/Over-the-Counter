@@ -596,7 +596,7 @@ const RX={"Mon":{"b":3,"len":90,"fax":69,"wait":138,"bad":24},"Tue":{"b":6,"w":4
 const RXK=['b','o','bb','bo','m3','c','p','l','lb','pr','rc','d','db','dc'],RXF=[.65,1,1.5,2];
 // when the van comes: once around the middle, once near the end. It waits VANW seconds
 const DLC='#f0954a',VANW=22,vanAt=(n,d=D)=>n?d.len-VANW-8:Math.round(d.len*.52);
-function makeDay(d,n){const X=RX[d.name],R=Math.random,F=RXF[Math.min(4,Math.max(1,n))-1],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[Math.floor(R()*a.length)];
+function makeDay(d,n){const X=RX[d.name],R=Math.random,F=n<=1?(d.week>=5?.88:d.week===4?.75:RXF[0]):RXF[Math.min(4,n)-1],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[Math.floor(R()*a.length)];
  // fewer or more hands: the same mix, scaled, without losing a kind that only comes once
  const base=RXK.map(k=>X[k]||0),tot=base.reduce((a,v)=>a+v,0),want=Math.max(3,Math.round(tot*F)),q=base.map(v=>v*F),c=q.map(Math.floor);{const o=q.map((v,i)=>[v-c[i]+(c[i]?0:.5+(i>4?1:0))*(v>0),i]).sort((a,b)=>b[0]-a[0]);for(let i=0;c.reduce((a,v)=>a+v,0)<want;i++)if(q[o[i%o.length][1]]>0)c[o[i%o.length][1]]++}
  {const a=RXK.indexOf('dc'),x=c[a]-2;if(x>0){c[a]-=x;c[a-1]+=x}}
@@ -2698,7 +2698,7 @@ function cpuStep(pl,dt){const a=avatar(pl.id),P=a.position,c=pl.c||(pl.c={task:n
   if(L<=sp){P.x=w[0];P.z=w[1];c.path.shift()}else{P.x+=dx/L*sp;P.z+=dz/L*sp}
   if(L>.01){let d=Math.atan2(dx,dz)-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*12)}a.userData.speed=1;return}
  a.rotation.y=Math.atan2(t.fx-P.x,t.fz-P.z);lg('at '+(t.tt||'?'));c.w+=dt;if(c.w>=t.d*1.4+.1){c.w=0;c.task=null;t.run();ACT=null}}
-const BUILD='Dec 27, 1:06 AM';
+const BUILD='Dec 27, 8:25 AM';
 function refreshGame(){const b=$('bref');if(b){b.disabled=true;b.textContent='Refreshing…'}const q=new URLSearchParams(location.search);q.set('v',Date.now());const go=()=>location.replace(location.pathname+'?'+q);fetch(location.pathname,{cache:'reload'}).then(go,go);setTimeout(go,6000)}
 function checkBuild(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/),b=$('bref');if(b&&!b.disabled&&m){const n=m[1]!==BUILD;b.textContent=n?'↻ New build ready':'↻ Refresh';b.classList.toggle('nb',n)}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('bref'))checkBuild()});
