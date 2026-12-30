@@ -1515,7 +1515,7 @@ function sweep(pl,k){const T=G.tray,b=T.b;if(!G.running||pl.lock>0||!b||pl.hands
  if(!l){if(k!==1)return;if(orderDone(b)){labelBag(b,pl,()=>{T.b=null});return}T.b=null;pl.hands={type:'basket',b};place(b,'hand',-1,pl.id);fx('pick');return}
  if(l.pk>l.n){if(k!==1)return;l.pk--;T.pile.unshift((T.seq++)<<1);fx('unbox');return}
  if(!D.sweeps.includes(k))return;if(!T.pile.length){toast('Pour first');return}
- const n=Math.min(k,T.pile.length);for(let i=0;i<n;i++){if(T.pile.shift()&1)l.bad++;l.pk++}fx('box',Math.min(9,l.pk))}
+ const n=Math.min(k,T.pile.length);for(let i=0;i<n;i++){const v=T.pile.shift();if(v&1){if(!l.bad)l.bk=[];l.bad++;l.bk.push(v>>1)}l.pk++}fx('box',Math.min(9,l.pk))}
 // the count is only finished when a player says so; whatever number is in the bottle then is what goes out
 function trayDone(pl){const T=G.tray,b=T.b;if(!G.running||pl.lock>0||!b||pl.hands)return false;const l=trayLine(b);if(!l||l.pk<1)return false;l.cd=true;l.cby=pl.id;pl.lock=.3+.08*T.pile.length;T.pile=[];T.m=null;fx('put');return true}
 function flick(pl){const T=G.tray,b=T.b;if(!G.running||pl.lock>0||!b||pl.hands||!trayLine(b)||!T.pile.length)return;const v=T.pile.shift();pl.lock=.12;
@@ -1611,7 +1611,7 @@ function doUse(p,pl){if(G.running&&p&&p.t==='bin'&&pl.sit>0&&G.shredT>0){G.shred
 // ================= the final check =================
 // At the counter with a bag, whoever is about to hand it over may open it first: the original note next to what is really inside. Then it goes to the patient, or back into a basket.
 // A line that is wrong has to be done again; a line that is right stays done
-const chkIn=bag=>bag.o.lines.map(l=>l.x?0:l.f==='box'?l.st.map(x=>[x.s.m,x.s.pills,x.s.whole?1:0]):l.f==='bot'?l.bad:0);
+const chkIn=bag=>bag.o.lines.map(l=>l.x?0:l.f==='box'?l.st.map(x=>[x.s.m,x.s.pills,x.s.whole?1:0]):l.f==='bot'?(l.bad?l.bk||[]:[]):0);
 function chkRedo(l){if(l.x)return false;
  if(l.f==='box'){const ok=l.st.filter(x=>x.m===l.m&&!x.missed);if(ok.length===l.st.length)return false;l.st=ok;l.pk=ok.reduce((a,x)=>a+x.s.n,0);return true}
  if(l.f==='bot'){if(l.pk===l.n&&!l.bad)return false;l.pk=0;l.bad=0;l.cd=0;return true}
@@ -2719,7 +2719,7 @@ function chkBack(){if(!chkBag())return;const p=nearIP();if(NET.role==='client'){
 const chkFit=(n,iw,ih,w,h)=>{let z=0;for(let c=1;c<=n;c++)z=Math.max(z,Math.min(w/(c*(iw+16)),h/(Math.ceil(n/c)*(ih+16))));return Math.min(1.1,z)};
 function chkLine(l,v,nm,w,h){const nb=l.f==='box'?Math.min(4,Math.ceil(l.n/(SIZE[l.m]||l.n))):1,of=nb>1?Math.min(30,64/(nb-1)):0,zl=Math.min(h/(240+of*(nb-1)),w*(nb>1?.35:.3)/(236+of*(nb-1)),1),bk=of*(nb-1)*zl,cw=w-236*zl-bk-34,ch=h-12;let c='';
  if(l.f==='box'){const S_=(v||[]).map(([m,pills,whole])=>zStrip({m,n:pills.length,pills,whole:!!whole}));if(S_.length){const z=chkFit(S_.length,Math.max(...S_.map(q=>q.w)),Math.max(...S_.map(q=>q.h)),cw,ch);c=S_.map(q=>`<div style="zoom:${z.toFixed(3)};margin:8px">${q.html}</div>`).join('')}}
- else if(l.f==='bot'){const cl=zClay(),bad=v|0;c=`<div class="ckp" style="zoom:${chkFit(1,194,Math.ceil(Math.max(1,l.pk)/5)*32,cw,ch).toFixed(3)}">${Array.from({length:l.pk},(_,i)=>{const od=(l.pk%7?(i*7+2)%l.pk:i)<bad,m=od?13+(l.m-12)%4:l.m,k=od?ODD(l.m):MEDS[l.m][2];return`<i class="cpl" style="--c:${k};--s:${symURL(m,'rgba(40,20,0,.42)')};${cl?`--pp:${scOval(k,m,0)}`:''}"></i>`}).join('')}</div>`}
+ else if(l.f==='bot'){const cl=zClay(),B=v||[],bad=B.length;c=`<div class="ckp" style="zoom:${chkFit(1,194,Math.ceil(Math.max(1,l.pk)/5)*32,cw,ch).toFixed(3)}">${Array.from({length:l.pk},(_,i)=>{const j=l.pk%7?(i*7+2)%l.pk:i,br=j<bad&&B[j]%2,od=j<bad&&!br,m=od?13+(l.m-12)%4:l.m,k=od?ODD(l.m):MEDS[l.m][2];return`<i class="cpl${br?' ck':''}" style="--c:${k};--s:${symURL(m,'rgba(40,20,0,.42)')};${cl?`--pp:${scOval(k,m,br?1+(B[j]>>1)%4:0)}`:''}"></i>`}).join('')}</div>`}
  else if(l.f==='liq')c=`<div style="zoom:${chkFit(1,120,122,cw,ch).toFixed(3)}">${cylHTML(l)}</div>`;
  else if(l.f==='pack'&&l.pg)c=`<div style="zoom:${chkFit(1,240,96,cw,ch).toFixed(3)}">${packHTML(l)}</div>`;
  return`<div class="ckl" style="width:${(236*zl+bk).toFixed(0)}px">${nb>1?`<div class="ckw" style="zoom:${zl.toFixed(3)};width:${236+of*(nb-1)}px;height:${196+of*(nb-1)}px">${Array.from({length:nb},(_,i)=>`<div class="zit" style="left:${(nb-1-i)*of}px;top:${i*of}px;--it:${zArt(l)}">${i===nb-1?zLab(l,nm):''}</div>`).join('')}<u>×${nb}</u></div>`:`<div class="zit${zTall(l)}" style="zoom:${zl.toFixed(3)};--it:${zArt(l)}">${zLab(l,nm)}</div>`}</div><div class="ckv">${c}</div>`}
