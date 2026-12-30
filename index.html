@@ -1434,6 +1434,8 @@ const liqLine=b=>b&&b.order?b.order.lines.find(l=>l.f==='liq'&&!l.x&&!l.ok)||nul
 // A scoop [x,d] is a half circle d deep, measured down from the flat top. So a given depth is always the same amount: about 55 for 1 oz, 78 for 2, 110 for 4, 155 for 8
 const CRW=330,CRH=230,CPZ=CRW*CRH/16,CRMX=165,crD=n=>Math.sqrt(2*n*CPZ/Math.PI),CTOL=n=>Math.max(.15,n*.08);
 const crmLine=b=>b&&b.order&&!liqLine(b)?b.order.lines.find(l=>l.f==='crm'&&!l.x&&!l.ok)||null:null,crHas=(b,l)=>b.boxes.includes(l.m),crReady=b=>{const l=crmLine(b);return!!l&&crHas(b,l)};
+// filled right to the line with a single scoop
+const crOne=l=>!!l.sc&&l.sc.length===1&&!(l.sm>0)&&!crOver(l)&&!crShort(l);
 const crOver=l=>l.lv>l.n+CTOL(l.n),crShort=l=>l.lv>=l.n-CTOL(l.n)?0:l.n-l.lv<=l.n*.25?1:2;
 function crSurf(t,sc){const H=t*CPZ/CRW,h=new Float32Array(111).fill(H);for(const[x,d]of sc)for(let i=0;i<111;i++){const u=i*3-x;if(Math.abs(u)<d)h[i]=Math.max(0,Math.min(h[i],H-Math.sqrt(d*d-u*u)))}return h}
 const crVol=h=>{let a=0;for(let i=1;i<h.length;i++)a+=h[i]+h[i-1];return a*1.5/CPZ},crOut=(t,sc)=>t-crVol(crSurf(t,sc)),crBite=(t,sc,x,d)=>crVol(crSurf(t,sc))-crVol(crSurf(t,sc.concat([[x,d]])));
@@ -1444,7 +1446,7 @@ function crFresh(){const b=G.cyl.b,l=crmLine(b);if(l&&crHas(b,l)&&!(l.lv>0)&&G.t
 // s a scoop, f one pass over the top with the spatula
 function crAct(pl,k,x,d){if(!G.running||G.paused||pl.lock>0||pl.hands)return;const b=G.cyl.b,l=crmLine(b);if(!l||!crHas(b,l))return;ACT=pl.id;
  if(k==='s'){if(!isFinite(x)||!isFinite(d))return;if(!(l.lv>0)){l.lv=0;l.sc=[]}if(crOver(l)){toast('Wipe the jar first');fx('no');return}const t=G.tub[l.m],q=crFit(t,x,d).map(v=>Math.round(v*10)/10),a=crBite(t,l.sc,q[0],q[1]);if(a<.02||l.sc.length>=30){fx('no');return}
-  l.sc=l.sc.concat([q]);l.lv+=a;l.sm=0;pl.lock=.38;fx('put');note(pl,crOver(l)?'no':'ok','+'+a.toFixed(1)+' oz')}
+  l.sc=l.sc.concat([q]);l.lv+=a;l.sm=0;pl.lock=.62;fx(crOne(l)?'ok':'put');note(pl,crOver(l)?'no':'ok','+'+a.toFixed(1)+' oz')}
  else if(k==='f'){if(!(l.lv>.05)||l.sm>=3)return;if(crOver(l)){toast('Wipe the jar first');fx('no');return}l.sm=(l.sm||0)+1;pl.lock=.3;fx(l.sm>=3?'ok':'pick')}}
 // computer players aim for the right depth and are a little off
 function crCpu(pl,sk){const b=G.cyl.b,l=crmLine(b),lv=l.lv||0;if(crOver(l)){doAlt(pl);return true}
@@ -2585,11 +2587,12 @@ const crWall=(w,h,c,r,q,seed)=>[sculpt(w+2*q,h+q,2,[{d:g=>scRR(g,3,3,w+2*q-6,h+q
 const scTubW=()=>crArt('t',()=>crWall(CRW,CRH+26,'#f3e5c8',20,18,14)),scJarW=n=>crArt('j'+n,()=>crWall(JRW[n],jrH(n)+JTP,'#cfe0e2',12,10,20+n));
 const scJarC=m=>scu('jrc'+m,()=>sculpt(236,196,1.5,[{d:g=>scRR(g,24,52,188,136,34),c:'#fbf1dc',h:16,r:26,base:1,w:1},{d:g=>scRR(g,14,8,208,52,15),c:MEDS[m][2],h:15,r:17,base:1,w:.8},{d:g=>{g.lineWidth=3;for(let x=30;x<212;x+=14){g.beginPath();g.moveTo(x,20);g.lineTo(x,48);g.stroke()}},h:-2.4,r:3,w:.3}],{seed:m+9}));
 const crCol=m=>scMix(MEDS[m][2],'#fffaf0',m===6?.35:.28);
+const CRFL=600;
 const crGeo=()=>{const r=$('zs').getBoundingClientRect(),up=r.width<r.height;return up?{up,w:370,h:606,tx:20,ty:62,jx:185,jy:594,cx:185,cy:336}:{up,w:640,h:322,tx:26,ty:60,jx:512,jy:306,cx:512,cy:32}};
 function zCrmStep(l,b,now){document.body.classList.add('zcyl');const zs=$('zs'),g0=crGeo(),f=Math.min(1.35,zFit(g0.w,g0.h+34)),k=['r',b.id,b.order.id,b.order.lines.indexOf(l),g0.up,f.toFixed(3)].join(':'),dp=Math.min(2,devicePixelRatio||1);
  if(k!==ZK){ZK=k;zs.innerHTML=`<div class="zhd">${lchip(l)}</div><canvas class="crc" width="${Math.round(g0.w*f*dp)}" height="${Math.round(g0.h*f*dp)}" style="width:${(g0.w*f).toFixed(1)}px;height:${(g0.h*f).toFixed(1)}px"></canvas>`;CRV={g:g0,f,y:l.lv||0,n:(l.sc||[]).length,sm:l.sm||0,t:now,fly:null,wp:0};CRP=null}
  const cv=zs.querySelector('canvas.crc'),V=CRV;if(!cv||!V)return;const dt=Math.min(.05,(now-V.t)/1000);V.t=now;const sc=l.lv>0?l.sc||[]:[],t=G.tub[l.m],lv=l.lv||0;
- if(sc.length>V.n){const q=sc[sc.length-1];V.fly={t:now,x:q[0],d:q[1],a:crBite(t,sc.slice(0,-1),q[0],q[1])}}V.n=sc.length;if(V.fly&&now-V.fly.t>340)V.fly=null;
+ if(sc.length>V.n){const q=sc[sc.length-1];V.fly={t:now,x:q[0],d:q[1],a:crBite(t,sc.slice(0,-1),q[0],q[1])}}V.n=sc.length;if(V.fly&&now-V.fly.t>CRFL){V.fly=null;V.pl=now;if(crOne(l))V.pf=now}
  if(V.sm!==(l.sm||0)){if((l.sm||0)>V.sm)V.wp=now;V.sm=l.sm||0}const goal=Math.max(0,lv-(V.fly?V.fly.a:0));V.y+=(goal-V.y)*Math.min(1,dt*14);V.r=(V.r==null?1:V.r)+((1-V.sm/3)-(V.r==null?1:V.r))*Math.min(1,dt*12);
  const c=cv.getContext('2d');c.setTransform(V.f*dp,0,0,V.f*dp,0,0);c.clearRect(0,0,g0.w,g0.h);crDraw(c,V,l,t,sc,now)}
 function crFill(c,m,x,y,w,h){c.save();c.clip();const q=c.createLinearGradient(0,y,0,y+h),k=crCol(m);q.addColorStop(0,scMix(k,'#ffffff',.3));q.addColorStop(.35,k);q.addColorStop(1,scMix(k,'#8a4a4a',.2));c.fillStyle=q;c.fillRect(x-40,y-60,w+80,h+120);c.globalCompositeOperation='soft-light';c.globalAlpha=.55;c.drawImage(clayBump.image,x-20,y-40,Math.max(w,h)+80,Math.max(w,h)+80);c.restore()}
@@ -2607,7 +2610,7 @@ function crDraw(c,V,l,t,sc,now){const{tx,ty,jx,jy,cx,cy}=V.g,m=l.m,col=crCol(m),
  // the patient's jar, same scale: what comes out over there fits in here
  const w=JRW[l.n],cap=jrH(l.n)+JTP,x0=jx-w/2,jb=jy-10,top=jb-cap,h=V.y*CPZ/w,ov=Math.max(0,h-cap),hh=Math.min(h,cap),[bk,fr]=scJarW(l.n);
  c.drawImage(bk,x0-10,top,w+20,cap+10);
- const N=40,lump=u=>V.r*Math.min(1,h/26)*(Math.sin(u*9+1)*4.5+Math.sin(u*17+.4)*2.6+5*Math.sin(u*Math.PI))+(ov>0?Math.sin(u*Math.PI)*Math.min(38,ov*1.1+4):0);
+ const N=40,lump=u=>V.r*Math.min(1,h/26)*(Math.sin(u*9+1)*4.5+Math.sin(u*17+.4)*2.6+5*Math.sin(u*Math.PI))+(ov>0?Math.sin(u*Math.PI)*Math.min(38,ov*1.1+4):0)+(V.pl&&now-V.pl<420?Math.cos((now-V.pl)/60)*9*(1-(now-V.pl)/420)*Math.cos(u*Math.PI*2):0);
  const topP=()=>{for(let i=0;i<=N;i++){const u=i/N;c[i?'lineTo':'moveTo'](x0+u*w,jb-hh-lump(u))}};
  if(h>.6){c.beginPath();topP();c.lineTo(x0+w,jb+2);c.lineTo(x0,jb+2);c.closePath();crFill(c,m,x0,jb-hh,w,Math.max(20,hh));c.lineWidth=3;c.strokeStyle=V.sm>=3?'#ffffff':'#fffaf2';c.globalAlpha=.9;c.beginPath();topP();c.stroke();c.globalAlpha=1}
  c.drawImage(fr,x0-10,top,w+20,cap+10);
@@ -2617,9 +2620,15 @@ function crDraw(c,V,l,t,sc,now){const{tx,ty,jx,jy,cx,cy}=V.g,m=l.m,col=crCol(m),
  if(CRP||now-V.wp<260){const u=CRP?Math.max(-1,Math.min(1,(CRP.x-jx)/(w/2))):Math.sin((now-V.wp)/260*Math.PI*2),y=bad?top+cap*.4:jb-hh-6;c.save();c.translate(jx+u*w*.4,y);if(bad){c.fillStyle='#8fc3ee';c.strokeStyle='#4f86b8';c.lineWidth=2;c.beginPath();c.roundRect(-24,-18,48,36,9);c.fill();c.stroke()}else{c.rotate(-.12);c.fillStyle='#e6ebee';c.strokeStyle='#8b9aa5';c.lineWidth=1.5;c.beginPath();c.roundRect(-30,-9,56,11,5);c.fill();c.stroke();c.fillStyle='#a8744a';c.beginPath();c.roundRect(22,-10,48,12,6);c.fill()}c.restore()}
  if(V.sm>=3&&h>1){c.fillStyle='#fffef6';for(const[a,b,z]of[[-.3,-16,8],[.32,-22,10],[.05,-30,6]]){const X=jx+a*w,Y=jb-hh+b,q=z*(.75+.25*Math.sin(now/170+a*9));c.beginPath();c.moveTo(X,Y-q);c.quadraticCurveTo(X,Y,X+q,Y);c.quadraticCurveTo(X,Y,X,Y+q);c.quadraticCurveTo(X,Y,X-q,Y);c.quadraticCurveTo(X,Y,X,Y-q);c.fill()}}
  // the chunk on its way over
- if(V.fly){const u=Math.min(1,(now-V.fly.t)/340),e=u*u*(3-2*u),X=tx+V.fly.x+(jx-tx-V.fly.x)*e,Y0=B-L0,Y=Y0+(top-10-Y0)*e-Math.sin(u*Math.PI)*46,k=Math.min(V.fly.d,w/2-2);c.save();c.translate(X,Y);c.beginPath();c.arc(0,0,V.fly.d+(k-V.fly.d)*e,0,Math.PI);c.closePath();c.fillStyle=col;c.fill();c.lineWidth=2.5;c.strokeStyle='#fffaf2';c.stroke();c.restore()}
+ // lifted out on the spatula, carried over the rim, then it drops in
+ if(V.fly){const u=Math.min(1,(now-V.fly.t)/CRFL),E=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},r=V.fly.d,k=Math.min(r,w/2-3),up=E(u/.35),ac=E((u-.25)/.45),dn=Math.max(0,(u-.74)/.26),Y0=B-L0,hi=Math.min(Y0,top)-Math.min(k,40)-14,X=tx+V.fly.x+(jx-tx-V.fly.x)*ac,z=r+(k-r)*ac,Y=Y0+(hi-Y0)*up+(jb-hh-z*.55-hi)*dn*dn;c.save();c.translate(X,Y);c.rotate(-.1*Math.sin(Math.PI*Math.min(1,u/.74)));
+  if(!dn){c.save();c.rotate(-.5);c.fillStyle='#a8744a';c.beginPath();c.roundRect(-7,-z*.6-70,14,58,6);c.fill();c.fillStyle='#e6ebee';c.strokeStyle='#8b9aa5';c.lineWidth=1.5;c.beginPath();c.roundRect(-11,-z*.6-16,22,z*.9+16,[5,5,11,11]);c.fill();c.stroke();c.restore()}
+  c.beginPath();c.moveTo(-z,0);c.quadraticCurveTo(-z*.4,-5,0,-2);c.quadraticCurveTo(z*.5,2,z,0);c.arc(0,0,z,0,Math.PI);c.closePath();c.fillStyle=col;c.fill();c.lineWidth=2.5;c.strokeStyle='#fffaf2';c.stroke();c.restore()}
+ const pf=V.pf&&now-V.pf<1500&&!(l.sm>0)&&l.sc&&l.sc.length===1;
+ if(pf){const u=(now-V.pf)/1500;c.save();c.globalAlpha=1-u*u;c.strokeStyle='#f2b632';c.lineCap='round';c.lineWidth=5;for(let i=0;i<7;i++){const a=-Math.PI*(i+.5)/7,q=20+34*Math.min(1,u*4),X=jx,Y=top+4;c.beginPath();c.moveTo(X+Math.cos(a)*(w/2+q-12),Y+Math.sin(a)*q);c.lineTo(X+Math.cos(a)*(w/2+q+4),Y+Math.sin(a)*(q+16));c.stroke()}c.restore()}
+ if(V.fly)return;
  c.textAlign='center';c.font='900 21px '+RFONT;c.fillStyle='#46301f';c.fillText(`${(l.lv||0).toFixed(1)} of ${l.n} oz`,cx,cy);
- c.font='800 14px '+RFONT;c.fillStyle=bad?'#b5392f':'#6b4d34';c.fillText(bad?'Too much! '+(TOUCH?'Rub the jar clean':'Wipe it off'):!(l.lv>0)?TOUCH?'Drag down into the big jar':'Drag down in the big jar, or hold R':V.sm>=3?'Lovely.':crShort(l)?'Not full yet':TOUCH?'Swipe across the top to flatten it':'Swipe the top flat, or press F',cx,cy+18)}
+ c.font='800 14px '+RFONT;c.fillStyle=pf?'#2f8a48':bad?'#b5392f':'#6b4d34';c.fillText(pf?'Perfect, in one scoop!':bad?'Too much! '+(TOUCH?'Rub the jar clean':'Wipe it off'):!(l.lv>0)?TOUCH?'Drag down into the big jar':'Drag down in the big jar, or hold R':V.sm>=3?'Lovely.':crShort(l)?'Not full yet':TOUCH?'Swipe across the top to flatten it':'Swipe the top flat, or press F',cx,cy+18)}
 function crAt(e){const cv=$('zs').querySelector('canvas.crc');if(!cv||!CRV)return null;const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*CRV.g.w/r.width,(e.clientY-r.top)*CRV.g.h/r.height]}
 function crDown(e){const p=crAt(e),q=crNow();if(!p||!q||CRS)return false;const g=CRV.g,x=p[0]-g.tx,L0=g.ty+CRH-q.t*CPZ/CRW,w=JRW[q.l.n];
  if(x>-16&&x<CRW+16&&p[1]>g.ty-40&&p[1]<g.ty+CRH+16){e.preventDefault();ac();if(crOver(q.l)){crDo('s',CRW/2,10);return true}CRS={id:e.pointerId,x,d:0,tx:x,ty:p[1]-L0};return true}
