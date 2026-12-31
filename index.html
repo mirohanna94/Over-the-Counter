@@ -1431,28 +1431,40 @@ const hasItem=(b,k)=>b.items.some(v=>v%10===k);
 const ldone=(l,b)=>l.x||(l.f==='item'?hasItem(b,l.m):l.f==='liq'||l.f==='crm'||l.f==='pack'?!!l.ok:l.f==='bot'?!!l.cd:l.pk===l.n);
 const liqLine=b=>b&&b.order?b.order.lines.find(l=>l.f==='liq'&&!l.x&&!l.ok)||null:null;
 // creams. The bulk jar is seen from the side, CRW by CRH, and holds 16 oz; everything on the big screen is drawn to that same scale.
-// A scoop [x,d] is a half circle d deep, measured down from the flat top. So a given depth is always the same amount: about 55 for 1 oz, 78 for 2, 110 for 4, 155 for 8
-const CRW=330,CRH=230,CPZ=CRW*CRH/16,CRMX=165,crD=n=>Math.sqrt(2*n*CPZ/Math.PI),CTOL=n=>Math.max(.15,n*.08);
+// The surface is 111 columns, 3 apart. l.sc is what has happened to this jar, in order: a chunk [first column, cut heights, where it was dropped], ['f'] one pass with the spatula, ['w',oz] scraped down to that much.
+// A half circle about 55 deep is 1 oz, 78 is 2, 110 is 4 and 155 is 8
+const CRW=330,CRH=230,CPZ=CRW*CRH/16,crD=n=>Math.sqrt(2*n*CPZ/Math.PI),CTOL=n=>Math.max(.15,n*.08);
 const crmLine=b=>b&&b.order&&!liqLine(b)?b.order.lines.find(l=>l.f==='crm'&&!l.x&&!l.ok)||null:null,crHas=(b,l)=>b.boxes.includes(l.m),crReady=b=>{const l=crmLine(b);return!!l&&crHas(b,l)};
 // filled right to the line with a single scoop
-const crOne=l=>!!l.sc&&l.sc.length===1&&!(l.sm>0)&&!crOver(l)&&!crShort(l);
+const crOne=l=>!!l.sc&&l.sc.length===1&&!crOver(l)&&!crShort(l);
 const crOver=l=>l.lv>l.n+CTOL(l.n),crShort=l=>l.lv>=l.n-CTOL(l.n)?0:l.n-l.lv<=l.n*.25?1:2;
-function crSurf(t,sc){const H=t*CPZ/CRW,h=new Float32Array(111).fill(H);for(const[x,d]of sc)for(let i=0;i<111;i++){const u=i*3-x;if(Math.abs(u)<d)h[i]=Math.max(0,Math.min(h[i],H-Math.sqrt(d*d-u*u)))}return h}
-const crVol=h=>{let a=0;for(let i=1;i<h.length;i++)a+=h[i]+h[i-1];return a*1.5/CPZ},crOut=(t,sc)=>t-crVol(crSurf(t,sc)),crBite=(t,sc,x,d)=>crVol(crSurf(t,sc))-crVol(crSurf(t,sc.concat([[x,d]])));
-// the scoop slides in from the wall, and stops short of the bottom
-const crFit=(t,x,d)=>{d=Math.max(0,Math.min(d,CRMX,t*CPZ/CRW-2));return[Math.max(d,Math.min(CRW-d,x)),d]};
+const crCh=e=>typeof e[0]==='number',crHt=(s,j)=>parseInt(s[1].substr(j*2,2),36)/5;
+function crApply(h,s){const n=s[1].length/2;for(let j=0;j<n;j++){const a=crHt(s,j),i=s[0]+j*2;if(i<111)h[i]=Math.min(h[i],a);if(j<n-1&&i<110)h[i+1]=Math.min(h[i+1],(a+crHt(s,j+1))/2)}return h}
+function crSurf(t,sc){const h=new Float32Array(111).fill(t*CPZ/CRW);for(const e of sc)if(crCh(e))crApply(h,e);return h}
+const crVol=h=>{let a=0;for(let i=1;i<h.length;i++)a+=h[i]+h[i-1];return a*1.5/CPZ},crOut=(t,sc)=>t-crVol(crSurf(t,sc)),crBite=(h,s)=>crVol(h)-crVol(crApply(h.slice(),s));
+// the cut heights as text, only where they go below the surface. null when nothing was cut
+function crMk(h,c,u=0){let a=-1,b=-1;for(let i=0;i<111;i++)if(c[i]<h[i]-.4){if(a<0)a=i;b=i}if(a<0)return null;if((b-a)%2)b<110?b++:a--;let t='';for(let i=a;i<=b;i+=2)t+=Math.round(Math.max(2,Math.min(255,c[i]<1e3?c[i]:h[i]))*5).toString(36).padStart(2,'0');return[a,t,u]}
+// a trough w wide and d deep with round ends, starting at x0: what the keyboard and the computer players carve
+function crTro(h,x0,w,d){const c=new Float32Array(111).fill(1e4),a=Math.max(0,Math.ceil(x0/3)),b=Math.min(110,Math.floor((x0+w)/3)),r=Math.max(1,Math.min(d,w/2));let L=0;for(let i=a;i<=b;i++)L=Math.max(L,h[i]);for(let i=a;i<=b;i++){const e=Math.max(0,Math.min(i*3-x0,x0+w-i*3));c[i]=Math.max(2,L-d*(e>=r?1:Math.sqrt(1-(1-e/r)**2)))}return c}
+function crAuto(h,v){const d=Math.max(34,crD(v));for(let w=18;w<=CRW;w+=4){let bv=-1,bx=0;for(let x=0;x<=CRW-w;x+=8){const k=crMk(h,crTro(h,x,w,d)),q=(k?crBite(h,k):0)-Math.abs(x+w/2-CRW/2)*1e-5;if(q>bv){bv=q;bx=x}}if(bv>=v||w+4>CRW)return{x:bx,w,d}}}
 // a jar that is too low for the size asked for is swapped for a new one before the first scoop
 function crFresh(){const b=G.cyl.b,l=crmLine(b);if(l&&crHas(b,l)&&!(l.lv>0)&&G.tub[l.m]*CPZ/CRW<crD(l.n+CTOL(l.n))+8){G.tub[l.m]=16;fxAll('unbox')}}
 // s a scoop, f one pass over the top with the spatula
-function crAct(pl,k,x,d){if(!G.running||G.paused||pl.lock>0||pl.hands)return;const b=G.cyl.b,l=crmLine(b);if(!l||!crHas(b,l))return;ACT=pl.id;
- if(k==='s'){if(!isFinite(x)||!isFinite(d))return;if(!(l.lv>0)){l.lv=0;l.sc=[]}if(crOver(l)){toast('Wipe the jar first');fx('no');return}const t=G.tub[l.m],q=crFit(t,x,d).map(v=>Math.round(v*10)/10),a=crBite(t,l.sc,q[0],q[1]);if(a<.02||l.sc.length>=30){fx('no');return}
-  l.sc=l.sc.concat([q]);l.lv+=a;l.sm=0;pl.lock=.62;fx(crOne(l)?'ok':'put');note(pl,crOver(l)?'no':'ok','+'+a.toFixed(1)+' oz')}
- else if(k==='f'){if(!(l.lv>.05)||l.sm>=3)return;if(crOver(l)){toast('Wipe the jar first');fx('no');return}l.sm=(l.sm||0)+1;pl.lock=.3;fx(l.sm>=3?'ok':'pick')}}
+function crAct(pl,k,s){if(!G.running||G.paused||pl.lock>0||pl.hands)return;const b=G.cyl.b,l=crmLine(b);if(!l||!crHas(b,l))return;ACT=pl.id;
+ if(k==='s'){if(!Array.isArray(s)||!Number.isInteger(s[0])||s[0]<0||typeof s[1]!=='string'||!/^([0-9a-z]{2}){1,56}$/.test(s[1])||s[0]+s[1].length-2>110)return;if(!(l.lv>0)){l.lv=0;l.sc=[]}if(crOver(l)){toast('Scrape the jar first');fx('no');return}
+  const q=[s[0],s[1],Math.round(Math.max(-1,Math.min(1,+s[2]||0))*100)/100],a=crBite(crSurf(G.tub[l.m],l.sc),q);if(a<.03||l.sc.length>=40){fx('no');return}
+  l.sc=l.sc.concat([q]);l.lv+=a;l.sm=0;pl.lock=.35;fx(crOne(l)?'ok':'put');note(pl,crOver(l)?'no':'ok','+'+a.toFixed(1)+' oz')}
+ else if(k==='f'){if(!(l.lv>.05))return;const x=l.lv-l.n;if(crOver(l)){const c=Math.max(.5,x*.4);l.lv=x-c<=CTOL(l.n)?l.n:l.lv-c;l.sm=0;l.sc=l.sc.concat([['w',+l.lv.toFixed(3)]]);pl.lock=.5;fx(crOver(l)?'pick':'fresh');return}if(l.sm>=3)return;l.sm=(l.sm||0)+1;l.sc=l.sc.concat([['f']]);pl.lock=.24;fx(l.sm>=3?'ok':'pick')}}
 // computer players aim for the right depth and are a little off
 function crCpu(pl,sk){const b=G.cyl.b,l=crmLine(b),lv=l.lv||0;if(crOver(l)){doAlt(pl);return true}
- if(lv<l.n-CTOL(l.n)&&!(lv>0&&Math.random()<.12*sk)&&(l.sc||[]).length<8){const t=G.tub[l.m],sc=lv>0?l.sc:[],x=crBest(t,sc),w=l.n-lv;let d=6;while(d<CRMX&&crBite(t,sc,...crFit(t,x,d))<w)d+=2;crAct(pl,'s',x,d*(1+(Math.random()+Math.random()-1)*.09*sk));return true}
+ if(lv<l.n-CTOL(l.n)&&!(lv>0&&Math.random()<.12*sk)&&(l.sc||[]).length<8){const h=crSurf(G.tub[l.m],lv>0?l.sc:[]),a=crAuto(h,l.n-lv),k=crMk(h,crTro(h,a.x,a.w*(1+(Math.random()+Math.random()-1)*.12*sk),a.d));if(k){crAct(pl,'s',k);pl.lock=Math.max(pl.lock,.9)}return true}
  if((l.sm||0)<3&&pl.cr!==b.order.id){if(!l.sm&&Math.random()<.35){pl.cr=b.order.id;return false}crAct(pl,'f');return true}return false}
-const crBest=(t,sc)=>{let bx=CRW/2,bv=-1;for(let x=45;x<=285;x+=8){const v=crBite(t,sc,x,45)-Math.abs(x-CRW/2)*1e-5;if(v>bv){bv=v;bx=x}}return sc.length?bx:CRW/2};
+// what the cream in the patient's jar looks like: every chunk lands where it was dropped and slumps a little, 32 columns wide
+const crArea=(P,w)=>P.reduce((a,v)=>a+v,0)*w/32;
+function crDrop(P,h,s,w){const a=s[0],b=Math.min(110,a+s[1].length-2),g=crApply(h.slice(),s),cw=Math.max(8,(b-a)*3),k=Math.min(1,(w-4)/cw),hw=cw*k/2,c=Math.max(hw,Math.min(w-hw,w/2+s[2]*w/2)),A=(crVol(h)-crVol(g))*CPZ,D=new Float32Array(32);let q=0;for(let j=0;j<32;j++){const x=((j+.5)*w/32-c+hw)/(2*hw);if(x<0||x>1)continue;const i=Math.round(a+x*(b-a));D[j]=Math.max(0,h[i]-g[i]);q+=D[j]}if(!(q>0)){D[Math.max(0,Math.min(31,Math.floor(c/w*32)))]=q=1}return P.map((v,j)=>v+D[j]*A/(q*w/32))}
+function crSlump(P,w){P=P.slice();const m=w/32*.75;for(let n=0;n<220;n++)for(let j=n%2;j<31;j++){const d=P[j]-P[j+1];if(Math.abs(d)>m){const q=(Math.abs(d)-m)*.4*Math.sign(d);P[j]-=q;P[j+1]+=q}}return P}
+const crStrike=(P,w,v)=>{let a=0,b=600;for(let i=0;i<24;i++){const L=(a+b)/2;P.reduce((q,x)=>q+Math.min(x,L),0)*w/32>v*CPZ?b=L:a=L}return P.map(x=>Math.min(x,a))};
+function crPile(l,t,sc){const w=JRW[l.n];let P=new Float32Array(32),h=crSurf(t,[]),f=0;for(const e of sc){if(crCh(e)){P=crSlump(crDrop(P,h,e,w),w);crApply(h,e);f=0}else if(e[0]==='w')P=crStrike(P,w,e[1]);else{f++;const m=crArea(P,w)/w,q=f>2?0:.5;P=P.map(v=>m+(v-m)*q)}}return P}
 const liqOver=l=>{const o=l.lv-l.n;return o<=LTOL?0:o<=.16?1:2};
 const orderDone=b=>b.order.lines.some(l=>!l.x)&&b.order.lines.every(l=>ldone(l,b));
 const atSpot=(t,i)=>G.players.filter(q=>{if(q.hands)return false;const n=nearIP(avatar(q.id).position);return n&&n.t===t&&n.i===i}).sort((a,b)=>a.id-b.id);
@@ -1605,7 +1617,7 @@ function doUse(p,pl){if(G.running&&p&&p.t==='bin'&&pl.sit>0&&G.shredT>0){G.shred
   if(h){if(b&&addTo(b,h)){pl.hands=left(h);fx('put');return}toast(b?'Not for this basket':'Bring a basket here');return}
   if(!b){toast('Bring a basket here');return}const l=liqLine(b);
   if(l&&l.lv>.02){if(l.lv<l.n-LTOL){toast('Below the line');fx('no');return}l.ok=true;l.cby=pl.id;fx('ok');fillBasket(b);return}
-  {const c=crmLine(b);if(c&&crHas(b,c)&&c.lv>.05){if(crOver(c)){toast('Wipe the jar first');fx('no');return}c.ok=true;c.cby=pl.id;G.tub[c.m]=Math.max(0,G.tub[c.m]-crOut(G.tub[c.m],c.sc||[]));c.sc=[];fx('ok');fillBasket(b);return}}
+  {const c=crmLine(b);if(c&&crHas(b,c)&&c.lv>.05){if(crOver(c)){toast('Scrape the jar first');fx('no');return}c.ok=true;c.cby=pl.id;G.tub[c.m]=Math.max(0,G.tub[c.m]-crOut(G.tub[c.m],c.sc||[]));c.sc=[];fx('ok');fillBasket(b);return}}
   if(!l&&orderDone(b)){labelBag(b,pl,()=>{G.cyl.b=null});return}
   G.cyl.b=null;pl.hands={type:'basket',b};place(b,'hand',-1,pl.id);fx('pick');return}
  if(p.t==='tray'){const T=G.tray,cur=T.b;
@@ -1656,7 +1668,7 @@ function doAlt(pl){if(!G.running||pl.lock>0||G.pre>0)return;ACT=pl.id;const a=av
   if(isB(h)){const k=h.b.items.findIndex(v=>v%10===p.i);if(k>=0){bin(h.b.items[k]/10|0);h.b.items.splice(k,1);fx('unbox');fillBasket(h.b)}}else if(h&&h.type==='item'&&h.m===p.i){bin(h.k|0);pl.hands=null;fx('unbox')}return}
  if(p.t==='tray'&&!h){sweep(pl,2);return}
  if(p.t==='pk'&&!h){const l=pkLine(G.pk.b);if(l&&l.pg)pkAlt(pl,l);return}
- if(p.t==='cyl'&&!h){const l=liqLine(G.cyl.b);if(l&&l.lv>.02){pl.lock=.6+l.lv;l.lv=0;l.mx=0;fx('unbox');note(pl,'no','emptied');return}const c=crmLine(G.cyl.b);if(c&&crHas(G.cyl.b,c)&&c.lv>0){const x=c.lv-c.n;if(crOver(c)){pl.lock=.9+Math.min(2.2,x*1.1);c.lv=c.n;c.sm=0;fx('fresh');note(pl,'no','wiping')}else{pl.lock=.8;c.lv=0;c.sm=0;c.sc=[];fx('unbox');note(pl,'no','put back')}}return}
+ if(p.t==='cyl'&&!h){const l=liqLine(G.cyl.b);if(l&&l.lv>.02){pl.lock=.6+l.lv;l.lv=0;l.mx=0;fx('unbox');note(pl,'no','emptied');return}const c=crmLine(G.cyl.b);if(c&&crHas(G.cyl.b,c)&&c.lv>0){const x=c.lv-c.n;if(crOver(c)){pl.lock=.9+Math.min(2.2,x*1.1);c.lv=c.n;c.sm=0;c.sc=(c.sc||[]).concat([['w',c.n]]);fx('fresh');note(pl,'no','wiping')}else{pl.lock=.8;c.lv=0;c.sm=0;c.sc=[];fx('unbox');note(pl,'no','put back')}}return}
  if(p.t==='pt'&&G.cust.some(c=>c.pt===p.i&&c.state==='wait'&&c.ask)){answer(pl,1);return}
  {const c=p.t==='pt'?G.cust.find(c=>c.pt===p.i&&c.state==='wait'&&c.want):null;if(c){endWant(c,0,'');return}}
  if(p.t==='pt'&&D.imp){const c=G.cust.find(c=>c.pt===p.i&&c.state==='wait');if(impPick(c,h)){impNo(c,pl);return}}
@@ -1912,7 +1924,7 @@ function labels(){frameNo++;const near=nearIP(),mp=me(),h=mp?mp.hands:null;
    html=g?packHTML(l)+`<div class="keys">${g.ph?`<b>check the week</b>`:medChip(g.ms[g.si])}${nt}${g.ph?K2('1-7','fix')+K2('E','✓'):K2('1','morning')+K2('2','midday')+K2('3','night')+K2('E',g.ms.some((m,j)=>j!==g.si&&!pkDone(l,m))?'next':'seal')+(g.last?K2('Q','undo'):'')}</div>`:(orderDone(b)?'':ticket(b.order))+`<div class="keys"><b>${prog(b)}</b>${nt}${K2('E',orderDone(b)?'label & bag':'pick up')}</div>`}
   else if(!h&&nr&&nr.t==='cyl'&&G.cyl.b&&G.cyl.b.order){const b=G.cyl.b,l=liqLine(b);
    const cl=crmLine(b),ch=cl&&crHas(b,cl);
-   html=ch?crmHTML(cl,mine)+`<div class="keys">${lchip(cl)}${nt}${K2('R','scoop')}${cl.lv>0?crOver(cl)?K2('Q','wipe'):K2('F','flatten')+K2('E','lid on')+K2('Q','put back'):K2('E','pick up')}</div>`:l?cylHTML(l)+`<div class="keys">${lchip(l)}${nt}${D.liq.map((v,k)=>K2(k+1,`<i class="bt" style="--c:${LIQ[v][1]}"></i>`)).join('')}${l.lv>=l.n-LTOL?K2('E','done'):l.lv>.02?'':K2('E','pick up')}${l.lv>.02?K2('Q','empty'):''}</div>`:(orderDone(b)?'':ticket(b.order))+`<div class="keys">${cl?'needs the big jar':`<b>${prog(b)}</b>`}${nt}${K2('E',orderDone(b)?'label & bag':'pick up')}</div>`}
+   html=ch?crmHTML(cl,mine)+`<div class="keys">${lchip(cl)}${nt}${K2('R','scoop')}${cl.lv>0?crOver(cl)?K2('F','scrape'):K2('F','flatten')+K2('E','lid on')+K2('Q','put back'):K2('E','pick up')}</div>`:l?cylHTML(l)+`<div class="keys">${lchip(l)}${nt}${D.liq.map((v,k)=>K2(k+1,`<i class="bt" style="--c:${LIQ[v][1]}"></i>`)).join('')}${l.lv>=l.n-LTOL?K2('E','done'):l.lv>.02?'':K2('E','pick up')}${l.lv>.02?K2('Q','empty'):''}</div>`:(orderDone(b)?'':ticket(b.order))+`<div class="keys">${cl?'needs the big jar':`<b>${prog(b)}</b>`}${nt}${K2('E',orderDone(b)?'label & bag':'pick up')}</div>`}
   else if(!h&&nr&&nr.t==='tray'&&G.tray.b&&G.tray.b.order){const b=G.tray.b,tv=TRE[pl.id];let l=trayLine(b);
    // stay on a finished bottle for a moment: spare pills go back, the cap goes on
    if(tv&&tv.oid===b.order.id&&(!l||l.m!==tv.m)){const x=b.order.lines.find(x=>x.f==='bot'&&x.m===tv.m&&x.cd);if(x){if(!tv.fin)tv.fin=performance.now()+(zClay()&&pl.id===ME?1250:850);if(performance.now()<tv.fin)l=x}}
@@ -2574,70 +2586,97 @@ let CYS=null;function zCylStep(l,b,now){document.body.classList.add('zcyl');cons
  q.querySelectorAll('.cpm').forEach((e,i)=>e.classList.toggle('on',i===act));q.classList.toggle('over',l.lv>l.n+LTOL)}
 // creams: the bulk jar cut in half on one side, the patient's jar on the other
 const atCrm=()=>{const m=me(),p=G&&G.running&&!G.demo&&!G.paused&&m&&!m.hands?nearIP():null;return!!p&&p.t==='cyl'&&(ZM==='crm'||!ZON)&&crReady(G.cyl.b)};
-const crDo=(k,x,d)=>{if(NET.role==='client'){NET.send({t:'cr',a:k,x,d});return}const m=me();crAct(m,k,x,d);ACT=null};
-// CRS: the scoop being pushed in right now, by finger, mouse or a held key. CRP: a finger going over the patient's jar
+const crDo=(k,s)=>{if(NET.role==='client'){NET.send({t:'cr',a:k,s});return}const m=me();if(m.lock<.4)m.lock=0;crAct(m,k,s);ACT=null};
+// CRS: the chunk this player is working on. ph 'cut' the spatula is in the cream, 'loose' it is cut free but still lying there, 'held' it is on the spatula. CRP: a finger going over the patient's jar
 let CRS=null,CRP=null,CRV=null,CRT0=0;
-const crNow=()=>{const l=crmLine(G.cyl.b);return l&&{l,t:G.tub[l.m],sc:l.lv>0?l.sc||[]:[]}};
-function crHold(v){if(v){if(CRS||!atCrm())return;const q=crNow();if(crOver(q.l)){crDo('s',CRW/2,10);return}CRS={key:1,x:crBest(q.t,q.sc),d:0}}else if(CRS&&CRS.key)crUp()}
-function crUp(){const s=CRS;CRS=null;if(s&&s.d>=8&&atCrm())crDo('s',+s.x.toFixed(1),+s.d.toFixed(1))}
-function crTick(now){const dt=Math.min(.05,(now-CRT0)/1000);CRT0=now;if(!CRS)return;const m=me();if(!atCrm()){CRS=null;return}if(m.lock>0)return;const q=crNow(),s=CRS;s.d+=s.key?92*dt:Math.max(-520*dt,Math.min(520*dt,s.ty-s.d));if(!s.key)s.x=s.tx;[s.x,s.d]=crFit(q.t,s.x,s.d)}
+const crNow=()=>{const l=crmLine(G.cyl.b);if(!l)return null;const sc=l.lv>0?l.sc||[]:[],t=G.tub[l.m];return{l,t,sc,k:G.cyl.b.order.id+':'+G.cyl.b.order.lines.indexOf(l)+':'+t+':'+sc.length}};
+const crNew=(q,o)=>({ph:'cut',k:q.k,h:crSurf(q.t,q.sc),c:new Float32Array(111).fill(1e4),q:[],...o});
+function crHold(v){if(v){if(CRS&&CRS.ph!=='loose'||!atCrm()||CRV&&CRV.fly)return;const q=crNow();if(crOver(q.l)){crDo('f');return}const h=crSurf(q.t,q.sc),v=Math.max(.4,q.l.n-(q.l.lv||0)),a=crAuto(h,q.sc.length?Math.min(.9,v):v);CRS=crNew(q,{key:1,x0:a.x,d:Math.max(34,crD(v)),w:0,bx:a.x,by:h[Math.round(a.x/3)]});ac()}
+ else if(CRS&&CRS.key){const s=crMk(CRS.h,CRS.c);if(s&&crBite(CRS.h,s)>.04&&atCrm())crSend(s);else CRS=null}}
+// let go over the jar: it starts to fall here at once, the host's answer comes a moment later
+function crSend(s,x,y){const q=crNow(),V=CRV;if(V&&ZM==='crm')V.fly={t:performance.now(),s,h:CRS.h,x,y,own:1,n:q.sc.length};CRS=null;crDo('s',s)}
+// the round tip of the spatula goes from a to b and everything above its path is cut free
+function crTrace(S,x0,y0,x1,y1){const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/3));for(let k=0;k<=n;k++){const x=x0+(x1-x0)*k/n,y=Math.max(2,y0+(y1-y0)*k/n);for(let i=Math.max(0,Math.ceil((x-9)/3));i<=Math.min(110,Math.floor((x+9)/3));i++){const e=(i*3-x)/9.01;S.c[i]=Math.min(S.c[i],y+9*(1-Math.sqrt(1-e*e)))}}}
+function crLift(S){const s=crMk(S.h,S.c);if(!s||crBite(S.h,s)<.03){CRS=null;return false}S.s=s;S.ph='held';S.q=[];S.g=0;return true}
+function crTick(now){const dt=Math.min(.05,(now-CRT0)/1000);CRT0=now;const S=CRS;if(!S)return;const q=atCrm()&&crNow();if(!q||q.k!==S.k){CRS=null;return}
+ if(S.ph==='held'){S.g=Math.min(1,S.g+dt*6);const e=Math.min(1,dt*22);S.bx+=(S.tx-S.bx)*e;S.by+=(S.ty-S.by)*e;return}
+ if(S.ph!=='cut')return;
+ if(S.key){S.w=Math.min(CRW-S.x0,S.w+165*dt);S.c=crTro(S.h,S.x0,S.w,S.d);S.bx=Math.min(CRW-4,S.x0+Math.max(4,S.w-6));S.by=Math.max(2,Math.min(S.h[Math.round(S.bx/3)],S.c[Math.max(0,Math.min(110,Math.round((S.x0+S.w/2)/3)))]));return}
+ // cream is thick: the spatula follows the finger's path, but only so fast
+ let go=1300*dt;while(S.q.length){const[X,Y]=S.q[0],x=Math.max(5,Math.min(CRW-5,X)),y=Math.max(2,Y),i=Math.round(S.bx/3),inn=S.by<S.h[i],L=Math.hypot(x-S.bx,y-S.by),f=inn&&L>go?go/L:1,nx=S.bx+(x-S.bx)*f,ny=S.by+(y-S.by)*f;if(inn&&go<=0)break;crTrace(S,S.bx,S.by,nx,ny);S.dx=(S.dx||0)*.8+(nx-S.bx)*.2;S.bx=nx;S.by=ny;if(inn)go-=L*f;
+  const j=Math.round(nx/3);if(ny<S.h[j]-8)S.deep=1;
+  if(S.deep&&(ny>S.h[j]+4||X>CRW+34||Y<-34)){if(!crLift(S))return;break}
+  if(f===1)S.q.shift()}
+ if(S.up&&!S.q.length&&S.ph==='cut'){if(crLift(S))S.ph='loose'}}
 // walls are clay, made once; the cream is drawn fresh on top
 const CRC={},crArt=(k,f)=>CRC[k]||(CRC[k]=f()),JRW={1:78,2:104,4:138,8:182},jrH=n=>n*CPZ/JRW[n],JTP=16;
 const crWall=(w,h,c,r,q,seed)=>[sculpt(w+2*q,h+q,2,[{d:g=>scRR(g,3,3,w+2*q-6,h+q-6,r+6),c:scMix(c,'#5a3a26',.22),h:.1,base:1,w:.4}],{seed}),sculpt(w+2*q,h+q,2,[{d:g=>{g.beginPath();g.roundRect(1,1,w+2*q-2,h+q-2,[8,8,r+8,r+8]);g.roundRect(q,-20,w,h+20,[0,0,r,r]);g.fill('evenodd')},c,h:9,r:9,base:1,w:.5}],{seed})];
 const scTubW=()=>crArt('t',()=>crWall(CRW,CRH+26,'#f3e5c8',20,18,14)),scJarW=n=>crArt('j'+n,()=>crWall(JRW[n],jrH(n)+JTP,'#cfe0e2',12,10,20+n));
 const scJarC=m=>scu('jrc'+m,()=>sculpt(236,196,1.5,[{d:g=>scRR(g,24,52,188,136,34),c:'#fbf1dc',h:16,r:26,base:1,w:1},{d:g=>scRR(g,14,8,208,52,15),c:MEDS[m][2],h:15,r:17,base:1,w:.8},{d:g=>{g.lineWidth=3;for(let x=30;x<212;x+=14){g.beginPath();g.moveTo(x,20);g.lineTo(x,48);g.stroke()}},h:-2.4,r:3,w:.3}],{seed:m+9}));
 const crCol=m=>scMix(MEDS[m][2],'#fffaf0',m===6?.35:.28);
-const CRFL=600;
 const crGeo=()=>{const r=$('zs').getBoundingClientRect(),up=r.width<r.height;return up?{up,w:370,h:606,tx:20,ty:62,jx:185,jy:594,cx:185,cy:336}:{up,w:640,h:322,tx:26,ty:60,jx:512,jy:306,cx:512,cy:32}};
 function zCrmStep(l,b,now){document.body.classList.add('zcyl');const zs=$('zs'),g0=crGeo(),f=Math.min(1.35,zFit(g0.w,g0.h+34)),k=['r',b.id,b.order.id,b.order.lines.indexOf(l),g0.up,f.toFixed(3)].join(':'),dp=Math.min(2,devicePixelRatio||1);
- if(k!==ZK){ZK=k;zs.innerHTML=`<div class="zhd">${lchip(l)}</div><canvas class="crc" width="${Math.round(g0.w*f*dp)}" height="${Math.round(g0.h*f*dp)}" style="width:${(g0.w*f).toFixed(1)}px;height:${(g0.h*f).toFixed(1)}px"></canvas>`;CRV={g:g0,f,y:l.lv||0,n:(l.sc||[]).length,sm:l.sm||0,t:now,fly:null,wp:0};CRP=null}
+ if(k!==ZK){ZK=k;zs.innerHTML=`<div class="zhd">${lchip(l)}</div><canvas class="crc" width="${Math.round(g0.w*f*dp)}" height="${Math.round(g0.h*f*dp)}" style="width:${(g0.w*f).toFixed(1)}px;height:${(g0.h*f).toFixed(1)}px"></canvas>`;CRV={g:g0,f,y:l.lv||0,D:null,P:null,n:(l.sc||[]).length,sm:l.sm||0,t:now,fly:null,wp:0};CRP=null}
  const cv=zs.querySelector('canvas.crc'),V=CRV;if(!cv||!V)return;const dt=Math.min(.05,(now-V.t)/1000);V.t=now;const sc=l.lv>0?l.sc||[]:[],t=G.tub[l.m],lv=l.lv||0;
- if(sc.length>V.n){const q=sc[sc.length-1];V.fly={t:now,x:q[0],d:q[1],a:crBite(t,sc.slice(0,-1),q[0],q[1])}}V.n=sc.length;if(V.fly&&now-V.fly.t>CRFL){V.fly=null;V.pl=now;if(crOne(l))V.pf=now}
- if(V.sm!==(l.sm||0)){if((l.sm||0)>V.sm)V.wp=now;V.sm=l.sm||0}const goal=Math.max(0,lv-(V.fly?V.fly.a:0));V.y+=(goal-V.y)*Math.min(1,dt*14);V.r=(V.r==null?1:V.r)+((1-V.sm/3)-(V.r==null?1:V.r))*Math.min(1,dt*12);
+ const F=V.fly,jw=JRW[l.n];if(sc.length!==V.n){const e=sc[sc.length-1];if(sc.length>V.n&&e&&crCh(e)){if(F&&F.own)F.own=0;else V.fly={t:now,s:e,h:crSurf(t,sc.slice(0,-1)),n:sc.length-1}}V.n=sc.length;V.P=null}
+ else if(F&&F.own&&now-F.t>1800)V.fly=null;
+ const pk=t+':'+sc.length+':'+lv;if(V.pk!==pk||!V.P){V.pk=pk;V.P=crPile(l,t,sc);V.P0=null;const e=sc[sc.length-1];if(V.fly&&e&&crCh(e))V.P0=crPile(l,t,sc.slice(0,-1));if(!V.D)V.D=V.P.slice()}
+ if(V.fly&&V.fly.done&&!V.fly.own){V.D=crDrop(V.P0||V.D,V.fly.h,V.fly.s,jw);V.fly=null;V.pl=now;if(crOne(l))V.pf=now}
+ if(V.sm!==(l.sm||0)){V.sm=l.sm||0}const wp=sc.length&&!crCh(sc[sc.length-1])?sc.length:0;if(wp&&wp!==V.wn)V.wp=now;V.wn=wp;
+ {const T=V.fly?V.P0||V.D:V.P,e=1-Math.exp(-dt*(V.pl&&now-V.pl<900?5.5:13));for(let j=0;j<32;j++)V.D[j]+=(T[j]-V.D[j])*e}V.y=crArea(V.D,jw)/CPZ;V.r=(V.r==null?1:V.r)+((1-V.sm/3)-(V.r==null?1:V.r))*Math.min(1,dt*12);
  const c=cv.getContext('2d');c.setTransform(V.f*dp,0,0,V.f*dp,0,0);c.clearRect(0,0,g0.w,g0.h);crDraw(c,V,l,t,sc,now)}
 function crFill(c,m,x,y,w,h){c.save();c.clip();const q=c.createLinearGradient(0,y,0,y+h),k=crCol(m);q.addColorStop(0,scMix(k,'#ffffff',.3));q.addColorStop(.35,k);q.addColorStop(1,scMix(k,'#8a4a4a',.2));c.fillStyle=q;c.fillRect(x-40,y-60,w+80,h+120);c.globalCompositeOperation='soft-light';c.globalAlpha=.55;c.drawImage(clayBump.image,x-20,y-40,Math.max(w,h)+80,Math.max(w,h)+80);c.restore()}
-function crDraw(c,V,l,t,sc,now){const{tx,ty,jx,jy,cx,cy}=V.g,m=l.m,col=crCol(m),dk=scMix(MEDS[m][2],'#5a2a2a',.35),H=crSurf(t,sc),B=ty+CRH,L0=t*CPZ/CRW,s=CRS&&CRS.d>1?CRS:null;c.lineCap=c.lineJoin='round';
+function crDraw(c,V,l,t,sc,now){const{tx,ty,jx,jy,cx,cy}=V.g,m=l.m,col=crCol(m),dk=scMix(MEDS[m][2],'#5a2a2a',.35),S=CRS&&CRS.ph?CRS:null,s=S&&S.ph==='cut'&&S.q?S:null,F=V.fly,off=S&&S.s&&S.ph!=='cut'?S.s:F&&F.own?F.s:null,H=crSurf(t,off?sc.concat([off]):sc),B=ty+CRH,L0=t*CPZ/CRW;c.lineCap=c.lineJoin='round';
  // the bulk jar
  const[tb,tf]=scTubW();c.drawImage(tb,tx-18,ty-26,CRW+36,CRH+44);
  const line=h=>{for(let i=0;i<111;i++)c[i?'lineTo':'moveTo'](tx+i*3,B-h[i]+Math.sin(i*.55)*.7)};c.beginPath();line(H);c.lineTo(tx+CRW,B+3);c.lineTo(tx,B+3);c.closePath();crFill(c,m,tx,B-L0,CRW,L0);
  c.save();c.beginPath();c.rect(tx,ty-26,CRW,CRH+30);c.clip();c.lineWidth=9;c.strokeStyle=scMix(col,'#8a4a4a',.22);c.globalAlpha=.35;c.translate(0,6);c.beginPath();line(H);c.stroke();c.translate(0,-5);c.globalAlpha=.85;c.lineWidth=3.5;c.strokeStyle='#fffaf2';c.beginPath();line(H);c.stroke();c.restore();
  // where the size of this order ends, on the day it is new
- if((D.crG||[]).includes(l.n)&&!sc.length&&!V.fly){const r=crD(l.n);c.save();c.setLineDash([9,8]);c.lineWidth=3;c.strokeStyle=dk;c.beginPath();c.arc(tx+CRW/2,B-L0,r,0,Math.PI);c.stroke();c.restore();c.fillStyle=dk;c.font='900 17px '+RFONT;c.textAlign='center';c.fillText(l.n+' oz',tx+CRW/2,B-L0+r+20)}
- if(s){const h=crSurf(t,sc.concat([[s.x,s.d]]));c.beginPath();line(H);for(let i=110;i>=0;i--)c.lineTo(tx+i*3,B-h[i]);c.closePath();c.fillStyle='#fffaf0a8';c.fill();c.lineWidth=2.5;c.strokeStyle=dk;c.stroke();
-  // the spatula
-  const x=tx+s.x,y=B-L0+s.d;c.save();c.translate(x,y);c.rotate(.1);c.fillStyle='#a8744a';c.beginPath();c.roundRect(-6,-s.d-92,12,66,6);c.fill();c.fillStyle='#e6ebee';c.strokeStyle='#8b9aa5';c.lineWidth=1.5;c.beginPath();c.roundRect(-11,-s.d-34,22,s.d+32,[5,5,11,11]);c.fill();c.stroke();c.restore()}
+ if((D.crG||[]).includes(l.n)&&!sc.length&&!V.fly&&!off){const r=crD(l.n);c.save();c.setLineDash([9,8]);c.lineWidth=3;c.strokeStyle=dk;c.beginPath();c.arc(tx+CRW/2,B-L0,r,0,Math.PI);c.stroke();c.restore();c.fillStyle=dk;c.font='900 17px '+RFONT;c.textAlign='center';c.fillText(l.n+' oz',tx+CRW/2,B-L0+r+20)}
+ if(s){const h=H.map((v,i)=>Math.min(v,s.c[i]));c.beginPath();line(H);for(let i=110;i>=0;i--)c.lineTo(tx+i*3,B-h[i]);c.closePath();c.fillStyle='#fffaf070';c.fill();c.lineWidth=4;c.strokeStyle=dk;c.beginPath();let on=0;for(let i=0;i<111;i++)if(h[i]<H[i]-.5){c[on?'lineTo':'moveTo'](tx+i*3,B-h[i]);on=1}else on=0;c.stroke();crSpat(c,tx+s.bx,B-s.by,Math.max(-.6,Math.min(.6,(s.dx||0)*.06))+.1,1)}
+ if(S&&S.ph==='loose'){const o=crChunk(S.h,S.s);crBit(c,m,o,tx+o.cx,B-o.top-7-2*Math.sin(now/160),1,1)}
  c.drawImage(tf,tx-18,ty-26,CRW+36,CRH+44);
  // the patient's jar, same scale: what comes out over there fits in here
- const w=JRW[l.n],cap=jrH(l.n)+JTP,x0=jx-w/2,jb=jy-10,top=jb-cap,h=V.y*CPZ/w,ov=Math.max(0,h-cap),hh=Math.min(h,cap),[bk,fr]=scJarW(l.n);
+ const w=JRW[l.n],cap=jrH(l.n)+JTP,x0=jx-w/2,jb=jy-10,top=jb-cap,h=V.y*CPZ/w,hh=Math.min(h,cap),[bk,fr]=scJarW(l.n);
  c.drawImage(bk,x0-10,top,w+20,cap+10);
- const N=40,lump=u=>V.r*Math.min(1,h/26)*(Math.sin(u*9+1)*4.5+Math.sin(u*17+.4)*2.6+5*Math.sin(u*Math.PI))+(ov>0?Math.sin(u*Math.PI)*Math.min(38,ov*1.1+4):0)+(V.pl&&now-V.pl<420?Math.cos((now-V.pl)/60)*9*(1-(now-V.pl)/420)*Math.cos(u*Math.PI*2):0);
- const topP=()=>{for(let i=0;i<=N;i++){const u=i/N;c[i?'lineTo':'moveTo'](x0+u*w,jb-hh-lump(u))}};
+ const N=31,ov=y=>y>cap?cap+52*(1-Math.exp((cap-y)/60)):y,wob=V.pl&&now-V.pl<520?Math.cos((now-V.pl)/62)*7*(1-(now-V.pl)/520):0;
+ const topP=()=>{for(let i=0;i<=N;i++){const u=i/N,e=V.D[i]>.5?Math.min(1,h/26):0;let y=ov(V.D[i])+e*(V.r*(Math.sin(u*9+1)*2.6+Math.sin(u*17+.4)*1.8)+wob*Math.cos(u*Math.PI*2));if(y>cap)y=cap+(y-cap)*Math.pow(Math.sin(Math.PI*Math.max(.02,Math.min(.98,u))),.45);c[i?'lineTo':'moveTo'](x0+u*w,jb-Math.max(0,y))}};
  if(h>.6){c.beginPath();topP();c.lineTo(x0+w,jb+2);c.lineTo(x0,jb+2);c.closePath();crFill(c,m,x0,jb-hh,w,Math.max(20,hh));c.lineWidth=3;c.strokeStyle=V.sm>=3?'#ffffff':'#fffaf2';c.globalAlpha=.9;c.beginPath();topP();c.stroke();c.globalAlpha=1}
  c.drawImage(fr,x0-10,top,w+20,cap+10);
  const ly=jb-jrH(l.n),bad=crOver(l);c.save();c.setLineDash([8,6]);c.lineWidth=3.5;c.strokeStyle=bad?'#b3261b':'#d9483b';c.beginPath();c.moveTo(x0+2,ly);c.lineTo(x0+w-2,ly);c.stroke();c.restore();
  // too much runs down the outside until it is wiped off
- if(bad&&!V.fly){const e=Math.min(1,(l.lv-l.n)/l.n+.25);c.fillStyle=col;c.strokeStyle=scMix(col,'#8a4a4a',.3);c.lineWidth=1.5;for(const[sx,k,q]of[[-1,.75,15],[1,1,17],[1,.45,-6],[-1,.4,-8]]){const X=jx+sx*(w/2+(q>0?5:-4)),Y=top+3,ln=Math.min(cap-14,18+e*k*cap*.8);c.beginPath();c.roundRect(X-7,Y-6,14,ln,7);c.fill();c.stroke()}c.beginPath();c.roundRect(x0-13,top-5,w+26,12,6);c.fill()}
+ if(bad&&!V.fly){const e=Math.min(1,(l.lv-l.n)/l.n*.8+.2),X0=x0-13,X1=x0+w+13,W=X1-X0;c.beginPath();c.moveTo(X0,top+6);c.bezierCurveTo(X0,top-9,X0+18,top-9,X0+26,top-8);c.lineTo(X1-26,top-8);c.bezierCurveTo(X1-18,top-9,X1,top-9,X1,top+6);for(let i=0;i<=40;i++){const u=1-i/40,a=Math.abs(u-.5)*2,y=10+(cap-26)*e*(.18+.5*a*a+.3*Math.sin(u*15+l.n)*(.4+.6*a));c.lineTo(X0+W*u,top+Math.max(7,Math.min(cap-4,y))*(u<.02||u>.98?.6:1))}c.closePath();crFill(c,m,X0,top,W,cap);c.lineWidth=2.5;c.strokeStyle='#fffaf2';c.lineJoin='round';c.stroke()}
+ if(bad){c.save();c.setLineDash([8,6]);c.lineWidth=3.5;c.strokeStyle='#b3261b';c.beginPath();c.moveTo(x0+2,ly);c.lineTo(x0+w-2,ly);c.stroke();c.restore()}
  if(CRP||now-V.wp<260){const u=CRP?Math.max(-1,Math.min(1,(CRP.x-jx)/(w/2))):Math.sin((now-V.wp)/260*Math.PI*2),y=bad?top+cap*.4:jb-hh-6;c.save();c.translate(jx+u*w*.4,y);if(bad){c.fillStyle='#8fc3ee';c.strokeStyle='#4f86b8';c.lineWidth=2;c.beginPath();c.roundRect(-24,-18,48,36,9);c.fill();c.stroke()}else{c.rotate(-.12);c.fillStyle='#e6ebee';c.strokeStyle='#8b9aa5';c.lineWidth=1.5;c.beginPath();c.roundRect(-30,-9,56,11,5);c.fill();c.stroke();c.fillStyle='#a8744a';c.beginPath();c.roundRect(22,-10,48,12,6);c.fill()}c.restore()}
  if(V.sm>=3&&h>1){c.fillStyle='#fffef6';for(const[a,b,z]of[[-.3,-16,8],[.32,-22,10],[.05,-30,6]]){const X=jx+a*w,Y=jb-hh+b,q=z*(.75+.25*Math.sin(now/170+a*9));c.beginPath();c.moveTo(X,Y-q);c.quadraticCurveTo(X,Y,X+q,Y);c.quadraticCurveTo(X,Y,X,Y+q);c.quadraticCurveTo(X,Y,X-q,Y);c.quadraticCurveTo(X,Y,X,Y-q);c.fill()}}
- // the chunk on its way over
- // lifted out on the spatula, carried over the rim, then it drops in
- if(V.fly){const u=Math.min(1,(now-V.fly.t)/CRFL),E=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},r=V.fly.d,k=Math.min(r,w/2-3),up=E(u/.35),ac=E((u-.25)/.45),dn=Math.max(0,(u-.74)/.26),Y0=B-L0,hi=Math.min(Y0,top)-Math.min(k,40)-14,X=tx+V.fly.x+(jx-tx-V.fly.x)*ac,z=r+(k-r)*ac,Y=Y0+(hi-Y0)*up+(jb-hh-z*.55-hi)*dn*dn;c.save();c.translate(X,Y);c.rotate(-.1*Math.sin(Math.PI*Math.min(1,u/.74)));
-  if(!dn){c.save();c.rotate(-.5);c.fillStyle='#a8744a';c.beginPath();c.roundRect(-7,-z*.6-70,14,58,6);c.fill();c.fillStyle='#e6ebee';c.strokeStyle='#8b9aa5';c.lineWidth=1.5;c.beginPath();c.roundRect(-11,-z*.6-16,22,z*.9+16,[5,5,11,11]);c.fill();c.stroke();c.restore()}
-  c.beginPath();c.moveTo(-z,0);c.quadraticCurveTo(-z*.4,-5,0,-2);c.quadraticCurveTo(z*.5,2,z,0);c.arc(0,0,z,0,Math.PI);c.closePath();c.fillStyle=col;c.fill();c.lineWidth=2.5;c.strokeStyle='#fffaf2';c.stroke();c.restore()}
+ // the chunk: on the spatula while it is carried, then it falls and lands with a squash
+ if(S&&S.ph==='held'){const o=crChunk(S.h,S.s),e=S.g*S.g*(3-2*S.g);let X=tx+o.cx+(S.bx-o.cx)*e,Y=B-o.top+(o.top-S.by-26-o.dp*.5)*e;Y=Math.max(8,Y);X=Math.max(o.w/2+4,Math.min(V.g.w-o.w/2-4,X));crSpat(c,X+6,Y+o.dp*.55,-.55*e,1);crBit(c,m,o,X,Y,1,1)}
+ if(F){const o=crChunk(F.h,F.s),k=Math.min(1,(w-6)/o.w),land=jb-Math.min(cap,Math.max(...(V.P0||V.D)))-o.dp/k*.92;let u=(now-F.t)/1000,X,Y;const hi=Math.max(o.dp*.2+6,Math.min(B-o.top,top)-o.dp-22),jX=jx+Math.max(-1,Math.min(1,F.s[2]))*Math.max(0,w/2-o.w*k/2);
+  if(F.x==null){const E=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};X=tx+o.cx+(jX-tx-o.cx)*E((u-.12)/.36);Y=B-o.top+(hi-B+o.top)*E(u/.22);if(u<.48){crSpat(c,X+6,Y+o.dp*.55,-.5,1);crBit(c,m,o,X,Y,1,1);return}u-=.48;X=jX;Y=hi}else{X=F.x;Y=F.y}
+  const Y1=Math.max(land,Y),T=Math.max(.12,Math.sqrt(2*(Y1-Y)/2400)),q=Math.min(1,u/T),e=q*q,z=1+(k-1)*q;crBit(c,m,o,X+(jX-X)*q,Y+(Y1-Y)*e,z,1/z);if(u>=T)F.done=1}
  const pf=V.pf&&now-V.pf<1500&&!(l.sm>0)&&l.sc&&l.sc.length===1;
  if(pf){const u=(now-V.pf)/1500;c.save();c.globalAlpha=1-u*u;c.strokeStyle='#f2b632';c.lineCap='round';c.lineWidth=5;for(let i=0;i<7;i++){const a=-Math.PI*(i+.5)/7,q=20+34*Math.min(1,u*4),X=jx,Y=top+4;c.beginPath();c.moveTo(X+Math.cos(a)*(w/2+q-12),Y+Math.sin(a)*q);c.lineTo(X+Math.cos(a)*(w/2+q+4),Y+Math.sin(a)*(q+16));c.stroke()}c.restore()}
- if(V.fly)return;
+ if(V.fly)return;if(S){const p=S.ph;if(p==='held'||p==='loose'||S.deep){c.textAlign='center';c.font='800 14px '+RFONT;c.fillStyle='#6b4d34';if(p!=='held'||S.g<1||S.bx<CRW&&S.by>-20)c.fillText(p==='cut'?'Come back up to lift it out':p==='loose'?'Now lift it out':'Carry it over the jar and let go',cx,cy+18);return}}
  c.textAlign='center';c.font='900 21px '+RFONT;c.fillStyle='#46301f';c.fillText(`${(l.lv||0).toFixed(1)} of ${l.n} oz`,cx,cy);
- c.font='800 14px '+RFONT;c.fillStyle=pf?'#2f8a48':bad?'#b5392f':'#6b4d34';c.fillText(pf?'Perfect, in one scoop!':bad?'Too much! '+(TOUCH?'Rub the jar clean':'Wipe it off'):!(l.lv>0)?TOUCH?'Drag down into the big jar':'Drag down in the big jar, or hold R':V.sm>=3?'Lovely.':crShort(l)?'Not full yet':TOUCH?'Swipe across the top to flatten it':'Swipe the top flat, or press F',cx,cy+18)}
+ c.font='800 14px '+RFONT;c.fillStyle=pf?'#2f8a48':bad?'#b5392f':'#6b4d34';c.fillText(pf?'Perfect, in one scoop!':bad?'Too much! '+(TOUCH?'Swipe the extra off':'Swipe it off, or press F'):!(l.lv>0)?TOUCH?'Carve a chunk out of the big jar':'Carve a chunk out, or hold R':crShort(l)?'Not full yet':V.sm>=3?'Lovely.':TOUCH?'Swipe across the top to flatten it':'Swipe the top flat, or press F',cx,cy+18)}
+// a cut-out chunk: its outline around the middle, top at 0
+const crChunk=(h,s)=>s.o||(Object.defineProperty(s,'o',{value:(()=>{const g=crApply(h.slice(),s),a=s[0],b=Math.min(110,a+s[1].length-2);let T=0,D=1e4;for(let i=a;i<=b;i++){T=Math.max(T,h[i]);D=Math.min(D,g[i])}const cx=(a+b)*1.5,p=[];for(let i=a;i<=b;i++)p.push([i*3-cx,T-h[i]]);for(let i=b;i>=a;i--)p.push([i*3-cx,T-g[i]]);return{p,cx,top:T,dp:T-D,w:Math.max(8,(b-a)*3)}})()}),s.o);
+function crBit(c,m,o,x,y,kx,ky){const P=()=>{c.beginPath();o.p.forEach(([a,b],i)=>c[i?'lineTo':'moveTo'](a*kx,b*ky+Math.sin(i*.7)*.7));c.closePath()};c.save();c.translate(x,y);c.lineJoin='round';c.save();c.translate(3,5);P();c.fillStyle='#4a2c1530';c.fill();c.restore();P();crFill(c,m,-o.w*kx/2,0,o.w*kx,Math.max(24,o.dp*ky));P();c.lineWidth=3;c.strokeStyle='#fffaf2';c.stroke();c.restore()}
+// the spatula with its tip at x,y
+function crSpat(c,x,y,a,k){c.save();c.translate(x,y);c.rotate(a);c.scale(k,k);c.fillStyle='#a8744a';c.beginPath();c.roundRect(-7,-142,14,66,6);c.fill();c.fillStyle='#e6ebee';c.strokeStyle='#8b9aa5';c.lineWidth=1.5;c.beginPath();c.roundRect(-10,-82,20,82,[5,5,10,10]);c.fill();c.stroke();c.restore()}
 function crAt(e){const cv=$('zs').querySelector('canvas.crc');if(!cv||!CRV)return null;const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*CRV.g.w/r.width,(e.clientY-r.top)*CRV.g.h/r.height]}
-function crDown(e){const p=crAt(e),q=crNow();if(!p||!q||CRS)return false;const g=CRV.g,x=p[0]-g.tx,L0=g.ty+CRH-q.t*CPZ/CRW,w=JRW[q.l.n];
- if(x>-16&&x<CRW+16&&p[1]>g.ty-40&&p[1]<g.ty+CRH+16){e.preventDefault();ac();if(crOver(q.l)){crDo('s',CRW/2,10);return true}CRS={id:e.pointerId,x,d:0,tx:x,ty:p[1]-L0};return true}
+function crDown(e){const p=crAt(e),q=crNow();if(!p||!q||CRS&&CRS.ph!=='loose')return false;const g=CRV.g,x=p[0]-g.tx,L0=g.ty+CRH-q.t*CPZ/CRW,w=JRW[q.l.n];
+ if(x>-20&&x<CRW+20&&p[1]>g.ty-44&&p[1]<g.ty+CRH+16){e.preventDefault();ac();if(crOver(q.l)){crDo('f');return true}if(CRV.fly&&CRV.fly.own)return true;const X=Math.max(5,Math.min(CRW-5,x)),Y=g.ty+CRH-p[1],i=Math.round(X/3),S=CRS;
+  if(S&&S.ph==='loose'&&S.k===q.k&&S.c[i]<S.h[i]&&Y>S.c[i]-14&&Y<S.h[i]+26){S.ph='held';S.id=e.pointerId;S.g=0;S.up=0;S.tx=S.bx=x;S.ty=S.by=Y;return true}
+  CRS=crNew(q,{id:e.pointerId,bx:X,by:Math.max(2,Y),tx:x,ty:Y});return true}
  if(Math.abs(p[0]-g.jx)<w/2+44&&p[1]>g.jy-jrH(q.l.n)-80){e.preventDefault();ac();CRP={id:e.pointerId,x:p[0],x0:p[0]};return true}return false}
-addEventListener('pointermove',e=>{if(CRS&&!CRS.key&&e.pointerId===CRS.id){const p=crAt(e),q=crNow();if(p&&q){CRS.tx=p[0]-CRV.g.tx;CRS.ty=p[1]-(CRV.g.ty+CRH-q.t*CPZ/CRW)}}
- else if(CRP&&e.pointerId===CRP.id){const p=crAt(e),q=crNow();if(!p||!q){CRP=null;return}CRP.x=p[0];const m=me();if(Math.abs(CRP.x-CRP.x0)>Math.max(34,JRW[q.l.n]*.5)&&!(m&&m.lock>0)){CRP.x0=CRP.x;if(crOver(q.l))alt();else if(q.l.lv>0&&!(q.l.sm>=3))crDo('f')}}});
-for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(CRS&&!CRS.key&&e.pointerId===CRS.id){if(t==='pointerup')crUp();else CRS=null}if(CRP&&e.pointerId===CRP.id)CRP=null});
+addEventListener('pointermove',e=>{if(CRS&&!CRS.key&&CRS.ph!=='loose'&&e.pointerId===CRS.id){const p=crAt(e);if(p){const g=CRV.g;CRS.tx=p[0]-g.tx;CRS.ty=g.ty+CRH-p[1];if(CRS.ph==='cut'&&!CRS.up)CRS.q.push([CRS.tx,CRS.ty])}}
+ else if(CRP&&e.pointerId===CRP.id){const p=crAt(e),q=crNow();if(!p||!q){CRP=null;return}CRP.x=p[0];const m=me();if(Math.abs(CRP.x-CRP.x0)>Math.max(34,JRW[q.l.n]*.5)&&!(m&&m.lock>0)){CRP.x0=CRP.x;if(q.l.lv>0&&!(q.l.sm>=3&&!crOver(q.l)))crDo('f')}}});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(CRS&&!CRS.key&&e.pointerId===CRS.id){if(t==='pointerup')crUp(e);else CRS=null}if(CRP&&e.pointerId===CRP.id)CRP=null});
+// off the big jar, a chunk drops into the small one. Let go anywhere else and it lies back where it was
+function crUp(){const S=CRS;if(S.ph==='cut'){S.up=1;return}if(S.ph!=='held')return;const g=CRV.g,q=crNow();if(!q||!atCrm()){CRS=null;return}if(g.up?S.ty<-6:S.tx>CRW+14){const o=crChunk(S.h,S.s),s=S.s.slice(0,2).concat(Math.max(-1,Math.min(1,(g.tx+S.tx-g.jx)/(JRW[q.l.n]/2))));crSend(s,Math.max(o.w/2+4,Math.min(g.w-o.w/2-4,g.tx+S.bx)),Math.max(8,g.ty+CRH-S.by-26-o.dp*.5))}else S.ph='loose'}
 // with close-ups off: the same two jars, small, over your head
-function crmHTML(l,mine){const k=.42,sc=l.lv>0?l.sc||[]:[],t=G.tub[l.m],s=mine&&CRS&&CRS.d>1?CRS:null,h=crSurf(t,s?sc.concat([[s.x,s.d]]):sc),W=CRW*k,H=CRH*k,c=crCol(l.m),w=JRW[l.n]*k,jh=jrH(l.n)*k,x=W+26,y=Math.min(H+8,(l.lv||0)*CPZ/JRW[l.n]*k);
+function crmHTML(l,mine){const k=.42,sc=l.lv>0?l.sc||[]:[],t=G.tub[l.m],s=mine&&CRS&&CRS.key?CRS:null,h=crSurf(t,sc).map((v,i)=>s?Math.min(v,s.c[i]):v),W=CRW*k,H=CRH*k,c=crCol(l.m),w=JRW[l.n]*k,jh=jrH(l.n)*k,x=W+26,y=Math.min(H+8,(l.lv||0)*CPZ/JRW[l.n]*k);
  return`<svg viewBox="0 0 ${W+w+36} ${H+14}" width="${W+w+36}" height="${H+14}"><path d="M4 ${H+4}${Array.from(h).filter((_,i)=>!(i%2)).map((v,i)=>`L${(4+i*6*k).toFixed(1)} ${(H+4-v*k).toFixed(1)}`).join('')}V${H+4}z" fill="${c}"/><path d="M4 2V${H+4}H${W+4}V2" fill="none" stroke="#2b1c14" stroke-width="3"/><rect x="${x}" y="${H+4-y}" width="${w}" height="${y}" fill="${c}"/><path d="M${x} ${H-4-jh}V${H+4}h${w}V${H-4-jh}" fill="none" stroke="#2b1c14" stroke-width="3"/><path d="M${x} ${H+4-jh}h${w}" stroke="#e3574f" stroke-width="3" stroke-dasharray="6 4"/></svg>`}
 // on the table in the shop: a stack of empty jars, and the bulk jar while it is being used
 function crVis(){const l=crReady(G.cyl.b)?crmLine(G.cyl.b):null;CRG.forEach((g,i)=>g.visible=!!l&&l.m===6+i);CRJ.forEach(m=>m.visible=!!D.crm&&!D.liq)}
@@ -2924,7 +2963,7 @@ function addPlayer(){let id=1;while(G.players.some(p=>p.id===id))id++;G.players.
 function dropPlayer(id){const pl=G.players.find(p=>p.id===id);if(!pl)return;const h=pl.hands;if(h&&h.type==='basket'){const k=G.rack.indexOf(null);G.rack[k]=h.b;place(h.b,'rack',k)}if(h&&h.type==='bag'){const k=G.cub.indexOf(null);if(k>=0){G.cub[k]=h.bag;placeBag(h.bag,'cub',k)}}
  if(h&&h.type==='tag')G.onOrder[h.m]=0;if(isArm(h)&&G.stock)for(const m of h.ms)if(m<12)G.stock[m]++;else bPut(m);if(h&&h.type==='crate')G.crates.unshift(h.m);if(h&&h.type==='journal'&&h.m===1)G.jr.door=true;
  G.players=G.players.filter(p=>p.id!==id);S.remove(avatar(id));delete avatars[id];delete CHS[id];delete NET.conns[id];bcast({t:'chs',m:CHS});chDraw();const pc=$('pc');if(pc)pc.textContent=G.players.length;showToast('Player '+(id+1)+' left')}
-function onHostMsg(id,m){const pl=G.players.find(p=>p.id===id);if(!pl||!m)return;if(m.t==='pz'){togglePause();return}if(G.paused&&m.t!=='in')return;if(m.t==='in'){pl.tx=+m.x;pl.tz=+m.z;pl.r=+m.r;pl.sp=m.s}else if(m.t==='use'){const p=IP[m.i|0];if(p&&hostU(pl,m)){doUse(p,pl);ACT=null}}else if(m.t==='enx'){const b=baskets[m.b|0];ACT=pl.id;if(b)enRefuse(b,m.o|0,pl);ACT=null}else if(m.t==='ent'){const b=baskets[m.b|0];if(b&&(!pl.hands||isB(pl.hands)&&pl.hands.b===b))(m.r?doReenter:doEnter)(b,m.o|0,m.v,pl,m.it);ACT=null}else if(m.t==='alt'){if(hostU(pl,m)){doAlt(pl);ACT=null}}else if(m.t==='undo'){if(hostU(pl,m)){doUndo(pl);ACT=null}}else if(m.t==='offer'){ACT=pl.id;offerFive(pl);ACT=null}else if(m.t==='sw'){ACT=pl.id;if(nearT(pl))sweep(pl,m.k|0);ACT=null}else if(m.t==='flick'){ACT=pl.id;if(nearT(pl))flick(pl);ACT=null}else if(m.t==='pour'){pl.pour=!!m.v}else if(m.t==='ta')hostT(pl,m);else if(m.t==='lq'){const w=pl.lq;pl.lq=m.v|0;if(w&&!pl.lq&&m.lv>=0&&nearC(pl)){const l=liqLine(G.cyl.b);if(l)l.lv=Math.min(1.14,+m.lv)}}else if(m.t==='cr'){if(pl.lock<.4)pl.lock=0;if(nearC(pl))crAct(pl,m.a,+m.x,+m.d);netAcc=9;ACT=null}else if(m.t==='pks'){ACT=pl.id;const n=nearIP(avatar(pl.id).position);if(n&&n.t==='pk')pkPick(pl,m.i|0);ACT=null}else if(m.t==='pkd'){ACT=pl.id;const n=nearIP(avatar(pl.id).position);if(n&&n.t==='pk')pkFix(pl,m.d|0);ACT=null}else if(m.t==='pkr'){ACT=pl.id;const n=nearIP(avatar(pl.id).position);if(n&&n.t==='pk')pkRow(pl,m.r|0);ACT=null}else if(m.t==='act'){if(hostU(pl,m)){doAct(pl);ACT=null}}else if(m.t==='dskip'){skipDemo()}else if(m.t==='dp'){demoMark(id,m.w)}else if(m.t==='ch'){pickChar(id,m.c)}else if(m.t==='ans'){ACT=pl.id;answer(pl,m.i|0);ACT=null}else if(m.t==='stk'){ACT=pl.id;stick(pl,m.i|0);ACT=null}}
+function onHostMsg(id,m){const pl=G.players.find(p=>p.id===id);if(!pl||!m)return;if(m.t==='pz'){togglePause();return}if(G.paused&&m.t!=='in')return;if(m.t==='in'){pl.tx=+m.x;pl.tz=+m.z;pl.r=+m.r;pl.sp=m.s}else if(m.t==='use'){const p=IP[m.i|0];if(p&&hostU(pl,m)){doUse(p,pl);ACT=null}}else if(m.t==='enx'){const b=baskets[m.b|0];ACT=pl.id;if(b)enRefuse(b,m.o|0,pl);ACT=null}else if(m.t==='ent'){const b=baskets[m.b|0];if(b&&(!pl.hands||isB(pl.hands)&&pl.hands.b===b))(m.r?doReenter:doEnter)(b,m.o|0,m.v,pl,m.it);ACT=null}else if(m.t==='alt'){if(hostU(pl,m)){doAlt(pl);ACT=null}}else if(m.t==='undo'){if(hostU(pl,m)){doUndo(pl);ACT=null}}else if(m.t==='offer'){ACT=pl.id;offerFive(pl);ACT=null}else if(m.t==='sw'){ACT=pl.id;if(nearT(pl))sweep(pl,m.k|0);ACT=null}else if(m.t==='flick'){ACT=pl.id;if(nearT(pl))flick(pl);ACT=null}else if(m.t==='pour'){pl.pour=!!m.v}else if(m.t==='ta')hostT(pl,m);else if(m.t==='lq'){const w=pl.lq;pl.lq=m.v|0;if(w&&!pl.lq&&m.lv>=0&&nearC(pl)){const l=liqLine(G.cyl.b);if(l)l.lv=Math.min(1.14,+m.lv)}}else if(m.t==='cr'){if(pl.lock<.4)pl.lock=0;if(nearC(pl))crAct(pl,m.a,m.s);netAcc=9;ACT=null}else if(m.t==='pks'){ACT=pl.id;const n=nearIP(avatar(pl.id).position);if(n&&n.t==='pk')pkPick(pl,m.i|0);ACT=null}else if(m.t==='pkd'){ACT=pl.id;const n=nearIP(avatar(pl.id).position);if(n&&n.t==='pk')pkFix(pl,m.d|0);ACT=null}else if(m.t==='pkr'){ACT=pl.id;const n=nearIP(avatar(pl.id).position);if(n&&n.t==='pk')pkRow(pl,m.r|0);ACT=null}else if(m.t==='act'){if(hostU(pl,m)){doAct(pl);ACT=null}}else if(m.t==='dskip'){skipDemo()}else if(m.t==='dp'){demoMark(id,m.w)}else if(m.t==='ch'){pickChar(id,m.c)}else if(m.t==='ans'){ACT=pl.id;answer(pl,m.i|0);ACT=null}else if(m.t==='stk'){ACT=pl.id;stick(pl,m.i|0);ACT=null}}
 function hostStart(cb,tries=0){NET.role='host';
  if(BC){const ch=new BroadcastChannel('otcn-'+BC),ids={};ch.onmessage=e=>{const m=e.data;if(m.to!==undefined)return;if(m.t==='join'){const id=addPlayer();ids[m.k]=id;NET.conns[id]={send:o=>ch.postMessage({...o,to:m.k})};NET.conns[id].send({t:'hi',id,cast:CSRC});return}if(ids[m.k]!=null)onHostMsg(ids[m.k],m)};cb(BC);return}
  const tryB=bi=>{if(bi>=BROKERS.length){cb(null,'no relay reachable');return}const c=mqtt.connect(BROKERS[bi],MQO()),code=(bi+1)+String(1000+Math.floor(Math.random()*9000)),T='otcn/'+code,ids={},seen={};let ok=false;
