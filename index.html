@@ -610,7 +610,7 @@ const RX={"Mon":{"b":3,"len":90,"fax":69,"wait":138,"bad":24},"Tue":{"b":6,"w":4
 const RXK=['b','o','bb','bo','m3','c','p','l','lb','pr','rc','d','db','dc'],RXF=[.65,1,1.5,2];
 // when the van comes: once around the middle, once near the end. It waits VANW seconds
 const DLC='#f0954a',VANW=22,vanAt=(n,d=D)=>n?d.len-VANW-8:Math.round(d.len*.52);
-function makeDay(d,n){const X=RX[d.name],R=Math.random,F=n<=1?(d.week>=5?.88:d.week===4?.75:RXF[0]):RXF[Math.min(4,n)-1],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[Math.floor(R()*a.length)];
+function makeDay(d,n){const X=RX[d.name],R=Math.random,F=RXF[Math.max(1,Math.min(4,n))-1],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[Math.floor(R()*a.length)];
  // fewer or more hands: the same mix, scaled, without losing a kind that only comes once
  const base=RXK.map(k=>X[k]||0),tot=base.reduce((a,v)=>a+v,0),want=Math.max(3,Math.round(tot*F)),q=base.map(v=>v*F),c=q.map(Math.floor);{const o=q.map((v,i)=>[v-c[i]+(c[i]?0:.5+(i>4?1:0))*(v>0),i]).sort((a,b)=>b[0]-a[0]);for(let i=0;c.reduce((a,v)=>a+v,0)<want;i++)if(q[o[i%o.length][1]]>0)c[o[i%o.length][1]]++}
  {const a=RXK.indexOf('dc'),x=c[a]-2;if(x>0){c[a]-=x;c[a-1]+=x}}
@@ -1286,7 +1286,7 @@ function reset(){for(const b of baskets){b.mesh.removeFromParent();Object.assign
  const ev=[];for(const[k,key]of[['recall','recallAt'],['stolen','stolenAt'],['faulty','faulty'],['thief','thief']])for(const e of D[key]||[])ev.push([e[0],k,e[1]]);ev.sort((a,b)=>a[0]-b[0]);
  G={t:0,demo:D.demo&&(D.demo!=='pass'||n>1)?{k:D.demo,t:0}:null,pre:D.cp?8.5:-9,running:false,ended:false,gold:0,defer:0,orders:[],faxPile:[],bin:0,shredT:0,players:(G?G.players:[{id:0}]).map(p=>({id:p.id,cpu:p.cpu,hands:null,lock:0})),rack:Array(5).fill(null),bench:[null,null],cub:Array(6).fill(null),dbox:Array(6).fill(null),van:D.van?{n:0,st:0,left:0}:null,fridge:[null,null],cust:[],brow:[],allBags:[],sched:SC_,ev,
   stock:D.stock?D.stock.slice().concat(BS()?[0,0,0,0,0].map((_,i)=>i&&D.bots[i-1]!=null?[2,3,1,4,2][(i+DAY)%5]:0):[]):null,onOrder:Array(17).fill(0),deliv:[],crates:[],recall:[],stolen:[],faultyOn:[],boardT:0,tray:{b:null,pile:[],acc:0,seq:1,sd:Math.random()*2147483647|0},cyl:{b:null},pk:{b:null},jr:{door:!!D.pairsOld,stand:D.pairsOld?0:1},back:[],tarp:[],boss:null,recT:{},stolT:{},appr:(D.appr||[0,1,2]).slice(),faxMsgT:0,
-  stars:[.3,.55,.78].map(x=>Math.round(x*SC_.reduce((a,e)=>a+8+6*e[3].length+(e[3][0]&&e[3][0].f==='pack'?8:0),0))),len:D.len,stats:{done:0,wrong:0,left:0,caught:0,missed:0}};
+  stars:[.35,.7,1.05].map(x=>Math.round(x*SC_.reduce((a,e)=>a+8+6*e[3].length+(e[3][0]&&e[3][0].f==='pack'?8:0),0))),len:D.len,stats:{done:0,wrong:0,left:0,caught:0,missed:0}};
  you.position.set(0,0,1.4);you.rotation.y=0;path=[];pending=null;$('gold').textContent='0';cpm.visible=false;pal.position.set(7.35,0,SHOPS[SHOP].park||2.5);pal.rotation.y=0;pal.userData.speed=0}
 const me=()=>G.players.find(p=>p.id===ME);
 function place(b,where,slot=-1,holder=-1){b.where=where;b.slot=slot;b.holder=holder;const m=b.mesh;m.removeFromParent();
@@ -1309,6 +1309,19 @@ function spawn(ev){const[,type,pi,ls,cr]=ev,p=PEOPLE[pi];const o={id:++uid,t0:G.
  if(enRaw(o))o.raw=1;if(ev[5])o.imp=ev[5];
  if(type==='pre'||type==='dlv'){G.faxPile.push(o);o.due=G.t+(o.lines.some(l=>l.f==='pack')?D.packDelay:D.delay);fxAll('fax');faxT=1.2}else addCustomer(o,D.wk)}
 let faxT=0;
+// ---- orders follow the players' speed. The day's list is the least that comes in. Caught up: the next order comes early, or an extra one from the same mix. Swamped: the next order waits a little.
+const PACE={calm:4,soon:14,extra:.8,last:60,hold:12};
+function paceDay(dt){const n=G.players.length,L=G.sched,no=(D.recallAt||[]).map(e=>e[1]),rcT=no.length?D.recallAt[0][0]+6:0,p=G.pace||(G.pace={calm:0,held:0,n:0,max:Math.round(L.length*PACE.extra),spare:null});
+ const W=G.orders.filter(o=>o.state==='new'||o.state==='racked').length;
+ if(L.length&&L[0][0]<=G.t&&L[0][1]!=='dlv'&&W>2*n&&p.held<PACE.hold&&G.t<D.len-PACE.last)p.held+=dt;else while(L.length&&L[0][0]<=G.t){spawn(L.shift());p.held=0}
+ p.calm=W<n?p.calm+dt:0;if(p.calm<PACE.calm||G.t<8||G.t>D.len-PACE.last)return;
+ // never early: a delivery, a recalled medicine before its notice, a forgery before its time
+ const early=e=>e[1]!=='dlv'&&!(e[4]&&G.t<D.fkFrom+4)&&(G.t>rcT||!e[3].some(l=>isMed(l)&&no.includes(l.m)));let e=null;
+ if(L.length&&L[0][0]-G.t<PACE.soon&&early(L[0]))e=L.shift();
+ else if(p.n<p.max&&RX[D.name]){const here=new Set(L.map(x=>x[2]).concat(G.orders.filter(o=>o.state!=='done'&&o.state!=='lost').map(o=>o.look))),seen=new Set(G.orders.map(o=>o.look)),
+   fit=x=>x[1]!=='dlv'&&x[3][0].f!=='pack'&&!here.has(x[2])&&!(x[4]&&G.t<D.fkFrom+4)&&!x[3].some(l=>isMed(l)&&no.includes(l.m));
+  if(!p.spare||!p.spare.some(fit))p.spare=makeDay(D,n);let k=p.spare.findIndex(x=>fit(x)&&!seen.has(x[2]));if(k<0)k=p.spare.findIndex(fit);if(k>=0){e=p.spare.splice(k,1)[0];e.length=5;p.n++}}
+ if(!e)return;if(e[1]==='pre'&&e[3][0].f!=='pack'&&G.t>D.len-D.delay-14)e[1]='walk';p.calm=0;spawn(e)}
 function feedFax(){G.rack.forEach((b,k)=>{if(b&&b.order&&b.order.raw&&isDead(b)){G.rack[k]=null;emptyBasket(b)}});while(G.faxPile.length){const b=freeBasket('blue'),k=G.rack.indexOf(null);if(!b||k<0||G.rack.filter(x=>!x).length<=G.players.filter(q=>isB(q.hands)).length)break;const o=G.faxPile.shift();b.order=o;o.state='racked';G.rack[k]=b;place(b,'rack',k);fxAll('ding2')}}
 function addCustomer(o,pat){const m=chibi(lookOf(o.look));m.position.set(7.5,0,4.6);G.cust.push({o,type:o.type,mesh:m,pat,max:pat,state:'in',pt:-1,rx:o.type==='walk',arrived:false});fxAll('bell')}
 function stepCustomers(dt){const taken=[false,false,false];for(const c of G.cust){if(c.pt>=0&&c.state!=='leave')taken[c.pt]=true;if(c.hold>0&&c.hpt>=0)taken[c.hpt]=true}
@@ -2155,7 +2168,7 @@ function demoPress(w){const dm=G.demo;if(!dm)return;const W=dm.hold&&!dMine()?dm
 const dMine=()=>{const dm=G.demo,m=me();return!!(dm&&dm.w&&m&&dm.w[m.id])};
 function togglePause(){if(!G||!G.running)return;if(NET.role==='client'){NET.send({t:'pz'});return}G.paused=!G.paused;netAcc=9}
 function step(dt){if(!G.running||G.paused)return;if(G.demo){demoGate(dt);$('tm').textContent=Math.floor(G.len/60)+':'+String(G.len%60).padStart(2,'0');if(G.demo.t>=demoPlan().end)skipDemo();return}if(G.pre>-3){G.pre-=dt;if(G.pre>0){$('tm').textContent=Math.floor(G.len/60)+':'+String(G.len%60).padStart(2,'0');return}}
- G.t+=dt;while(G.sched.length&&G.sched[0][0]<=G.t)spawn(G.sched.shift());
+ G.t+=dt;paceDay(dt);
  for(const o of G.orders)if(o.type==='pre'&&!o.arrived&&o.state!=='void'&&G.t>=o.due&&!G.cust.some(c=>c.o===o)){o.arrived=true;if(o.imp&&!o.impDone&&D.imp&&!G.cust.some(c=>c.imp)){o.impDone=1;addImp(o)}else addCustomer(o,D.pre)}
  for(const d of G.deliv)if(!d.done&&G.t>=d.t){d.done=1;G.crates.push(d.m);fxAll('rack')}
  while(G.ev.length&&G.ev[0][0]<=G.t){const[,k,v]=G.ev.shift();if(k==='recall'){G.recall.push(v);G.recT[v]=G.t;G.boardT=8;fxAll('fax');if(D.tarp)G.boss={m:v,st:'go'}}else if(k==='stolen'){G.stolen.push(v);G.stolT[v]=G.t;G.boardT=8;fxAll('fax')}else if(k==='open'){G.appr.push(v.cl);G.faxMsgT=11;faxT=1.2;fxAll('fax');if(v.state==='void')remake(v)}else if(k==='faulty'){G.faultyOn.push(v);G.boardT=8;fxAll('bell')}
